@@ -1,0 +1,90 @@
+{
+  "status": "PASS",
+  "checkedAt": "2026-12-05T17:03:16.744Z",
+  "sourceCommit": "b49e8fa3612959c0515fcfa488ca6ccb8a8cd3c1",
+  "command": "node node_modules/vitest/vitest.mjs run",
+  "cwd": "proto-web",
+  "node": "v26.12.1",
+  "testFiles": 13,
+  "tests": 510,
+  "durationSeconds": 152.39,
+  "files": [
+    {
+      "file": "tests/manifest.test.mjs",
+      "tests": 4,
+      "milliseconds": 2
+    },
+    {
+      "file": "tests/pwa.test.ts",
+      "tests": 22,
+      "milliseconds": 10
+    },
+    {
+      "file": "tests/theme.test.ts",
+      "tests": 22,
+      "milliseconds": 30
+    },
+    {
+      "file": "tests/layout.test.ts",
+      "tests": 100,
+      "milliseconds": 211
+    },
+    {
+      "file": "tests/scores.test.ts",
+      "tests": 20,
+      "milliseconds": 226
+    },
+    {
+      "file": "tests/audio.test.ts",
+      "tests": 14,
+      "milliseconds": 649
+    },
+    {
+      "file": "tests/grid.test.ts",
+      "tests": 10,
+      "milliseconds": 230
+    },
+    {
+      "file": "tests/input.test.ts",
+      "tests": 37,
+      "milliseconds": 227
+    },
+    {
+      "file": "tests/sw.test.mjs",
+      "tests": 21,
+      "milliseconds": 1534
+    },
+    {
+      "file": "tests/game.test.ts",
+      "tests": 72,
+      "milliseconds": 1174
+    },
+    {
+      "file": "tests/militarySprites.test.ts",
+      "tests": 1,
+      "milliseconds": 5
+    },
+    {
+      "file": "tests/theaterSprites.test.ts",
+      "tests": 12,
+      "milliseconds": 23
+    },
+    {
+      "file": "tests/benchmark.test.mjs",
+      "tests": 175,
+      "milliseconds": 141765
+    }
+  ],
+  "rawLog": ".tasks/release-candidate-tests-20261205.log",
+  "rawLogSha256": "f1fa44260a9d565dcbbe579a5f12d4c8a96c9e9f66351c11b07e0c686be872a0",
+  "dataValidation": {
+    "command": "node scripts/validate-data.mjs",
+    "status": "PASS",
+    "turrets": 5,
+    "enemies": 6,
+    "maps": 16,
+    "waves": 11,
+    "allSpawnRoutesReachable": true
+  },
+  "scope": "Candidate game source and current unit harnesses; excludes the in-progress historical PWA fixture implementation."
+}

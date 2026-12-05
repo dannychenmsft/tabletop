@@ -1,0 +1,99 @@
+{
+  "checkedAt": "2026-12-05T16:53:09.927Z",
+  "repository": "seajhawk/tabletop",
+  "run": {
+    "id": 45082893920,
+    "url": "https://github.com/seajhawk/tabletop/actions/runs/45082893920",
+    "name": "Deploy GitHub Pages",
+    "headSha": "e6966cf44eefc41adff1335d8ce5ac9849fa0bdf",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "createdAt": "2026-11-22T23:22:17Z",
+    "updatedAt": "2026-11-22T23:23:35Z",
+    "workflowPath": ".github/workflows/pages.yml"
+  },
+  "jobs": [
+    {
+      "id": 137394802222,
+      "name": "build",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm --prefix proto-web ci",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run node scripts/validate-data.mjs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm --prefix proto-web test",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build production bundle",
+          "conclusion": "success"
+        },
+        {
+          "name": "Add .nojekyll",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-pages-artifact@v3",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 137395117687,
+      "name": "deploy",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/deploy-pages@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "artifactQuery": {
+    "url": "https://api.github.com/repos/seajhawk/tabletop/actions/runs/45082893920/artifacts",
+    "artifacts": []
+  },
+  "limit": "The successful deployment is confirmed, but no downloadable artifact is listed. Any local build from this commit is reconstructed source, not the original deployed binary."
+}

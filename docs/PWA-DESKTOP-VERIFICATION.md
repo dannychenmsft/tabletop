@@ -1,5 +1,16 @@
 # Desktop PWA verification
 
+## Candidate regression — December 5 afternoon
+
+The classic flow passed **36/36** in 9.489 seconds on candidate `b49e8fa`, which
+includes the three-player score fix. Both Chrome processes acknowledged close and
+exited with code 0, with no forced kills. [Result](verification/2026-12-05-candidate-desktop-pwa-classic.json).
+The synthetic identity flow passed [59/59](verification/2026-12-05-candidate-identity-migration.json).
+[Cleanup audit](verification/2026-12-05-candidate-pwa-cleanup.json): seven names,
+five profiles, no matching shortcuts or owned Chrome processes.
+[Historical-source upgrade attempts](PWA-HISTORICAL-UPGRADE.md) remain unsuccessful
+at old-worker installation; they are separate from these passing current-build checks.
+
 ## Follow-up on 2026-12-05
 
 The classic install/cold-offline/uninstall flow passed **36/36** again in Chrome

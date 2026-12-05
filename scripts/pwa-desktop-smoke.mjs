@@ -17,10 +17,16 @@
 // Installs legacy (browser-reported root id) -> sentinel/score baseline -> real PwaController update to B -> observes both ids ->
 // one bounded restart -> installs scoped id -> shutdown -> cold offline launches -> uninstalls legacy only -> then scoped.
 // Records observations; never assumes automatic migration. Cleanup always attempts every owned identity attempted.
+//
+// OPT-IN --historical-migration (mutually exclusive with --identity-migration; --base defaults to and must be tabletop; fixture server
+// needs --desktop-smoke --historical-migration; 120 s work + 20 s cleanup): RECONSTRUCTED-SOURCE test, NOT the original deployed binary.
+// Same staged flow as --identity-migration, but A = fresh build of old commit e6966cf (own worker 'ga-app-<ver>' cache family, id "./")
+// and B = fresh build of current HEAD (scoped cache family, no id). A real legacy score payload + sentinel is seeded in the initial A tab
+// BEFORE install; the legacy app must read it (window.__ga.scores.bestFor), and so must B after the update and on every cold launch.
 import path from 'node:path';
 import fs from 'node:fs';
 import { spawn, execFile, execFileSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, createHash, X509Certificate } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const T0 = Date.now();
@@ -31,16 +37,22 @@ const PWA_TRANSPORT = 'local child-process pipe';
 const SENTINEL_KEY = 'ga-pwa-desktop-sentinel';
 const SCORE_KEY = 'galactic-defense:best-scores:v1'; // src/scores.ts SCORE_STORAGE_KEY (identity-migration baseline only)
 const CTRL = '/__pwa_fixture__/';
+// Historical-migration provenance the runner verifies independently of the server (canonical Git blob bytes).
+const HIST_OLD_COMMIT = 'e6966cf44eefc41adff1335d8ce5ac9849fa0bdf';
+const HIST_OLD_TEMPLATE_SHA256 = 'c200d4ffbe636eb901b69269354cbf0e55053709fac7ef88184c441d92b5b551';
+const HIST_OLD_CACHE_PREFIX = 'ga-app-';
+const HIST_SCORE = { map: 'orbital-crossing', difficulty: 'medium', players: 2, score: 4321 }; // key orbital-crossing|medium|2, won:false
 const log = (...a) => console.error('[pwa-desktop]', ...a);
 
 // ---- args -------------------------------------------------------------------------------------------------------------
 function usage(msg) {
   console.error(`${msg}\nusage: node scripts/pwa-desktop-smoke.mjs --shutdown-fixture-for-offline [--base root|tabletop|TTDefense] ` +
-    '[--origin http://127.0.0.1:4187] [--browser-exe <chrome.exe>] [--identity-migration (TTDefense only; fixture server needs --desktop-smoke --identity-migration)]');
+    '[--origin http://127.0.0.1:4187] [--browser-exe <chrome.exe>] [--identity-migration (TTDefense only; fixture server needs --desktop-smoke --identity-migration) | ' +
+    '--historical-migration (tabletop only; fixture server needs --desktop-smoke --historical-migration)]');
   process.exit(2);
 }
 function parseArgs(argv) {
-  const o = { exe: DEFAULT_EXE, origin: 'http://127.0.0.1:4187', baseKey: 'TTDefense', shutdown: false, identity: false };
+  const o = { exe: DEFAULT_EXE, origin: 'http://127.0.0.1:4187', baseKey: 'TTDefense', baseGiven: false, shutdown: false, identity: false, historical: false };
   for (let i = 0; i < argv.length; i++) {
     let a = argv[i], v = null;
     const eq = a.indexOf('=');
@@ -48,19 +60,44 @@ function parseArgs(argv) {
     const val = () => { if (v !== null) return v; if (i + 1 >= argv.length) usage(`missing value for ${a}`); return argv[++i]; };
     if (a === '--browser-exe') o.exe = val();
     else if (a === '--origin') o.origin = val();
-    else if (a === '--base') o.baseKey = val();
+    else if (a === '--base') { o.baseKey = val(); o.baseGiven = true; }
     else if (a === '--shutdown-fixture-for-offline') o.shutdown = true;
     else if (a === '--identity-migration') { if (v !== null) usage('--identity-migration takes no value'); o.identity = true; }
+    else if (a === '--historical-migration') { if (v !== null) usage('--historical-migration takes no value'); o.historical = true; }
+    else if (a === '--historical-h2-cert') o.h2cert = val();
     else usage(`unknown argument: ${a}`);
   }
+  if (o.h2cert && !o.historical) usage('--historical-h2-cert requires --historical-migration');
+  if (o.identity && o.historical) usage('--identity-migration and --historical-migration are mutually exclusive');
+  if (o.historical && !o.baseGiven) o.baseKey = 'tabletop'; // the reconstruction fixture only serves /tabletop/
   if (!o.shutdown) usage('--shutdown-fixture-for-offline is REQUIRED: this run POSTs /shutdown to the fixture server to prove offline launch');
   const key = Object.keys(BASES).find(k => k === o.baseKey || BASES[k] === o.baseKey);
   if (!key) usage(`--base must be one of ${Object.keys(BASES).join(', ')}`);
   o.baseKey = key; o.base = BASES[key];
   if (o.identity && key !== 'TTDefense') usage('--identity-migration supports --base TTDefense only (avoids root-identity ambiguity)');
+  if (o.historical && key !== 'tabletop') usage('--historical-migration supports --base tabletop only (the deployed old source used Pages base /tabletop/)');
   let u; try { u = new URL(o.origin); } catch { usage(`invalid --origin: ${o.origin}`); }
-  if (u.protocol !== 'http:' || u.hostname !== '127.0.0.1' || !/^\d+$/.test(u.port || '') || (u.pathname !== '/' && u.pathname !== '') || u.search || u.hash || u.username || u.password) {
-    usage('--origin must be exactly http://127.0.0.1:<port> (loopback only)');
+  if (o.h2cert) { // opt-in HTTP/2 diagnostic: https loopback origin + a public cert from the owned fixture's .tasks/pwa-smoke-* dir
+    if (u.protocol !== 'https:') usage('--historical-h2-cert requires --origin https://127.0.0.1:<port>');
+    let real, certPem;
+    try {
+      real = fs.realpathSync(path.resolve(o.h2cert));
+      if (!fs.lstatSync(real).isFile()) throw new Error('not a regular file');
+      certPem = fs.readFileSync(real);
+    } catch (e) { usage(`invalid --historical-h2-cert: ${e.message}`); }
+    const tasks = fs.realpathSync(path.join(REPO, '.tasks')) + path.sep;
+    const rel = path.relative(tasks, real).split(path.sep);
+    if (path.relative(tasks, real).startsWith('..') || path.isAbsolute(path.relative(tasks, real)) || !/^pwa-smoke-/.test(rel[0] || '') || rel.length < 2) {
+      usage('--historical-h2-cert must resolve inside <repo>/.tasks/pwa-smoke-*/');
+    }
+    const extra = process.env.NODE_EXTRA_CA_CERTS;
+    if (!extra || path.resolve(extra).toLowerCase() !== real.toLowerCase()) usage('NODE_EXTRA_CA_CERTS must be set (process-only) to the SAME cert path as --historical-h2-cert');
+    let spki; try { spki = createHash('sha256').update(new X509Certificate(certPem).publicKey.export({ format: 'der', type: 'spki' })).digest('base64'); } catch (e) { usage(`cannot read cert: ${e.message}`); }
+    o.h2 = { certPath: real, spkiSha256Base64: spki };
+  }
+  if (o.h2cert ? (u.protocol !== 'https:' || u.hostname !== '127.0.0.1' || !/^\d+$/.test(u.port || '') || (u.pathname !== '/' && u.pathname !== '') || u.search || u.hash || u.username || u.password)
+    : (u.protocol !== 'http:' || u.hostname !== '127.0.0.1' || !/^\d+$/.test(u.port || '') || (u.pathname !== '/' && u.pathname !== '') || u.search || u.hash || u.username || u.password)) {
+    usage(`--origin must be exactly ${o.h2cert ? 'https' : 'http'}://127.0.0.1:<port> (loopback only)`);
   }
   o.origin = u.origin;
   if (path.basename(o.exe).toLowerCase() !== 'chrome.exe') usage('--browser-exe must point at chrome.exe');
@@ -70,7 +107,8 @@ function parseArgs(argv) {
 const opts = parseArgs(process.argv.slice(2));
 const { origin, base } = opts;
 // Classic: 75 s work + 15 s cleanup. --identity-migration: 120 s work + 20 s cleanup (opt-in mode only).
-const MAIN_MS = opts.identity ? 120000 : 75000, CLEAN_MS = opts.identity ? 20000 : 15000, HARD_MS = MAIN_MS + CLEAN_MS;
+const migration = opts.identity || opts.historical; // both multi-stage identity-transition modes share one flow (runIdentity)
+const MAIN_MS = migration ? 120000 : 75000, CLEAN_MS = migration ? 20000 : 15000, HARD_MS = MAIN_MS + CLEAN_MS;
 
 // ---- state / result ---------------------------------------------------------------------------------------------------
 const stamp = new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
@@ -83,7 +121,8 @@ fs.mkdirSync(PROFILE);
 
 const result = {
   schema: 1, tool: 'pwa-desktop-smoke', status: 'FAIL', startedAt: new Date(T0).toISOString(), durationMs: null,
-  args: { browserExe: opts.exe, origin, base, baseKey: opts.baseKey },
+  args: { browserExe: opts.exe, origin, base, baseKey: opts.baseKey, mode: opts.historical ? 'historical-migration' : opts.identity ? 'identity-migration' : 'classic',
+    ...(opts.h2 ? { historicalH2: { certPath: opts.h2.certPath, spkiSha256Base64: opts.h2.spkiSha256Base64 } } : {}) },
   source: null, browser: { exe: opts.exe, version: null, product: null, userAgent: null, launches: [] },
   profileDir: PROFILE, resultFile: RESULT_FILE, fixture: null, protocol: null, manifest: null, installability: null,
   install: null, window: {}, app: {}, coldOffline: {}, checks: [], errors: [], pageIssues: [], navEvidence: [], cleanup: {},
@@ -97,6 +136,8 @@ const result = {
   ],
   closes: [],
 };
+if (opts.h2) result.limitations.push('HTTP/2 diagnostic: https loopback with an ephemeral self-signed cert; Chrome (owned, fresh profile) uses --ignore-certificate-errors-spki-list scoped to SPKI ' + opts.h2.spkiSha256Base64 +
+  ' only; Node control fetches trust it via process-only NODE_EXTRA_CA_CERTS. No system/normal-profile trust changed. Transport is a hypothesis test, not proof of the HTTP/1 stall cause; OS shortcuts/install-origin semantics for an https self-signed origin may differ from production.');
 const checks = result.checks;
 const check = (name, ok, detail) => { checks.push({ name, ok: !!ok, ...(detail === undefined ? {} : { detail }) }); if (!ok) log(`CHECK FAILED: ${name}`); return !!ok; };
 const trunc = (s, n = 300) => String(s).length > n ? String(s).slice(0, n) + '...' : String(s);
@@ -205,7 +246,10 @@ async function startBrowser(label) {
   unlinkAP(); // exact file only, so a stale endpoint from the previous launch can never be reused
   const spawnedAt = Date.now();
   // PWA commands use the inherited local pipe. The loopback endpoint is only for schema discovery.
-  const args = [`--user-data-dir=${PROFILE}`, '--remote-debugging-port=0', '--remote-debugging-pipe', '--no-first-run', '--no-default-browser-check', 'about:blank'];
+  const args = [`--user-data-dir=${PROFILE}`, '--remote-debugging-port=0', '--remote-debugging-pipe', '--no-first-run', '--no-default-browser-check'];
+  // Opt-in HTTP/2 diagnostic only: trust exactly this fixture cert's public key, for this owned Chrome (never the general ignore-certificate-errors).
+  if (opts.h2) args.push(`--ignore-certificate-errors-spki-list=${opts.h2.spkiSha256Base64}`);
+  args.push('about:blank');
   const child = spawn(opts.exe, args, { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], windowsHide: true });
   const b = { label, child, pid: child.pid, exited: false, exitCode: null, cdp: null, spawnedAt, sessionByTarget: new Map(), sessionLabel: new Map(), autoAttach: false,
     tabSessions: new Map(), pageChildren: new Map(), tabAutoAttach: new Map() };
@@ -521,7 +565,7 @@ async function pageProbe(a) {
     sentinel: localStorage.getItem(a.sentinelKey), reg: null, cache: null,
   };
   const r = await navigator.serviceWorker.getRegistration(a.scopeUrl);
-  if (r) out.reg = { scope: r.scope, activeUrl: r.active && r.active.scriptURL, activeState: r.active && r.active.state, waiting: !!r.waiting, controllerUrl: navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL };
+  if (r) out.reg = { scope: r.scope, activeUrl: r.active && r.active.scriptURL, activeState: r.active && r.active.state, waiting: !!r.waiting, installingState: r.installing ? r.installing.state : null, waitingState: r.waiting ? r.waiting.state : null, controllerUrl: navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL };
   const names = await caches.keys();
   const pick = a.cacheName && names.includes(a.cacheName) ? a.cacheName : null;
   out.cache = { names, pick, count: null, hasShell: false, hasManifest: false, probeBody: null, mainJsBytes: null };
@@ -599,6 +643,7 @@ async function run() {
   check('fixture meta is the expected local pwa-smoke fixture (origin matches, buildDir inside REPO/.tasks/pwa-smoke-*)', buildOk, { origin: meta.origin, buildDir });
   if (!buildOk) throw new Error('refusing to use (and later shut down) a server that is not the repo pwa-smoke fixture');
   if (meta.identityMigration) throw new Error('fixture server runs --identity-migration; use --identity-migration here or restart it without that flag');
+  if (meta.historicalMigration) throw new Error('fixture server runs --historical-migration; use --historical-migration here or restart it without that flag');
   if (!check('fixture has a unique desktop test app name', /^TTDefense Test [0-9a-f]{10}$/.test(meta.installTestName || ''), meta.installTestName)) {
     throw new Error('start the fixture server with --desktop-smoke to avoid OS shortcut-name collisions');
   }
@@ -790,8 +835,12 @@ async function run() {
 async function runIdentity() {
   result.source = gitInfo();
   const J = JSON.stringify;
+  const hist = opts.historical;
   const idn = result.identity = {
-    kind: 'SYNTHETIC identity-only transition (legacy manifest id "./" -> current no-id manifest, same game); NOT a real old released binary migration',
+    kind: hist
+      ? 'RECONSTRUCTED-SOURCE migration (old commit e6966cf rebuilt as A, current HEAD rebuilt as B at /tabletop/); NOT the original deployed binary'
+      : 'SYNTHETIC identity-only transition (legacy manifest id "./" -> current no-id manifest, same game); NOT a real old released binary migration',
+    mode: hist ? 'historical-migration' : 'identity-migration',
     stages: [], observations: {}, legacyId: null, scopedId: null, legacyName: null, scopedName: null, installedStates: {},
   };
   const stage = (name, data) => { idn.stages.push({ name, tMs: Date.now() - T0, ...(data === undefined ? {} : { data }) }); log(`stage ${name}`); };
@@ -804,13 +853,50 @@ async function runIdentity() {
   if (!buildOk) throw new Error('refusing to use (and later shut down) a server that is not the repo pwa-smoke fixture');
   const fxA = meta.bases && meta.bases[base] && meta.bases[base].A, fxB = meta.bases && meta.bases[base] && meta.bases[base].B;
   const nameRe = /^TTDefense Test [0-9a-f]{10} (Legacy|Scoped)$/;
-  const guard = meta.identityMigration === true && nameRe.test(meta.legacyName || '') && nameRe.test(meta.scopedName || '') &&
+  const modeFlags = hist ? meta.historicalMigration === true && meta.identityMigration === false : meta.identityMigration === true && !meta.historicalMigration;
+  const guard = modeFlags && nameRe.test(meta.legacyName || '') && nameRe.test(meta.scopedName || '') &&
     / Legacy$/.test(meta.legacyName) && / Scoped$/.test(meta.scopedName) && meta.legacyName !== meta.scopedName &&
     Object.keys(meta.bases || {}).join() === base && !!fxA && !!fxB && fxA.testName === meta.legacyName && fxB.testName === meta.scopedName &&
     fxA.manifestIdMember === './' && fxB.manifestIdMember === null;
-  check('fixture is an --identity-migration server: TTDefense only, A id "./" Legacy, B no id Scoped, distinct unique names', guard, { identityMigration: meta.identityMigration, legacy: meta.legacyName, scoped: meta.scopedName, bases: Object.keys(meta.bases || {}) });
-  if (!guard) throw new Error('start the fixture with: node scripts/pwa-smoke-server.mjs --desktop-smoke --identity-migration');
+  check(hist ? 'fixture is a --historical-migration server: /tabletop/ only, A (old source) id "./" Legacy, B (current) no id Scoped, distinct unique names'
+    : 'fixture is an --identity-migration server: TTDefense only, A id "./" Legacy, B no id Scoped, distinct unique names', guard,
+  { identityMigration: meta.identityMigration, historicalMigration: meta.historicalMigration, legacy: meta.legacyName, scoped: meta.scopedName, bases: Object.keys(meta.bases || {}) });
+  if (!guard) throw new Error(`start the fixture with: node scripts/pwa-smoke-server.mjs --desktop-smoke ${hist ? '--historical-migration' : '--identity-migration'} (and use the matching runner flag)`);
   idn.legacyName = meta.legacyName; idn.scopedName = meta.scopedName; idn.synthetic = meta.synthetic;
+  if (hist) { // historical transport must match what the runner was told, BEFORE anything is installed
+    const T = meta.transport || {};
+    const wantH2 = !!opts.h2;
+    const tOk = wantH2 ? T.kind === 'h2' && T.allowHTTP1 === true && T.origin === origin && path.resolve(T.certPath || '').toLowerCase() === opts.h2.certPath.toLowerCase() &&
+      opts.h2.certPath.toLowerCase() === path.join(buildDir, 'tls', 'cert.pem').toLowerCase() && T.spkiSha256Base64 === opts.h2.spkiSha256Base64
+      : T.kind === 'http/1.1';
+    check(wantH2 ? 'fixture transport is h2 with the exact cert path + SPKI given to --historical-h2-cert, and https origin' : 'fixture transport is plain HTTP/1.1', tOk, { transport: T, origin });
+    if (!tOk) throw new Error('fixture transport does not match the runner options; refusing to install');
+    idn.transport = wantH2 ? { kind: 'h2', origin, certPath: opts.h2.certPath, spkiSha256Base64: opts.h2.spkiSha256Base64, scope: 'Chrome --ignore-certificate-errors-spki-list (this owned browser only) + process-only NODE_EXTRA_CA_CERTS' } : { kind: 'http/1.1' };
+  }
+  if (hist) {
+    // Provenance, verified before anything is installed. Any mismatch aborts: the run must not claim a reconstruction it cannot vouch for.
+    const P = meta.provenance || {}, L = P.legacy || {}, C = P.current || {};
+    const sha40 = /^[0-9a-f]{40}$/, sha64 = /^[0-9a-f]{64}$/;
+    const scopedPrefix = 'ga-scope-app:' + encodeURIComponent(base) + ':';
+    const prov = {
+      'old commit is the known deployed e6966cf (full sha) in server provenance and fixture A': L.commit === HIST_OLD_COMMIT && fxA.sourceCommit === HIST_OLD_COMMIT,
+      'old worker template hash is the known historical template': L.workerTemplateSha256 === HIST_OLD_TEMPLATE_SHA256 && fxA.workerTemplateSha256 === HIST_OLD_TEMPLATE_SHA256,
+      'current commit is a full sha, differs from old, equals this checkout HEAD, and matches fixture B': sha40.test(C.commit || '') && C.commit !== L.commit && C.commit === result.source.head && fxB.sourceCommit === C.commit,
+      'current worker template differs from the old one (own template used for B)': sha64.test(C.workerTemplateSha256 || '') && C.workerTemplateSha256 !== L.workerTemplateSha256 && fxB.workerTemplateSha256 === C.workerTemplateSha256,
+      'old cache family is the literal "ga-app-" and cacheName = prefix + version': fxA.cachePrefix === HIST_OLD_CACHE_PREFIX && fxA.cacheName === HIST_OLD_CACHE_PREFIX + fxA.version && fxA.cacheFamily === 'legacy-literal',
+      'current cache family is the scoped family for this base': fxB.cachePrefix === scopedPrefix && fxB.cacheName === scopedPrefix + fxB.version && fxB.cacheFamily === 'scoped',
+      'old and current share lock + package.json hashes (current deps reuse legitimate)': !!L.lockSha256 && L.lockSha256 === C.lockSha256 && L.packageJsonSha256 === C.packageJsonSha256 && P.dependencyReuse && P.dependencyReuse.allowed === true,
+      'archive hashes + tree ids recorded for both sides': sha64.test(L.archiveSha256 || '') && sha64.test(C.archiveSha256 || '') && sha40.test(L.tree || '') && sha40.test(C.tree || ''),
+      'production proto-web/shared-data was clean versus HEAD at fixture build': P.productionWorkingTreeClean === true,
+      'fixture is labelled a reconstruction, not the original binary': /NOT the original deployed binary/.test(P.label || '') && meta.synthetic === P.label,
+      'A/B worker versions differ and each has a precache count': !!fxA.version && !!fxB.version && fxA.version !== fxB.version && fxA.precacheCount > 0 && fxB.precacheCount > 0,
+    };
+    for (const [name, ok] of Object.entries(prov)) check(`provenance: ${name}`, ok);
+    result.historical = { label: P.label, provenance: P, oldCommit: HIST_OLD_COMMIT, fixtures: {
+      A: { commit: fxA.sourceCommit, cachePrefix: fxA.cachePrefix, cacheName: fxA.cacheName, files: fxA.precacheCount, version: fxA.version },
+      B: { commit: fxB.sourceCommit, cachePrefix: fxB.cachePrefix, cacheName: fxB.cacheName, files: fxB.precacheCount, version: fxB.version } } };
+    if (!Object.values(prov).every(Boolean)) throw new Error('historical provenance verification failed; refusing to install');
+  }
   const select = async version => { const r = await jfetch(CTRL + 'select', { method: 'POST', headers: { 'content-type': 'application/json' }, body: J({ base, version }) }); return check(`fixture base selected as ${version}`, r.ok && r.selected && r.selected[base] === version, r.selected); };
   await select('A');
   result.fixture = { origin, buildDir, base, A: { version: fxA.version, cacheName: fxA.cacheName, files: fxA.precacheCount }, B: { version: fxB.version, cacheName: fxB.cacheName, files: fxB.precacheCount }, synthetic: meta.synthetic };
@@ -825,8 +911,16 @@ async function runIdentity() {
   const waitReady = async (b, sid, fx, marker, deep, label) => {
     let last = null;
     try { return await waitFor(label, async () => { last = await probeFx(b, sid, fx, deep); return last && last.href === origin + base && readyFx(last, fx, marker, deep) ? last : null; }, 25000, 300); }
-    catch (e) { idn.readinessFailure = { label, browser: b.label, sid, expectedMarker: marker, expectedCache: cacheOf(fx), last }; throw e; }
+    catch (e) {
+      // `last` is the final probe snapshot, including reg.{activeState,installingState,waitingState} for the installing/waiting/active worker.
+      idn.readinessFailure = { label, browser: b.label, sid, expectedMarker: marker, expectedCache: cacheOf(fx), last };
+      if (hist) { // one read-only server metrics fetch for HTTP/1 install-stall diagnosis; no retry, no tuning
+        try { idn.readinessFailure.serverMetrics = await jfetch(CTRL + 'metrics', {}, 2000); } catch (me) { idn.readinessFailure.serverMetrics = { error: errText(me) }; }
+      }
+      throw e;
+    }
   };
+  const bestNow = (b, sid) => evalIn(b, sid, `(() => { const s = window.__ga && window.__ga.scores; return s && typeof s.bestFor === 'function' ? s.bestFor(${J(HIST_SCORE.map)}, ${J(HIST_SCORE.difficulty)}, ${J(HIST_SCORE.players)}) : 'no-bestFor'; })()`);
   const storageNow = (b, sid) => evalIn(b, sid, `({ s: localStorage.getItem(${J(SENTINEL_KEY)}), sc: localStorage.getItem(${J(SCORE_KEY)}) })`);
   async function pageIdentity(b, sid) {
     const am = await b.cdp.send('Page.getAppManifest', {}, sid, 8000);
@@ -894,6 +988,10 @@ async function runIdentity() {
     const store = await storageNow(b, app.sid);
     check(`${label}: exact start URL, standalone, B document/worker/cache complete`, s.href === origin + base && s.standalone && s.marker === 'B', { href: s.href, standalone: s.standalone, marker: s.marker, cache: s.cache && { pick: s.cache.pick, count: s.cache.count }, reg: s.reg });
     check(`${label}: same-origin sentinel + score baseline preserved`, store.s === sentinel && store.sc === scoreValue, { sentinelOk: store.s === sentinel, scoreOk: store.sc === scoreValue });
+    if (hist) {
+      const best = await bestNow(b, app.sid);
+      check(`${label}: current game reads the legacy score through window.__ga.scores.bestFor`, best === HIST_SCORE.score, { best, expected: HIST_SCORE.score });
+    }
     if (offline) check(`${label}: origin HTTP still unreachable`, !(await originReachable()));
     let nav = null;
     if (navProof) {
@@ -918,6 +1016,14 @@ async function runIdentity() {
   const tab = await openSession(b1, tabId, 'legacy-tab');
   await waitReady(b1, tab, fxA, 'A', false, 'legacy A boot + worker + full cache');
   const idL = await pageIdentity(b1, tab);
+  if (hist) {
+    // Seed a REAL score payload + sentinel in the initial A tab BEFORE install/first app launch, so the freshly launched legacy app
+    // window's ScoreBook loads it. The payload is never overwritten afterwards.
+    sentinel = `ga-pwa-historical-${randomBytes(6).toString('hex')}`;
+    scoreValue = J({ v: 1, records: { [`${HIST_SCORE.map}|${HIST_SCORE.difficulty}|${HIST_SCORE.players}`]: { score: HIST_SCORE.score, won: false } } });
+    const seeded = await evalIn(b1, tab, `localStorage.setItem(${J(SENTINEL_KEY)}, ${J(sentinel)}); localStorage.setItem(${J(SCORE_KEY)}, ${J(scoreValue)}); ({ s: localStorage.getItem(${J(SENTINEL_KEY)}), sc: localStorage.getItem(${J(SCORE_KEY)}) })`);
+    check('historical: sentinel + valid score payload seeded in the initial legacy A tab before install', seeded.s === sentinel && seeded.sc === scoreValue, { key: `${HIST_SCORE.map}|${HIST_SCORE.difficulty}|${HIST_SCORE.players}`, score: HIST_SCORE.score });
+  }
   const rootId = origin + '/';
   check('legacy A manifest: unique "Legacy" name, id member "./", no manifest errors', idL.name === meta.legacyName && idL.idMember === './' && !(idL.errors || []).length, idL);
   check('browser-reported legacy appId is the origin root (documented collision premise)', idL.appId === rootId, { appId: idL.appId, expected: rootId, recommendedId: idL.recommendedId });
@@ -933,10 +1039,18 @@ async function runIdentity() {
   const app1 = await openAppPage(b1, l1.targetId, 'legacy-app');
   const sA = await waitReady(b1, app1.sid, fxA, 'A', false, 'legacy app window A boot');
   check('legacy app window: exact start URL + standalone', sA.href === origin + base && sA.standalone, { href: sA.href, standalone: sA.standalone, displayModes: sA.displayModes });
-  sentinel = `ga-pwa-identity-${randomBytes(6).toString('hex')}`;
-  scoreValue = J({ v: 1, records: { 'ga-pwa-identity-unknown-map|normal|1': { score: 4321, won: false } } }); // unknown map key: ignored by the game, preserved unless a run improves a real record
-  const base1 = await evalIn(b1, app1.sid, `localStorage.setItem(${J(SENTINEL_KEY)}, ${J(sentinel)}); localStorage.setItem(${J(SCORE_KEY)}, ${J(scoreValue)}); window.__gaIdToken = 'before-update'; ({ s: localStorage.getItem(${J(SENTINEL_KEY)}), sc: localStorage.getItem(${J(SCORE_KEY)}) })`);
-  check('sentinel + score baseline written in legacy app window', base1.s === sentinel && base1.sc === scoreValue);
+  if (hist) {
+    // No writes to storage here: only an in-memory token (proves the reload onto B) and read-back of what the tab seeded.
+    const base1 = await evalIn(b1, app1.sid, `window.__gaIdToken = 'before-update'; ({ s: localStorage.getItem(${J(SENTINEL_KEY)}), sc: localStorage.getItem(${J(SCORE_KEY)}) })`);
+    check('legacy app window sees the seeded sentinel + score payload unchanged', base1.s === sentinel && base1.sc === scoreValue);
+    const bestL = await bestNow(b1, app1.sid);
+    check('legacy app window: actual legacy window.__ga.scores.bestFor(orbital-crossing, medium, 2) === 4321', bestL === HIST_SCORE.score, { best: bestL });
+  } else {
+    sentinel = `ga-pwa-identity-${randomBytes(6).toString('hex')}`;
+    scoreValue = J({ v: 1, records: { 'ga-pwa-identity-unknown-map|normal|1': { score: 4321, won: false } } }); // unknown map key: ignored by the game, preserved unless a run improves a real record
+    const base1 = await evalIn(b1, app1.sid, `localStorage.setItem(${J(SENTINEL_KEY)}, ${J(sentinel)}); localStorage.setItem(${J(SCORE_KEY)}, ${J(scoreValue)}); window.__gaIdToken = 'before-update'; ({ s: localStorage.getItem(${J(SENTINEL_KEY)}), sc: localStorage.getItem(${J(SCORE_KEY)}) })`);
+    check('sentinel + score baseline written in legacy app window', base1.s === sentinel && base1.sc === scoreValue);
+  }
   stage('legacy-installed-and-launched', { legacyId: idn.legacyId, name: meta.legacyName });
 
   // ---- stage 2: SYNTHETIC revision B (scoped id) via the REAL PwaController update path
@@ -945,6 +1059,7 @@ async function runIdentity() {
   st.ids.set(idn.legacyId, { ...(st.ids.get(idn.legacyId) || { id: idn.legacyId, role: 'legacy', name: meta.legacyName }), gone: false });
   st.ids.set(idn.scopedId, { id: idn.scopedId, role: 'scoped', name: meta.scopedName, gone: false });
   phase = 'update-to-B';
+  const updateNavStart = result.navEvidence.length;
   await select('B');
   await evalIn(b1, app1.sid, '(window.__ga.pwa.update(), 1)');
   await waitFor('PwaController reports B ready (waiting installed)', async () => {
@@ -959,6 +1074,26 @@ async function runIdentity() {
   const st1 = await storageNow(b1, app1.sid);
   check('after update: document marker B, B cache complete, worker activated', sB1.marker === 'B' && sB1.cache.pick === cacheOf(fxB), { marker: sB1.marker, cache: sB1.cache.pick, reg: sB1.reg });
   check('after update: sentinel + score baseline preserved', st1.s === sentinel && st1.sc === scoreValue);
+  if (hist) {
+    const updateNav = result.navEvidence.slice(updateNavStart).find(n => n.browser === b1.label && n.sessionId === app1.sid &&
+      n.url === origin + base && n.status === 200 && n.fromServiceWorker && n.serviceWorkerResponseSource === 'cache-storage' && n.cacheStorageCacheName === cacheOf(fxB));
+    idn.updateNavigation = updateNav || null;
+    if (!check('after update: actual reload served by B cache with no waiting worker', !!updateNav && !sB1.reg.waitingState &&
+      sB1.reg.controllerUrl === sB1.reg.activeUrl, { navigation: updateNav || null, reg: sB1.reg })) {
+      throw new Error('B controller provenance missing; cannot attribute old-cache fallback to B');
+    }
+    const bestB = await bestNow(b1, app1.sid);
+    check('after update: current game window.__ga.scores.bestFor still returns the legacy score', bestB === HIST_SCORE.score, { best: bestB });
+    // Old A cache must survive B's activation, and B's worker must serve A's unique probe (B's server has no such file, so a body match proves cache provenance).
+    const oldA = await evalIn(b1, app1.sid, `(async () => { const A = ${J(cacheOf(fxA))}, U = ${J(fxA.probeUrl)}; const names = await caches.keys(); const has = names.includes(A);
+      let cached = null; if (has) { const r = await (await caches.open(A)).match(U); cached = r ? await r.text() : null; }
+      let status = null, fetched = null; try { const r = await fetch(U, { cache: 'no-store' }); status = r.status; fetched = await r.text(); } catch (e) { fetched = 'ERR ' + (e && e.message); }
+      return { names, has, cached, status, fetched }; })()`);
+    idn.oldCacheAfterUpdate = { cacheName: cacheOf(fxA), has: oldA.has, names: oldA.names, status: oldA.status };
+    check('after update: old A cache (ga-app-<oldversion>) is still present with its unique probe', oldA.has && oldA.cached === fxA.probeBody, { cacheName: cacheOf(fxA), has: oldA.has, cachedMatches: oldA.cached === fxA.probeBody, names: oldA.names });
+    check('after update: fetching the old A probe through the current worker returns the old unique body', oldA.status === 200 && oldA.fetched === fxA.probeBody, { status: oldA.status, matches: oldA.fetched === fxA.probeBody });
+    check('after update: B complete cache present alongside the old A cache', oldA.names.includes(cacheOf(fxB)), oldA.names);
+  }
   const idB = await pageIdentity(b1, app1.sid);
   check('after update: manifest is the Scoped fixture (no id member) and getAppId reports the scoped base URL', idB.name === meta.scopedName && !idB.hasIdMember && idB.appId === origin + base, idB);
   if (idB.appId !== origin + base) throw new Error(`scoped identity wrong (appId=${idB.appId})`);
@@ -1013,6 +1148,16 @@ async function runIdentity() {
 
   // ---- stage 5: stop server, clean close, cold restart of the SAME profile, offline launches
   phase = 'offline-prep';
+  if (opts.h2) { // one metrics read BEFORE the server is shut down: HTTP/2 must really have carried fixture asset requests (control routes are not counted)
+    let m; try { m = await jfetch(CTRL + 'metrics', {}, 3000); } catch (e) { m = { error: errText(e) }; }
+    const h2n = m && m.ok200ByHttpVersion ? m.ok200ByHttpVersion['2.0'] || 0 : 0;
+    const h2Assets = (m && m.recent || []).filter(r => r.httpVersion === '2.0' && r.alpn === 'h2' && r.method === 'GET' && r.completed === true && r.status === 200 && r.path.startsWith(base + 'assets/'));
+    const assetH2 = h2Assets.length;
+    idn.transport.observed = { byHttpVersion: m.byHttpVersion, ok200ByHttpVersion: m.ok200ByHttpVersion, byAlpn: m.byAlpn, requests: m.requests, totalConnections: m.totalConnections, maxOpenConnections: m.maxOpenConnections, recentH2AssetOk: assetH2, completedAssetExamples: h2Assets.slice(0, 3) };
+    if (!check('HTTP/2 observed by the server for fixture asset requests (200, req.httpVersion 2.0, ALPN h2)', h2n > 0 && assetH2 > 0 && (m.byAlpn || {}).h2 > 0, idn.transport.observed)) {
+      throw new Error('HTTP/2 not observed for fixture assets; not claiming an h2 comparison');
+    }
+  }
   const sd = await fetch(origin + CTRL + 'shutdown', { method: 'POST', signal: AbortSignal.timeout(cap(3000)) });
   st.fixtureShutdown = sd.ok;
   check('fixture accepted POST shutdown (explicitly authorized)', sd.ok, sd.status);
@@ -1117,7 +1262,7 @@ async function cleanupIdentities(c) {
 async function cleanup() {
   deadline = Math.min(Date.now() + CLEAN_MS, T0 + HARD_MS);
   const c = result.cleanup;
-  if (opts.identity) { try { await cleanupIdentities(c); } catch (e) { recordError('cleanup', e); c.uninstall = c.uninstall || { ok: false, error: errText(e) }; } }
+  if (migration) { try { await cleanupIdentities(c); } catch (e) { recordError('cleanup', e); c.uninstall = c.uninstall || { ok: false, error: errText(e) }; } }
   else try {
     if (st.installed && !st.uninstalled && st.manifestId && schema) {
       let live = browsers.find(b => !refreshExit(b) && b.cdp && !b.cdp.closed);
@@ -1165,7 +1310,7 @@ const watchdog = setTimeout(() => {
   result.errors.push({ phase, message: `hard ${HARD_MS / 1000} s limit reached; owned browsers force-killed` });
   for (const b of browsers) { try { if (!b.exited) b.child.kill(); } catch { /* ignore */ } }
   result.cleanup.hardTimeout = true;
-  result.cleanup.uninstall = opts.identity
+  result.cleanup.uninstall = migration
     ? { ok: false, unverified: true, ids: [...st.ids.values()], profile: PROFILE }
     : { ok: st.uninstalled, unverified: !st.uninstalled, manifestId: st.manifestId, testName: result.installTestName, profile: PROFILE };
   finish('FAIL');
@@ -1173,7 +1318,7 @@ const watchdog = setTimeout(() => {
 watchdog.unref?.();
 
 let blocked = false;
-try { await (opts.identity ? runIdentity() : run()); }
+try { await (migration ? runIdentity() : run()); }
 catch (e) { blocked = e instanceof Blocked; recordError(phase, e); if (blocked) result.blocked = e.message; log(`${blocked ? 'BLOCKED' : 'FAILED'} in ${phase}: ${errText(e)}`); }
 try { await cleanup(); } catch (e) { recordError('cleanup', e); }
 const cleanOk = !!(result.cleanup.allBrowsersExited && result.cleanup.uninstall && result.cleanup.uninstall.ok);

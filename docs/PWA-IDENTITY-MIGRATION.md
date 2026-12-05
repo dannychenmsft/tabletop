@@ -1,5 +1,17 @@
 # Installed PWA identity transition
 
+## Candidate regression — December 5 afternoon
+
+**59/59 passed** in 25.401 seconds on candidate `b49e8fa`, including the three-player
+score fix, after adding the historical-source modes to the harness.
+[Result](verification/2026-12-05-candidate-identity-migration.json).
+All five owned Chrome processes acknowledged close and exited with code 0 without
+forced kills. The three cold launches retained direct B-cache navigation evidence.
+The basic install scenario also passed [36/36](verification/2026-12-05-candidate-desktop-pwa-classic.json).
+[Cleanup](verification/2026-12-05-candidate-pwa-cleanup.json) found no owned shortcuts
+or processes. These remain synthetic same-game tests; [historical-source attempts](PWA-HISTORICAL-UPGRADE.md)
+stalled before the old worker installed and do not establish an upgrade.
+
 ## Verified on December 5, 2026
 
 **59/59 checks passed** at about 3:53 AM Pacific in Windows Chrome 158.0.8127.108.

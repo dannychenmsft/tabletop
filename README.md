@@ -88,6 +88,8 @@ see its [reference README](proto-godot/README.md) and the
 - [Boss and Healer samples](docs/PERFORMANCE-BOSS-STRONG.md): normal-combat phase transitions and repair activity.
 - [Cybergrid, Volcano, and Bio-Lab samples](docs/PERFORMANCE-CYBER-VOLCANO-BIO.md): observed mechanic coverage and limits.
 - [Offline and update verification](docs/PWA-VERIFICATION.md): real-browser lifecycle and sibling-cache regression checks.
+- [Historical-source upgrade](docs/PWA-HISTORICAL-UPGRADE.md): provenance, failed installation comparisons, and limits.
+- [Three-player release candidate](docs/RELEASE-CANDIDATE.md): local change and current checks.
 - [Agent instructions](AGENTS.md): common policy for every coordinator.
 
 Claude, Gemini, and Copilot entry files point to the same policy. Claude handles

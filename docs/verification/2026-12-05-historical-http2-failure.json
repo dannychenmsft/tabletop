@@ -1,0 +1,808 @@
+{
+ "schema": 1,
+ "tool": "pwa-desktop-smoke",
+ "status": "FAIL",
+ "startedAt": "2026-12-05T22:04:50.594Z",
+ "durationMs": 26422,
+ "args": {
+  "browserExe": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "origin": "https://127.0.0.1:4187",
+  "base": "/tabletop/",
+  "baseKey": "tabletop",
+  "mode": "historical-migration",
+  "historicalH2": {
+   "certPath": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261205220413-afa2e518\\tls\\cert.pem",
+   "spkiSha256Base64": "18C8aNEwHCbF3KSJqTPbtFF7fTk1wibIy16F0IynVqo="
+  }
+ },
+ "source": {
+  "head": "b49e8fa3612959c0515fcfa488ca6ccb8a8cd3c1",
+  "dirtyEntries": 10
+ },
+ "browser": {
+  "exe": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "version": "Chrome/158.0.8127.108",
+  "product": "Chrome/158.0.8127.108",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "launches": [
+   {
+    "label": "install-legacy",
+    "pid": 47076,
+    "spawnedAt": "2026-12-05T22:04:50.764Z",
+    "transport": "local child-process pipe",
+    "automationFlags": [
+     "--remote-debugging-pipe"
+    ],
+    "debugPort": 51928,
+    "product": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+   }
+  ],
+  "protocolVersion": "1.3"
+ },
+ "profileDir": "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205220450-c12a6ae7\\profile",
+ "resultFile": "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205220450-c12a6ae7\\result.json",
+ "fixture": {
+  "origin": "https://127.0.0.1:4187",
+  "buildDir": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261205220413-afa2e518",
+  "base": "/tabletop/",
+  "A": {
+   "version": "497c9134ae4d7564",
+   "cacheName": "ga-app-497c9134ae4d7564",
+   "files": 26
+  },
+  "B": {
+   "version": "232eb807af88bae2",
+   "cacheName": "ga-scope-app:%2Ftabletop%2F:232eb807af88bae2",
+   "files": 30
+  },
+  "synthetic": "RECONSTRUCTED-SOURCE test, NOT the original deployed binary: A = fresh build of git commit e6966cf44eefc41adff1335d8ce5ac9849fa0bdf (own worker/generator, manifest id \"./\"); B = fresh build of current HEAD (own worker/generator, no manifest id). Fixture-only edits: unique names, HTML marker, distinct probe asset."
+ },
+ "protocol": {
+  "source": "http://127.0.0.1:51928/json/protocol",
+  "version": {
+   "major": "1",
+   "minor": "3"
+  },
+  "commands": {
+   "getOsAppState": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     }
+    ],
+    "returns": [
+     {
+      "name": "badgeCount",
+      "type": "integer"
+     },
+     {
+      "name": "fileHandlers",
+      "type": "array"
+     }
+    ]
+   },
+   "install": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     },
+     {
+      "name": "installUrlOrBundleUrl",
+      "type": "string",
+      "optional": true
+     }
+    ],
+    "returns": []
+   },
+   "uninstall": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     }
+    ],
+    "returns": []
+   },
+   "launch": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     },
+     {
+      "name": "url",
+      "type": "string",
+      "optional": true
+     }
+    ],
+    "returns": [
+     {
+      "name": "targetId",
+      "type": "Target.TargetID"
+     }
+    ]
+   },
+   "launchFilesInApp": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     },
+     {
+      "name": "files",
+      "type": "array",
+      "optional": false
+     }
+    ],
+    "returns": [
+     {
+      "name": "targetIds",
+      "type": "array"
+     }
+    ]
+   },
+   "openCurrentPageInApp": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     }
+    ],
+    "returns": []
+   },
+   "changeAppUserSettings": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     },
+     {
+      "name": "linkCapturing",
+      "type": "boolean",
+      "optional": true
+     },
+     {
+      "name": "displayMode",
+      "type": "DisplayMode",
+      "optional": true
+     }
+    ],
+    "returns": []
+   }
+  },
+  "types": {
+   "FileHandlerAccept": {
+    "type": "object"
+   },
+   "FileHandler": {
+    "type": "object"
+   },
+   "DisplayMode": {
+    "type": "string",
+    "enum": [
+     "standalone",
+     "browser"
+    ]
+   }
+  }
+ },
+ "manifest": null,
+ "installability": null,
+ "install": null,
+ "window": {},
+ "app": {},
+ "coldOffline": {},
+ "checks": [
+  {
+   "name": "fixture meta is the expected local pwa-smoke fixture",
+   "ok": true,
+   "detail": {
+    "origin": "https://127.0.0.1:4187",
+    "buildDir": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261205220413-afa2e518"
+   }
+  },
+  {
+   "name": "fixture is a --historical-migration server: /tabletop/ only, A (old source) id \"./\" Legacy, B (current) no id Scoped, distinct unique names",
+   "ok": true,
+   "detail": {
+    "identityMigration": false,
+    "historicalMigration": true,
+    "legacy": "TTDefense Test c3280f49bb Legacy",
+    "scoped": "TTDefense Test c3280f49bb Scoped",
+    "bases": [
+     "/tabletop/"
+    ]
+   }
+  },
+  {
+   "name": "fixture transport is h2 with the exact cert path + SPKI given to --historical-h2-cert, and https origin",
+   "ok": true,
+   "detail": {
+    "transport": {
+     "kind": "h2",
+     "allowHTTP1": true,
+     "origin": "https://127.0.0.1:4187",
+     "certPath": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261205220413-afa2e518\\tls\\cert.pem",
+     "spkiSha256Base64": "18C8aNEwHCbF3KSJqTPbtFF7fTk1wibIy16F0IynVqo=",
+     "certValidTo": "Dec  6 22:04:26 2026 GMT",
+     "certSubject": "CN=127.0.0.1"
+    },
+    "origin": "https://127.0.0.1:4187"
+   }
+  },
+  {
+   "name": "provenance: old commit is the known deployed e6966cf (full sha) in server provenance and fixture A",
+   "ok": true
+  },
+  {
+   "name": "provenance: old worker template hash is the known historical template",
+   "ok": true
+  },
+  {
+   "name": "provenance: current commit is a full sha, differs from old, equals this checkout HEAD, and matches fixture B",
+   "ok": true
+  },
+  {
+   "name": "provenance: current worker template differs from the old one (own template used for B)",
+   "ok": true
+  },
+  {
+   "name": "provenance: old cache family is the literal \"ga-app-\" and cacheName = prefix + version",
+   "ok": true
+  },
+  {
+   "name": "provenance: current cache family is the scoped family for this base",
+   "ok": true
+  },
+  {
+   "name": "provenance: old and current share lock + package.json hashes (current deps reuse legitimate)",
+   "ok": true
+  },
+  {
+   "name": "provenance: archive hashes + tree ids recorded for both sides",
+   "ok": true
+  },
+  {
+   "name": "provenance: production proto-web/shared-data was clean versus HEAD at fixture build",
+   "ok": true
+  },
+  {
+   "name": "provenance: fixture is labelled a reconstruction, not the original binary",
+   "ok": true
+  },
+  {
+   "name": "provenance: A/B worker versions differ and each has a precache count",
+   "ok": true
+  },
+  {
+   "name": "fixture base selected as A",
+   "ok": true,
+   "detail": {
+    "/tabletop/": "A"
+   }
+  },
+  {
+   "name": "PWA.install present in this browser's protocol",
+   "ok": true
+  },
+  {
+   "name": "PWA.launch present in this browser's protocol",
+   "ok": true
+  },
+  {
+   "name": "PWA.uninstall present in this browser's protocol",
+   "ok": true
+  },
+  {
+   "name": "PWA.getOsAppState present in this browser's protocol",
+   "ok": true
+  }
+ ],
+ "errors": [
+  {
+   "phase": "legacy-install",
+   "message": "timeout: legacy A boot + worker + full cache"
+  }
+ ],
+ "pageIssues": [],
+ "navEvidence": [],
+ "cleanup": {
+  "uninstall": {
+   "ok": true,
+   "ids": [],
+   "note": "nothing was installed"
+  },
+  "browsers": [
+   {
+    "label": "install-legacy",
+    "pid": 47076,
+    "closePath": "browser-close",
+    "cleanClose": true,
+    "normalShutdown": true,
+    "forcedKill": false,
+    "browserCloseOutcome": "acknowledged",
+    "browserCloseAcknowledged": true,
+    "exitedWithTransportOpen": true,
+    "transportRelease": null,
+    "exitedAfterTransportRelease": false,
+    "exited": true,
+    "exitCode": 0,
+    "exitSignal": null,
+    "normalExitCode": true,
+    "exitVia": "exit-event",
+    "escalation": [],
+    "timingsMs": {
+     "closeReply": 0,
+     "stage1End": 233,
+     "exitObserved": 233
+    },
+    "browserCloseReply": true,
+    "eventsAfterCloseRequest": [
+     {
+      "t": 11,
+      "method": "Target.detachedFromTarget"
+     }
+    ],
+    "pipeEndedByBrowserAtMs": 54,
+    "browserCloseSent": true,
+    "exitEventAtMs": 233
+   }
+  ],
+  "allBrowsersExited": true,
+  "fixtureShutdownByThisRun": false,
+  "profileKept": "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205220450-c12a6ae7\\profile"
+ },
+ "limitations": [
+  "Real Windows Chrome PWA install writes OS shortcuts (Start menu/desktop) for the isolated profile; uninstall is expected to remove them. If cleanup.uninstall is not ok, remove the shortcut manually.",
+  "No real hardware touch, DPI, thermal, or public-CDN update behaviour is covered; fixture A is a synthetic local build served from loopback.",
+  "PWA.* CDP methods are experimental; an unsupported method yields BLOCKED, not PASS.",
+  "PWA commands use Chrome's inherited local debugging pipe. The loopback port only supplies protocol metadata. No normal-profile settings or user install dialog are exercised.",
+  "Network.responseReceived fromServiceWorker evidence depends on browser-level auto-attach pausing the launched app before navigation; navEvidence.kind says what was actually observed.",
+  "Browser shutdown is staged and recorded per close (closes[]): Browser.close with the pipe open (cleanClose), then, only if still running, release of our pipe handles (Chrome's own disconnect shutdown; closePath browser-close+transport-release), then a forced kill. normalShutdown accepts the first two only with exit code 0; a kill never counts.",
+  "HTTP/2 diagnostic: https loopback with an ephemeral self-signed cert; Chrome (owned, fresh profile) uses --ignore-certificate-errors-spki-list scoped to SPKI 18C8aNEwHCbF3KSJqTPbtFF7fTk1wibIy16F0IynVqo= only; Node control fetches trust it via process-only NODE_EXTRA_CA_CERTS. No system/normal-profile trust changed. Transport is a hypothesis test, not proof of the HTTP/1 stall cause; OS shortcuts/install-origin semantics for an https self-signed origin may differ from production."
+ ],
+ "closes": [
+  {
+   "label": "install-legacy",
+   "pid": 47076,
+   "closePath": "browser-close",
+   "browserCloseOutcome": "acknowledged",
+   "exitCode": 0,
+   "exitSignal": null,
+   "forcedKill": false,
+   "cleanClose": true,
+   "normalShutdown": true,
+   "transportReleaseAtMs": null,
+   "pipeEndedByBrowserAtMs": 54,
+   "exitObservedMs": 233
+  }
+ ],
+ "identity": {
+  "kind": "RECONSTRUCTED-SOURCE migration (old commit e6966cf rebuilt as A, current HEAD rebuilt as B at /tabletop/); NOT the original deployed binary",
+  "mode": "historical-migration",
+  "stages": [],
+  "observations": {},
+  "legacyId": null,
+  "scopedId": null,
+  "legacyName": "TTDefense Test c3280f49bb Legacy",
+  "scopedName": "TTDefense Test c3280f49bb Scoped",
+  "installedStates": {},
+  "synthetic": "RECONSTRUCTED-SOURCE test, NOT the original deployed binary: A = fresh build of git commit e6966cf44eefc41adff1335d8ce5ac9849fa0bdf (own worker/generator, manifest id \"./\"); B = fresh build of current HEAD (own worker/generator, no manifest id). Fixture-only edits: unique names, HTML marker, distinct probe asset.",
+  "transport": {
+   "kind": "h2",
+   "origin": "https://127.0.0.1:4187",
+   "certPath": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261205220413-afa2e518\\tls\\cert.pem",
+   "spkiSha256Base64": "18C8aNEwHCbF3KSJqTPbtFF7fTk1wibIy16F0IynVqo=",
+   "scope": "Chrome --ignore-certificate-errors-spki-list (this owned browser only) + process-only NODE_EXTRA_CA_CERTS"
+  },
+  "readinessFailure": {
+   "label": "legacy A boot + worker + full cache",
+   "browser": "install-legacy",
+   "sid": "2B66BC0E2A5DF16180F7BB687237F851",
+   "expectedMarker": "A",
+   "expectedCache": "ga-app-497c9134ae4d7564",
+   "last": {
+    "href": "https://127.0.0.1:4187/tabletop/",
+    "hasGa": true,
+    "canvas": true,
+    "registered": true,
+    "controlled": false,
+    "standalone": false,
+    "displayModes": [
+     "browser"
+    ],
+    "chrome": {
+     "menubar": true,
+     "toolbar": true,
+     "locationbar": true
+    },
+    "marker": "A",
+    "sentinel": null,
+    "reg": {
+     "scope": "https://127.0.0.1:4187/tabletop/",
+     "activeUrl": null,
+     "activeState": null,
+     "waiting": false,
+     "installingState": "installing",
+     "waitingState": null,
+     "controllerUrl": null
+    },
+    "cache": {
+     "names": [],
+     "pick": null,
+     "count": null,
+     "hasShell": false,
+     "hasManifest": false,
+     "probeBody": null,
+     "mainJsBytes": null
+    }
+   },
+   "serverMetrics": {
+    "requests": 23,
+    "byHttpVersion": {
+     "2.0": 23
+    },
+    "ok200ByHttpVersion": {
+     "2.0": 23
+    },
+    "byAlpn": {
+     "h2": 23
+    },
+    "byPath": {
+     "/tabletop/": 1,
+     "/tabletop/assets/index-C2rIHkF5.js": 1,
+     "/tabletop/manifest.webmanifest": 1,
+     "/tabletop/assets/WebGLRenderer-DcdgmxSe.js": 1,
+     "/tabletop/assets/getTexelRangeRects-BQxmSx2G.js": 1,
+     "/tabletop/assets/RenderTargetSystem-BJPYQ-e5.js": 1,
+     "/tabletop/assets/Filter-DqTXbpIZ.js": 2,
+     "/tabletop/assets/browserAll-DUz2roAJ.js": 1,
+     "/tabletop/assets/webworkerAll-BW4nqDGj.js": 1,
+     "/tabletop/icons/icon-192.png": 1,
+     "/tabletop/assets/naval-map.jpg": 1,
+     "/tabletop/assets/castle-map.jpg": 1,
+     "/tabletop/assets/kitchen-map.jpg": 1,
+     "/tabletop/assets/mars-map.jpg": 1,
+     "/tabletop/assets/lawn-map.jpg": 1,
+     "/tabletop/assets/cyber-map.jpg": 1,
+     "/tabletop/assets/volcano-map.jpg": 1,
+     "/tabletop/assets/biolab-map.jpg": 1,
+     "/tabletop/assets/us-dc-map.jpg": 1,
+     "/tabletop/ga-sw.js": 1,
+     "/tabletop/assets/BitmapFont-BbWt_ojg.js": 1,
+     "/tabletop/assets/CanvasRenderer-B-3Sxn4c.js": 1
+    },
+    "openConnections": 1,
+    "maxOpenConnections": 3,
+    "totalConnections": 6,
+    "inFlight": 0,
+    "maxInFlight": 9,
+    "recent": [
+     {
+      "tMs": 24767,
+      "method": "GET",
+      "path": "/tabletop/",
+      "status": 200,
+      "ms": 6,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 24795,
+      "method": "GET",
+      "path": "/tabletop/assets/index-C2rIHkF5.js",
+      "status": 200,
+      "ms": 3,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 24822,
+      "method": "GET",
+      "path": "/tabletop/manifest.webmanifest",
+      "status": 200,
+      "ms": 3,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 24847,
+      "method": "GET",
+      "path": "/tabletop/assets/WebGLRenderer-DcdgmxSe.js",
+      "status": 200,
+      "ms": 2,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 24848,
+      "method": "GET",
+      "path": "/tabletop/assets/Filter-DqTXbpIZ.js",
+      "status": 200,
+      "ms": 2,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 24847,
+      "method": "GET",
+      "path": "/tabletop/assets/getTexelRangeRects-BQxmSx2G.js",
+      "status": 200,
+      "ms": 3,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 24848,
+      "method": "GET",
+      "path": "/tabletop/assets/RenderTargetSystem-BJPYQ-e5.js",
+      "status": 200,
+      "ms": 2,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 24858,
+      "method": "GET",
+      "path": "/tabletop/assets/browserAll-DUz2roAJ.js",
+      "status": 200,
+      "ms": 4,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 24859,
+      "method": "GET",
+      "path": "/tabletop/assets/webworkerAll-BW4nqDGj.js",
+      "status": 200,
+      "ms": 3,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 25288,
+      "method": "GET",
+      "path": "/tabletop/icons/icon-192.png",
+      "status": 200,
+      "ms": 3,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 25314,
+      "method": "GET",
+      "path": "/tabletop/assets/kitchen-map.jpg",
+      "status": 200,
+      "ms": 5,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 25311,
+      "method": "GET",
+      "path": "/tabletop/assets/naval-map.jpg",
+      "status": 200,
+      "ms": 9,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 25313,
+      "method": "GET",
+      "path": "/tabletop/assets/castle-map.jpg",
+      "status": 200,
+      "ms": 11,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 25314,
+      "method": "GET",
+      "path": "/tabletop/assets/lawn-map.jpg",
+      "status": 200,
+      "ms": 10,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 25314,
+      "method": "GET",
+      "path": "/tabletop/assets/mars-map.jpg",
+      "status": 200,
+      "ms": 16,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 25314,
+      "method": "GET",
+      "path": "/tabletop/assets/cyber-map.jpg",
+      "status": 200,
+      "ms": 31,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 25314,
+      "method": "GET",
+      "path": "/tabletop/assets/volcano-map.jpg",
+      "status": 200,
+      "ms": 31,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 25314,
+      "method": "GET",
+      "path": "/tabletop/assets/biolab-map.jpg",
+      "status": 200,
+      "ms": 31,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 25315,
+      "method": "GET",
+      "path": "/tabletop/assets/us-dc-map.jpg",
+      "status": 200,
+      "ms": 33,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 25527,
+      "method": "GET",
+      "path": "/tabletop/ga-sw.js",
+      "status": 200,
+      "ms": 2,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 25537,
+      "method": "GET",
+      "path": "/tabletop/assets/BitmapFont-BbWt_ojg.js",
+      "status": 200,
+      "ms": 3,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 25541,
+      "method": "GET",
+      "path": "/tabletop/assets/CanvasRenderer-B-3Sxn4c.js",
+      "status": 200,
+      "ms": 3,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     },
+     {
+      "tMs": 25544,
+      "method": "GET",
+      "path": "/tabletop/assets/Filter-DqTXbpIZ.js",
+      "status": 200,
+      "ms": 3,
+      "httpVersion": "2.0",
+      "alpn": "h2",
+      "completed": true
+     }
+    ]
+   }
+  }
+ },
+ "historical": {
+  "label": "RECONSTRUCTED-SOURCE test, NOT the original deployed binary: A = fresh build of git commit e6966cf44eefc41adff1335d8ce5ac9849fa0bdf (own worker/generator, manifest id \"./\"); B = fresh build of current HEAD (own worker/generator, no manifest id). Fixture-only edits: unique names, HTML marker, distinct probe asset.",
+  "provenance": {
+   "label": "RECONSTRUCTED-SOURCE test, NOT the original deployed binary: A = fresh build of git commit e6966cf44eefc41adff1335d8ce5ac9849fa0bdf (own worker/generator, manifest id \"./\"); B = fresh build of current HEAD (own worker/generator, no manifest id). Fixture-only edits: unique names, HTML marker, distinct probe asset.",
+   "node": "v26.12.1",
+   "vite": "6.4.6",
+   "archiveMode": "git -c core.autocrlf=false archive; regular blobs only",
+   "configLoader": "runner",
+   "productionWorkingTreeClean": true,
+   "dependencyReuse": {
+    "allowed": true,
+    "nodeModules": "D:\\git\\tabletop\\ga\\proto-web\\node_modules",
+    "lockSha256": "977354a03985c23c31365c9697f5021891e147bc4ef43a4f38e4c26c16cbe884",
+    "packageJsonSha256": "96911d41abf55432fa206380f732cf6d091c4f9969753c313d5c6e01e550598f"
+   },
+   "workingTree": {
+    "head": "b49e8fa3612959c0515fcfa488ca6ccb8a8cd3c1",
+    "hashNormalization": "CRLF to LF for JSON dependency comparison",
+    "packageJsonSha256": "96911d41abf55432fa206380f732cf6d091c4f9969753c313d5c6e01e550598f",
+    "lockSha256": "977354a03985c23c31365c9697f5021891e147bc4ef43a4f38e4c26c16cbe884",
+    "physicalPackageJsonSha256": "96911d41abf55432fa206380f732cf6d091c4f9969753c313d5c6e01e550598f",
+    "physicalLockSha256": "977354a03985c23c31365c9697f5021891e147bc4ef43a4f38e4c26c16cbe884"
+   },
+   "legacy": {
+    "commit": "e6966cf44eefc41adff1335d8ce5ac9849fa0bdf",
+    "tree": "f8f315bb5a762c0b7a1c2deb946e393727c660b5",
+    "protoWebTree": "16e216f98da8151424d6681fe0fbe3fba82ca0dd",
+    "sharedDataTree": "695f0683cf232437b1b5ea8f32fbeeb16118a7f3",
+    "archive": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261205220413-afa2e518\\legacy.zip",
+    "archiveSha256": "5ff4b89903f06ef4198f021f95d1f988146ece673d84bdda5c229921ff754485",
+    "archiveEntries": 69,
+    "sourceDir": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261205220413-afa2e518\\src-legacy",
+    "workerTemplateSha256": "c200d4ffbe636eb901b69269354cbf0e55053709fac7ef88184c441d92b5b551",
+    "swLibSha256": "db7330040d82246751fd889f99bf50b6951a1d3ffb6eba22b8a3dc758dfa933e",
+    "manifestSha256": "b9d0e3e1aeb53449b0e287ff010c87491e3ab6097a3f8f4a210eb50590043102",
+    "viteConfigSha256": "a3aa3aa88f2582843fbdb1f448a5ff75805ed3902c17b5786cef61e6b3023fb3",
+    "packageJsonSha256": "96911d41abf55432fa206380f732cf6d091c4f9969753c313d5c6e01e550598f",
+    "lockSha256": "977354a03985c23c31365c9697f5021891e147bc4ef43a4f38e4c26c16cbe884",
+    "cachePrefix": "ga-app-"
+   },
+   "current": {
+    "commit": "b49e8fa3612959c0515fcfa488ca6ccb8a8cd3c1",
+    "tree": "f11440d34f8bab71b86fb9a2642879be3c019178",
+    "protoWebTree": "dfbe5f0c7743b7df2735a0b178eaf1c85f227e47",
+    "sharedDataTree": "1f7d051527d656cc21ae84be0ca77a640f678e24",
+    "archive": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261205220413-afa2e518\\current.zip",
+    "archiveSha256": "cc9ab2f2b8bc35d17559a7ed0a71865ff76f81c8cda4e5b814ee0d7517d2986b",
+    "archiveEntries": 74,
+    "sourceDir": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261205220413-afa2e518\\src-current",
+    "workerTemplateSha256": "7fe5239fa85362711798146f7066787d0da8d1d1d41e62064691b31b95d3649e",
+    "swLibSha256": "db7330040d82246751fd889f99bf50b6951a1d3ffb6eba22b8a3dc758dfa933e",
+    "manifestSha256": "45cbb39d8247af394bc50e93df60e3be3956a3234b54f96b84f6e69f26c78a08",
+    "viteConfigSha256": "a3aa3aa88f2582843fbdb1f448a5ff75805ed3902c17b5786cef61e6b3023fb3",
+    "packageJsonSha256": "96911d41abf55432fa206380f732cf6d091c4f9969753c313d5c6e01e550598f",
+    "lockSha256": "977354a03985c23c31365c9697f5021891e147bc4ef43a4f38e4c26c16cbe884",
+    "cachePrefix": "ga-scope-app:%2Ftabletop%2F:"
+   }
+  },
+  "oldCommit": "e6966cf44eefc41adff1335d8ce5ac9849fa0bdf",
+  "fixtures": {
+   "A": {
+    "commit": "e6966cf44eefc41adff1335d8ce5ac9849fa0bdf",
+    "cachePrefix": "ga-app-",
+    "cacheName": "ga-app-497c9134ae4d7564",
+    "files": 26,
+    "version": "497c9134ae4d7564"
+   },
+   "B": {
+    "commit": "b49e8fa3612959c0515fcfa488ca6ccb8a8cd3c1",
+    "cachePrefix": "ga-scope-app:%2Ftabletop%2F:",
+    "cacheName": "ga-scope-app:%2Ftabletop%2F:232eb807af88bae2",
+    "files": 30,
+    "version": "232eb807af88bae2"
+   }
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+  "utc": "2026-12-05T21:59:27.3299932Z",
+  "expectedNames": [
+    "TTDefense Test 45bf9251b2 Legacy",
+    "TTDefense Test 45bf9251b2 Scoped"
+  ],
+  "profiles": [
+    "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205215655-3d6ae0f3\\profile"
+  ],
+  "roots": [
+    "C:\\Users\\chris\\OneDrive\\Desktop",
+    "C:\\Users\\Public\\Desktop",
+    "C:\\Users\\chris\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu",
+    "C:\\ProgramData\\Microsoft\\Windows\\Start Menu"
+  ],
+  "remainingShortcuts": [],
+  "remainingOwnedProcesses": [],
+  "clean": true
+}
