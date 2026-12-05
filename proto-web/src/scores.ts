@@ -4,7 +4,7 @@ import { DIFFICULTIES, WAVE_COUNTS, type Difficulty } from './types';
 export const SCORE_STORAGE_KEY = 'galactic-defense:best-scores:v1';
 export const SCORE_VERSION = 1;
 export const MAX_SCORE = 10_000_000;
-export const PLAYER_COUNTS = [1, 2, 4] as const;
+export const PLAYER_COUNTS = [1, 2, 3, 4] as const;
 
 /** Transparent formula: kills*10 + remaining lives*100 + 1000 for a win. */
 export function computeScore(kills: number, lives: number, won: boolean): number {

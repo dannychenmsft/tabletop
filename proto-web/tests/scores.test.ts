@@ -116,6 +116,23 @@ describe('best tracking and isolation', () => {
   });
 });
 
+describe('three-player scores', () => {
+  it('persists a completed 3P run and a fresh ScoreBook reloads it independently', () => {
+    const s = new FakeStorage();
+    const g = newGame(3);
+    expect(g.playerCount).toBe(3);
+    finish(g, 10, 1);
+    expect(book(s).observe(g)).toMatchObject({ players: 3, score: 200, best: 200, improved: true, persisted: true });
+    expect(s.writes).toBe(1);
+    expect(s.items.get(SCORE_STORAGE_KEY)).toContain(`${g.currentMap.id}|medium|3`);
+
+    const fresh = book(s);
+    expect(fresh.bestFor(g.currentMap.id, 'medium', 3)).toBe(200);
+    expect(fresh.bestFor(g.currentMap.id, 'medium', 2)).toBeUndefined();
+    expect(fresh.bestFor(g.currentMap.id, 'medium', 4)).toBeUndefined();
+  });
+});
+
 describe('run identity', () => {
   it('records a finished run once, even when observed every frame', () => {
     const s = new FakeStorage();
@@ -176,7 +193,8 @@ describe('storage robustness', () => {
         [`${mapIds[0]}|easy|4`]: { score: 1e99 },
         [`${mapIds[0]}|hard|1`]: { score: null },
         'nowhere|medium|2': { score: 9 },
-        [`${mapIds[0]}|medium|3`]: { score: 9 },
+        [`${mapIds[0]}|medium|5`]: { score: 9 },
+        [`${mapIds[0]}|medium|0`]: { score: 9 },
         ['__proto__']: { score: 9 },
       },
     });
@@ -185,7 +203,20 @@ describe('storage robustness', () => {
     for (const d of ['hard', 'easy'] as const) for (const p of [1, 2, 4]) {
       expect(b.bestFor(mapIds[0], d, p)).toBeUndefined();
     }
+    expect(b.bestFor(mapIds[0], 'medium', 5)).toBeUndefined();
+    expect(b.bestFor(mapIds[0], 'medium', 0)).toBeUndefined();
     expect(({} as Record<string, unknown>).score).toBeUndefined();
+  });
+
+  it('rejects unsupported player counts on observe without saving', () => {
+    const s = new FakeStorage();
+    for (const invalid of [0, 5, 2.5, -1]) {
+      const g = newGame(2);
+      finish(g, 10, 1);
+      g.playerCount = invalid;
+      expect(book(s).observe(g)).toBeNull();
+    }
+    expect(s.writes).toBe(0);
   });
 
   it('survives corrupt json and wrong shapes', () => {
