@@ -11,30 +11,36 @@
 // PWA.launch with no server -> prove standalone + boot + worker + cache + sentinel -> PWA.uninstall -> close.
 // Never deletes directories, never touches a default profile, never kills anything except the browsers it spawned.
 // Hard limit 90 s total (75 s work + 15 s cleanup). Exit 0 PASS, 1 FAIL, 2 usage, 3 BLOCKED (PWA protocol unsupported).
+//
+// OPT-IN --identity-migration (TTDefense only; fixture server must run --desktop-smoke --identity-migration; 120 s work + 20 s cleanup):
+// SYNTHETIC identity-only transition (legacy manifest id "./" -> current no-id manifest on the same game), not a real old release.
+// Installs legacy (browser-reported root id) -> sentinel/score baseline -> real PwaController update to B -> observes both ids ->
+// one bounded restart -> installs scoped id -> shutdown -> cold offline launches -> uninstalls legacy only -> then scoped.
+// Records observations; never assumes automatic migration. Cleanup always attempts every owned identity attempted.
 import path from 'node:path';
 import fs from 'node:fs';
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn, execFile, execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const T0 = Date.now();
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const MAIN_MS = 75000, CLEAN_MS = 15000, HARD_MS = 90000;
 const DEFAULT_EXE = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const BASES = { root: '/', tabletop: '/tabletop/', TTDefense: '/TTDefense/' };
 const PWA_TRANSPORT = 'local child-process pipe';
 const SENTINEL_KEY = 'ga-pwa-desktop-sentinel';
+const SCORE_KEY = 'galactic-defense:best-scores:v1'; // src/scores.ts SCORE_STORAGE_KEY (identity-migration baseline only)
 const CTRL = '/__pwa_fixture__/';
 const log = (...a) => console.error('[pwa-desktop]', ...a);
 
 // ---- args -------------------------------------------------------------------------------------------------------------
 function usage(msg) {
   console.error(`${msg}\nusage: node scripts/pwa-desktop-smoke.mjs --shutdown-fixture-for-offline [--base root|tabletop|TTDefense] ` +
-    '[--origin http://127.0.0.1:4187] [--browser-exe <chrome.exe>]');
+    '[--origin http://127.0.0.1:4187] [--browser-exe <chrome.exe>] [--identity-migration (TTDefense only; fixture server needs --desktop-smoke --identity-migration)]');
   process.exit(2);
 }
 function parseArgs(argv) {
-  const o = { exe: DEFAULT_EXE, origin: 'http://127.0.0.1:4187', baseKey: 'TTDefense', shutdown: false };
+  const o = { exe: DEFAULT_EXE, origin: 'http://127.0.0.1:4187', baseKey: 'TTDefense', shutdown: false, identity: false };
   for (let i = 0; i < argv.length; i++) {
     let a = argv[i], v = null;
     const eq = a.indexOf('=');
@@ -44,12 +50,14 @@ function parseArgs(argv) {
     else if (a === '--origin') o.origin = val();
     else if (a === '--base') o.baseKey = val();
     else if (a === '--shutdown-fixture-for-offline') o.shutdown = true;
+    else if (a === '--identity-migration') { if (v !== null) usage('--identity-migration takes no value'); o.identity = true; }
     else usage(`unknown argument: ${a}`);
   }
   if (!o.shutdown) usage('--shutdown-fixture-for-offline is REQUIRED: this run POSTs /shutdown to the fixture server to prove offline launch');
   const key = Object.keys(BASES).find(k => k === o.baseKey || BASES[k] === o.baseKey);
   if (!key) usage(`--base must be one of ${Object.keys(BASES).join(', ')}`);
   o.baseKey = key; o.base = BASES[key];
+  if (o.identity && key !== 'TTDefense') usage('--identity-migration supports --base TTDefense only (avoids root-identity ambiguity)');
   let u; try { u = new URL(o.origin); } catch { usage(`invalid --origin: ${o.origin}`); }
   if (u.protocol !== 'http:' || u.hostname !== '127.0.0.1' || !/^\d+$/.test(u.port || '') || (u.pathname !== '/' && u.pathname !== '') || u.search || u.hash || u.username || u.password) {
     usage('--origin must be exactly http://127.0.0.1:<port> (loopback only)');
@@ -61,6 +69,8 @@ function parseArgs(argv) {
 }
 const opts = parseArgs(process.argv.slice(2));
 const { origin, base } = opts;
+// Classic: 75 s work + 15 s cleanup. --identity-migration: 120 s work + 20 s cleanup (opt-in mode only).
+const MAIN_MS = opts.identity ? 120000 : 75000, CLEAN_MS = opts.identity ? 20000 : 15000, HARD_MS = MAIN_MS + CLEAN_MS;
 
 // ---- state / result ---------------------------------------------------------------------------------------------------
 const stamp = new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
@@ -83,7 +93,9 @@ const result = {
     'PWA.* CDP methods are experimental; an unsupported method yields BLOCKED, not PASS.',
     'PWA commands use Chrome\'s inherited local debugging pipe. The loopback port only supplies protocol metadata. No normal-profile settings or user install dialog are exercised.',
     'Network.responseReceived fromServiceWorker evidence depends on browser-level auto-attach pausing the launched app before navigation; navEvidence.kind says what was actually observed.',
+    'Browser shutdown is staged and recorded per close (closes[]): Browser.close with the pipe open (cleanClose), then, only if still running, release of our pipe handles (Chrome\'s own disconnect shutdown; closePath browser-close+transport-release), then a forced kill. normalShutdown accepts the first two only with exit code 0; a kill never counts.',
   ],
+  closes: [],
 };
 const checks = result.checks;
 const check = (name, ok, detail) => { checks.push({ name, ok: !!ok, ...(detail === undefined ? {} : { detail }) }); if (!ok) log(`CHECK FAILED: ${name}`); return !!ok; };
@@ -93,7 +105,8 @@ const recordError = (phase, e) => result.errors.push({ phase, message: errText(e
 class Blocked extends Error {}
 
 let phase = 'init';
-const st = { installed: false, uninstalled: false, manifestId: null, fixtureShutdown: false, closing: false };
+const st = { installed: false, uninstalled: false, manifestId: null, fixtureShutdown: false, closing: false,
+  ids: new Map() /* identity mode: every identity an install was ATTEMPTED for, recorded BEFORE the call: id -> {id, role, name, gone} */ };
 const browsers = [];
 
 // ---- deadline helpers -------------------------------------------------------------------------------------------------
@@ -115,8 +128,9 @@ class Cdp {
   constructor(ws) {
     this.ws = ws; this.id = 0; this.pending = new Map(); this.handlers = new Set(); this.closed = false;
     ws.addEventListener('message', ev => this.onMessage(ev.data));
-    ws.addEventListener('close', () => this.dead('websocket closed'));
-    ws.addEventListener('error', () => this.dead('websocket error'));
+    // On the pipe transport 'close' = the BROWSER ended its write end (EOF to us); recorded as close evidence.
+    ws.addEventListener('close', () => this.dead('transport ended by browser'));
+    ws.addEventListener('error', () => this.dead('transport error'));
   }
   static fromPipe(child) {
     // Chromium permits local-only PWA operations on its inherited pipe, not a remote WebSocket client.
@@ -127,7 +141,9 @@ class Cdp {
     const transport = {
       addEventListener(name, fn) { if (!handlers.has(name)) handlers.set(name, new Set()); handlers.get(name).add(fn); },
       send(data) { child.stdio[3].write(data + '\0', error => { if (error) emit('error', error); }); },
-      close() { child.stdio[3].end(); child.stdio[4].destroy(); },
+      // Release = close BOTH parent handles now. stream.end() on a Windows libuv pipe only flushes/shuts down and may leave the
+      // handle open, so Chrome's blocking pipe read is not guaranteed to see EOF; destroy() closes the handle (child read -> broken pipe).
+      close() { try { child.stdio[3].destroy(); } catch { /* ignore */ } try { child.stdio[4].destroy(); } catch { /* ignore */ } },
     };
     child.stdio[4].on('data', chunk => {
       buffered += decoder.decode(chunk, { stream: true });
@@ -154,7 +170,7 @@ class Cdp {
   }
   dead(why) {
     if (this.closed) return;
-    this.closed = true;
+    this.closed = true; this.deadAt = Date.now(); this.deadWhy = why;
     for (const [id, p] of this.pending) { clearTimeout(p.t); p.reject(new Error(`${p.method}: ${why}`)); this.pending.delete(id); }
   }
   send(method, params = {}, sessionId, ms = 8000) {
@@ -175,7 +191,17 @@ const AP = path.join(PROFILE, 'DevToolsActivePort');
 const unlinkAP = () => { try { fs.unlinkSync(AP); } catch (e) { if (e.code !== 'ENOENT') recordError('unlink-devtools-port', e); } };
 
 async function startBrowser(label) {
-  if (browsers.some(b => !b.exited)) throw new Error('refusing to reuse a profile while its owned browser process is still running');
+  // A previous owned browser may still be finishing its shutdown (Chrome flushes the profile/OS app registration after its pipe closes).
+  // Wait for it within a bounded budget, escalate once on our own child only, and only then refuse. Never launch onto a live profile.
+  for (const prev of browsers) {
+    if (refreshExit(prev)) continue;
+    const waited = await waitExit(prev, Math.max(0, Math.min(PRIOR_EXIT_WAIT_MS, left() - 3000)));
+    if (!waited) { await escalateExit(prev, prev.closeInfo || {}); }
+    if (!refreshExit(prev)) throw new Error(`refusing to reuse a profile while owned browser ${prev.label} (pid ${prev.pid}) is still running after bounded wait + escalation`);
+  }
+  // Diagnostic only (read-only OS query): after a forced kill, record which processes still reference this profile before relaunching on it.
+  let priorKillSnapshot;
+  if (browsers.some(p => p.closeInfo && p.closeInfo.forcedKill)) priorKillSnapshot = await osProcessSnapshot(null, Math.min(OS_SNAPSHOT_MS, Math.max(1000, left() - 8000)));
   unlinkAP(); // exact file only, so a stale endpoint from the previous launch can never be reused
   const spawnedAt = Date.now();
   // PWA commands use the inherited local pipe. The loopback endpoint is only for schema discovery.
@@ -183,17 +209,25 @@ async function startBrowser(label) {
   const child = spawn(opts.exe, args, { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], windowsHide: true });
   const b = { label, child, pid: child.pid, exited: false, exitCode: null, cdp: null, spawnedAt, sessionByTarget: new Map(), sessionLabel: new Map(), autoAttach: false,
     tabSessions: new Map(), pageChildren: new Map(), tabAutoAttach: new Map() };
+  // The real exit code/signal comes ONLY from the 'exit' event, kept separately: a pid probe may notice the exit first (exitVia),
+  // and must not discard the code that proves a normal (code 0) shutdown.
+  b.exitEventP = new Promise(res => child.once('exit', (code, signal) => { b.exitEvent = { code, signal, at: Date.now() }; res(b.exitEvent); }));
   b.exitP = new Promise(res => {
-    child.once('exit', (code, sig) => { b.exited = true; b.exitCode = code === null ? sig : code; res(); });
-    child.once('error', e => { b.exited = true; b.spawnError = e.message; res(); });
+    b.resolveExit = res;
+    // 'exit' = process ended; 'close' = process ended AND stdio streams closed. Listen to both, and refreshExit() also probes the pid,
+    // so a delayed/missed event can never leave a dead process marked alive (or a hung one marked dead: the probe checks the real pid).
+    child.once('exit', (code, sig) => markExit(b, code === null ? sig : code, 'exit-event'));
+    child.once('close', (code, sig) => markExit(b, code === null ? sig : code, 'close-event'));
+    child.once('error', e => { b.spawnError = e.message; markExit(b, null, 'spawn-error'); });
   });
   browsers.push(b);
-  const launch = { label, pid: b.pid, spawnedAt: new Date(spawnedAt).toISOString(), transport: PWA_TRANSPORT, automationFlags: ['--remote-debugging-pipe'] };
+  const launch = { label, pid: b.pid, spawnedAt: new Date(spawnedAt).toISOString(), transport: PWA_TRANSPORT, automationFlags: ['--remote-debugging-pipe'],
+    ...(priorKillSnapshot ? { profileProcessesAfterPriorForcedKill: priorKillSnapshot } : {}) };
   result.browser.launches.push(launch); b.launch = launch;
   const endEp = Date.now() + cap(15000);
   let ep = null;
   while (!ep) {
-    if (b.exited) throw new Error(`browser ${label} exited before exposing a debug endpoint (code ${b.exitCode}${b.spawnError ? ', ' + b.spawnError : ''})`);
+    if (refreshExit(b)) throw new Error(`browser ${label} exited before exposing a debug endpoint (code ${b.exitCode}${b.spawnError ? ', ' + b.spawnError : ''})`);
     try {
       const s = fs.statSync(AP);
       if (s.mtimeMs >= spawnedAt - 2000) {
@@ -213,20 +247,164 @@ async function startBrowser(label) {
   return b;
 }
 
+// Exit tracking. b.exited is only ever set by markExit(); refreshExit() is the single reader and re-checks the real process.
+// Close stages (non-kill worst case ~2.5 + 8 (+<=1 snapshot overrun) + 8 s, vs the old 2.5 + 15 + 3 s; the kill path adds the same
+// kill waits as before plus one <=5 s read-only snapshot; HARD_MS is unchanged): Browser.close reply -> stage 1 exit wait with the transport
+// still OPEN (what Puppeteer/Playwright do) -> stage 2 exit wait after we RELEASE the transport (Chrome's own pipe-disconnect
+// shutdown) -> forced kill. Each stage is recorded separately; a kill is never clean or normal.
+const CLOSE_REPLY_MS = 2500;
+const CLOSE_WAIT_MS = 8000;       // stage 1. Observed: clean exits finish in ~1 s; hung ones did not exit within 15 s.
+const TRANSPORT_WAIT_MS = 8000;   // stage 2. Observed once (2026-12-05 restart-observe): exit only after the pipe was released.
+const KILL_WAIT_MS = 3000, KILL_RESERVE_MS = 3500;
+const EXIT_EVENT_WAIT_MS = 1500;  // after the pid is gone, how long to wait for the 'exit' event that carries the exit code
+const HANG_SNAPSHOT_AFTER_MS = 3000, OS_SNAPSHOT_MS = 5000; // read-only process snapshot, only if still alive 3 s into stage 1
+const PRIOR_EXIT_WAIT_MS = 10000; // restart/cleanup wait for a previous owned browser that is still shutting down
+function markExit(b, code, via) {
+  if (b.exited) return;
+  b.exited = true; b.exitCode = code === undefined ? null : code; b.exitVia = via;
+  if (b.resolveExit) b.resolveExit();
+}
+// pid probe: signal 0 throws ESRCH when the process is gone; EPERM still means alive. Safe from pid reuse because the child handle
+// is held by this process until 'exit' is delivered, and we only ever probe pids we spawned.
+const pidAlive = pid => { if (!pid) return false; try { process.kill(pid, 0); return true; } catch (e) { return !!e && e.code === 'EPERM'; } };
+function refreshExit(b) {
+  if (b.exited) return true;
+  if (b.child.exitCode !== null) markExit(b, b.child.exitCode, 'child.exitCode');
+  else if (b.child.signalCode !== null) markExit(b, b.child.signalCode, 'child.signalCode');
+  else if (!pidAlive(b.pid)) markExit(b, null, 'pid-probe');
+  return b.exited;
+}
+async function waitExit(b, ms) {
+  const end = Date.now() + Math.max(0, ms);
+  while (!refreshExit(b)) {
+    if (Date.now() >= end) return false;
+    await Promise.race([b.exitP, sleep(Math.min(150, Math.max(10, end - Date.now())))]);
+  }
+  return true;
+}
+const stageMs = (want, share) => Math.max(500, Math.min(want, Math.floor((left() - KILL_RESERVE_MS) / share)));
+
+// Read-only Windows process snapshot (diagnostic evidence only; never used to kill or to decide success). Lists chrome.exe processes
+// that descend from rootPid (orphans keep their dead parent's id) or whose command line references THIS run's profile.
+function osProcessSnapshot(rootPid, ms) {
+  const t0 = Date.now();
+  const ps = "Get-CimInstance Win32_Process -Filter \"Name='chrome.exe'\" | Select-Object ProcessId,ParentProcessId,CommandLine | ConvertTo-Json -Compress";
+  return new Promise(resolve => {
+    try {
+      execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { encoding: 'utf8', windowsHide: true, timeout: Math.max(1000, ms), maxBuffer: 16 << 20 }, (err, stdout) => {
+        if (err) return resolve({ ok: false, ms: Date.now() - t0, error: trunc(err.message, 160) });
+        let list; try { list = stdout.trim() ? [].concat(JSON.parse(stdout)) : []; } catch (e) { return resolve({ ok: false, ms: Date.now() - t0, error: `parse: ${trunc(e.message, 80)}` }); }
+        const needle = PROFILE.toLowerCase(), own = new Set(rootPid ? [rootPid] : []);
+        for (let grew = true; grew;) { grew = false; for (const p of list) if (p && own.has(p.ParentProcessId) && !own.has(p.ProcessId)) { own.add(p.ProcessId); grew = true; } }
+        const refs = p => typeof p.CommandLine === 'string' && p.CommandLine.toLowerCase().replace(/"/g, '').includes(needle);
+        const hits = list.filter(p => p && (own.has(p.ProcessId) || refs(p)));
+        resolve({ ok: true, ms: Date.now() - t0, rootPid: rootPid || null, rootAlive: rootPid ? hits.some(p => p.ProcessId === rootPid) : null, count: hits.length,
+          processes: hits.slice(0, 40).map(p => {
+            const cl = String(p.CommandLine || ''), ty = /--type=([^\s"]+)/.exec(cl), sub = /--utility-sub-type=([^\s"]+)/.exec(cl);
+            return { pid: p.ProcessId, ppid: p.ParentProcessId, type: ty ? ty[1] : (p.ProcessId === rootPid ? 'browser' : 'no --type'), ...(sub ? { utilitySubType: sub[1] } : {}), descendant: own.has(p.ProcessId), referencesProfile: refs(p) };
+          }) });
+      });
+    } catch (e) { resolve({ ok: false, ms: Date.now() - t0, error: trunc(e.message, 160) }); }
+  });
+}
+
+// Release OUR transport handles (Chrome treats pipe disconnect as a close request). Records that it happened and when.
+function releaseTransport(b, out, rel) {
+  if (!b.cdp) return;
+  const browserEnded = b.cdp.closed && b.cdp.deadWhy === 'transport ended by browser';
+  try { b.cdp.close(); } catch { /* ignore */ }
+  out.transportRelease = out.transportRelease || { atMs: rel(), method: 'destroyed both parent pipe handles', browserHadAlreadyEndedPipe: browserEnded };
+  out.escalation.push('transport-release');
+}
+// Forced termination of OUR OWN child only: child.kill() -> taskkill /T /F on the exact pid we spawned. Always marks forcedKill.
+async function forceKill(b, out) {
+  out.forcedKill = true;
+  try { b.child.kill(); out.escalation.push('child.kill'); } catch (e) { out.escalation.push(`child.kill failed: ${trunc(e.message, 80)}`); }
+  if (await waitExit(b, Math.min(KILL_WAIT_MS, Math.max(500, left())))) return true;
+  try { execFileSync('taskkill', ['/PID', String(b.pid), '/T', '/F'], { windowsHide: true, timeout: 5000, stdio: 'ignore' }); out.escalation.push('taskkill /T /F'); }
+  catch (e) { out.escalation.push(`taskkill failed: ${trunc(e.message, 80)}`); }
+  return waitExit(b, Math.min(KILL_WAIT_MS, Math.max(500, left())));
+}
+// Used by startBrowser for a previous owned browser that is still running: transport release -> bounded wait -> forced kill.
+async function escalateExit(b, out) {
+  out.escalation = out.escalation || [];
+  if (refreshExit(b)) return true;
+  if (b.cdp && !b.cdp.closed) { releaseTransport(b, out, () => null); if (await waitExit(b, Math.min(TRANSPORT_WAIT_MS, Math.max(500, left() - KILL_RESERVE_MS)))) return true; }
+  return forceKill(b, out);
+}
+
+// Staged, truthfully recorded close. Fields:
+//   browserCloseOutcome: acknowledged | transport-ended-by-browser-before-reply | no-reply-timeout | error:... | not-sent:...
+//   exitedWithTransportOpen / transportRelease / exitedAfterTransportRelease / forcedKill: which stage the exit followed
+//   exitCode/exitSignal: from the 'exit' event only; normalExitCode = code 0, no signal
+//   closePath: browser-close | browser-close+transport-release | forced-kill | not-exited | already-exited-before-close
+//   cleanClose: exit with the transport still open after Browser.close, code 0 (strict: Browser.close alone)
+//   normalShutdown: cleanClose OR exit code 0 after Browser.close + transport release (Chrome's own disconnect shutdown); never a kill
+//   diagnostics: events received after the close request, whether/when the browser ended the pipe, process snapshots.
 async function closeBrowser(b) {
-  const out = { label: b.label, pid: b.pid, cleanClose: false, forcedKill: false, exited: b.exited, exitCode: b.exitCode };
-  if (!b.exited) {
+  const t0 = Date.now(), rel = () => Date.now() - t0;
+  const out = { label: b.label, pid: b.pid, closePath: null, cleanClose: false, normalShutdown: false, forcedKill: false,
+    browserCloseOutcome: null, browserCloseAcknowledged: false, exitedWithTransportOpen: false, transportRelease: null, exitedAfterTransportRelease: false,
+    exited: refreshExit(b), exitCode: null, exitSignal: null, normalExitCode: false, exitVia: null, escalation: [], timingsMs: {} };
+  if (out.exited) out.closePath = 'already-exited-before-close'; // e.g. a crash: never counted as clean or normal
+  else {
     st.closing = true;
-    try { if (b.cdp && !b.cdp.closed) await b.cdp.send('Browser.close', {}, undefined, 4000); } catch { /* socket may drop mid-reply */ }
-    await Promise.race([b.exitP, sleep(Math.max(500, Math.min(8000, left())))]);
-    out.cleanClose = b.exited;
-    if (!b.exited) { out.forcedKill = true; try { b.child.kill(); } catch { /* ignore */ } await Promise.race([b.exitP, sleep(Math.max(500, Math.min(2000, left())))]); }
-  } else out.cleanClose = true;
-  if (b.cdp) b.cdp.close();
-  out.exited = b.exited; out.exitCode = b.exitCode;
-  unlinkAP();
+    const events = [];
+    const tap = m => { if (m.method && events.length < 40) events.push({ t: rel(), method: m.method, ...(m.sessionId ? { session: true } : {}) }); };
+    if (b.cdp) b.cdp.handlers.add(tap);
+    let sent = false;
+    if (!b.cdp || b.cdp.closed) out.browserCloseOutcome = 'not-sent: transport already closed';
+    else {
+      try { await b.cdp.send('Browser.close', {}, undefined, CLOSE_REPLY_MS); sent = true; out.browserCloseAcknowledged = true; out.browserCloseOutcome = 'acknowledged'; }
+      catch (e) {
+        const msg = errText(e);
+        sent = !e.cdp && !/cdp closed before|deadline exceeded|transport error/.test(msg); // rejected commands and transport errors cannot establish a shutdown request
+        out.browserCloseOutcome = /transport ended by browser/.test(msg) ? 'transport-ended-by-browser-before-reply' : /cdp timeout/.test(msg) ? 'no-reply-timeout' : `${sent ? 'error' : 'not-sent'}: ${trunc(msg, 120)}`;
+      }
+    }
+    out.browserCloseReply = out.browserCloseAcknowledged; // legacy field name
+    out.timingsMs.closeReply = rel();
+
+    // Stage 1: transport still open. If still alive after HANG_SNAPSHOT_AFTER_MS, take a read-only OS snapshot (no CDP writes:
+    // a write could itself wake a blocked pipe reader and confound which action allowed the exit).
+    let snapP = null;
+    const snapTimer = setTimeout(() => { if (!refreshExit(b)) { out.timingsMs.hangSnapshotStart = rel(); snapP = osProcessSnapshot(b.pid, OS_SNAPSHOT_MS); } }, HANG_SNAPSHOT_AFTER_MS);
+    out.exitedWithTransportOpen = await waitExit(b, stageMs(CLOSE_WAIT_MS, 2));
+    clearTimeout(snapTimer);
+    if (snapP) { out.hangSnapshot = await snapP; if (!out.exitedWithTransportOpen && refreshExit(b)) out.exitedWithTransportOpen = true; } // transport was still open
+    out.timingsMs.stage1End = rel();
+
+    // Stage 2: release the transport, then wait again.
+    if (!out.exitedWithTransportOpen) {
+      releaseTransport(b, out, rel);
+      out.exitedAfterTransportRelease = await waitExit(b, stageMs(TRANSPORT_WAIT_MS, 1));
+      out.timingsMs.stage2End = rel();
+      if (!out.exitedAfterTransportRelease) {
+        await forceKill(b, out);
+        out.timingsMs.killEnd = rel();
+        out.afterKillSnapshot = await osProcessSnapshot(b.pid, Math.min(OS_SNAPSHOT_MS, Math.max(1000, left()))); // orphans left by the kill?
+      }
+    }
+    if (b.cdp) b.cdp.handlers.delete(tap);
+    out.eventsAfterCloseRequest = events;
+    out.pipeEndedByBrowserAtMs = b.cdp && b.cdp.deadWhy === 'transport ended by browser' ? b.cdp.deadAt - t0 : null;
+    out.closePath = !refreshExit(b) ? 'not-exited' : out.forcedKill ? 'forced-kill' : out.exitedWithTransportOpen ? 'browser-close' : 'browser-close+transport-release';
+    out.browserCloseSent = sent;
+  }
+  if (b.cdp && !b.cdp.closed) b.cdp.close(); // after exit: just frees our handles
+  if (refreshExit(b) && !b.exitEvent) await Promise.race([b.exitEventP, sleep(EXIT_EVENT_WAIT_MS)]);
+  out.exited = b.exited; out.exitVia = b.exitVia; out.timingsMs.exitObserved = b.exited ? rel() : null;
+  if (b.exitEvent) { out.exitCode = b.exitEvent.code; out.exitSignal = b.exitEvent.signal; out.exitEventAtMs = b.exitEvent.at - t0; }
+  out.normalExitCode = out.exitCode === 0 && !out.exitSignal;
+  const viaClose = !!out.browserCloseSent && out.exited && !out.forcedKill && out.normalExitCode;
+  out.cleanClose = viaClose && out.closePath === 'browser-close';
+  out.normalShutdown = viaClose && (out.closePath === 'browser-close' || out.closePath === 'browser-close+transport-release');
+  if (b.exited) unlinkAP();
   st.closing = false;
   b.closeInfo = out;
+  (result.closes || (result.closes = [])).push({ label: out.label, pid: out.pid, closePath: out.closePath, browserCloseOutcome: out.browserCloseOutcome, exitCode: out.exitCode,
+    exitSignal: out.exitSignal, forcedKill: out.forcedKill, cleanClose: out.cleanClose, normalShutdown: out.normalShutdown, transportReleaseAtMs: out.transportRelease ? out.transportRelease.atMs : null,
+    pipeEndedByBrowserAtMs: out.pipeEndedByBrowserAtMs === undefined ? null : out.pipeEndedByBrowserAtMs, exitObservedMs: out.timingsMs.exitObserved });
   return out;
 }
 
@@ -245,16 +423,24 @@ function onEvent(b, m) {
       if (b.sessionByTarget.has(tid) && b.sessionByTarget.get(tid) !== p.sessionId) { recordError('duplicate-attach', new Error(`target ${tid} (${type}) attached twice`)); }
       b.sessionByTarget.set(tid, p.sessionId); b.sessionLabel.set(p.sessionId, `auto:${type}`);
       if (type === 'tab') {
-        // A tab is NOT a Runtime page: no Runtime.enable / runIfWaitingForDebugger here. Only hand its page child to us.
+        // A tab is NOT a Runtime page: never Runtime.enable it or enable other page domains on it; its page child is what we drive.
+        // The ONLY Runtime call a tab session gets is runIfWaitingForDebugger, to resume the pause our own browser-level attach caused.
         b.tabSessions.set(p.sessionId, tid);
-        ensureTabAutoAttach(b, p.sessionId).catch(e => recordError('tab-auto-attach', e));
+        // The browser-level attach PAUSES new tabs (waitForDebuggerOnStart). Hold the tab until its page-child auto-attach is
+        // armed (paused), then resume it; otherwise PWA.launch can navigate before the child is ours and Network.enable is late.
+        (b.tabWaiting || (b.tabWaiting = new Map())).set(p.sessionId, !!p.waitingForDebugger);
+        const armed = ensureTabAutoAttach(b, p.sessionId);
+        armed.then(() => (p.waitingForDebugger ? b.cdp.send('Runtime.runIfWaitingForDebugger', {}, p.sessionId, 4000) : undefined))
+          .catch(e => recordError('tab-auto-attach', e));
       } else if (type === 'page') {
-        // Page child: Runtime/Log/Network/Page enabled BEFORE it is resumed, so the launch navigation is observed.
+        // Send Network.enable first, before the parent tab resume. An existing page child may not itself be paused.
+        // Chromium enables browser-side capture before forwarding this command to the renderer; do not gate tab resume on its reply.
         const child = { sid: p.sessionId, targetId: tid, parentSid: sid || null, waitingForDebugger: !!p.waitingForDebugger };
-        child.ready = (async () => {
-          await enableDomains(b, p.sessionId);
-          if (p.waitingForDebugger) await b.cdp.send('Runtime.runIfWaitingForDebugger', {}, p.sessionId, 4000);
-        })();
+        const enabled = ['Network', 'Runtime', 'Log', 'Page'].map(d => b.cdp.send(`${d}.enable`, {}, p.sessionId, 5000));
+        // A renderer acknowledgement may require resuming the paused page. Send resume after Network on the pipe,
+        // without waiting for any enable reply; readiness still requires every command to complete successfully.
+        if (p.waitingForDebugger) enabled.push(b.cdp.send('Runtime.runIfWaitingForDebugger', {}, p.sessionId, 4000));
+        child.ready = Promise.all(enabled);
         child.ready.catch(e => recordError('page-child-ready', e));
         b.pageChildren.set(sid || p.sessionId, child);
       }
@@ -267,7 +453,7 @@ function onEvent(b, m) {
     case 'Log.entryAdded': if (p.entry && p.entry.level === 'error') issue(b, sid, 'log.error', `${p.entry.source}: ${p.entry.text} ${p.entry.url || ''}`); break;
     case 'Network.loadingFailed': if (!p.canceled) issue(b, sid, 'network.failed', `${p.type} ${p.errorText}`); break;
     case 'Network.responseReceived':
-      if (p.type === 'Document' && result.navEvidence.length < 20) {
+      if (p.type === 'Document' && result.navEvidence.length < 40) {
         const r = p.response || {};
         result.navEvidence.push({ browser: b.label, sessionId: sid, session: b.sessionLabel.get(sid) || 'unlabeled', url: r.url, status: r.status, fromServiceWorker: !!r.fromServiceWorker, fromDiskCache: !!r.fromDiskCache, serviceWorkerResponseSource: r.serviceWorkerResponseSource, cacheStorageCacheName: r.cacheStorageCacheName, protocol: r.protocol });
       }
@@ -302,7 +488,7 @@ async function openAppPage(b, targetId, label) {
   if (info.type === 'page') return { sid: await openSession(b, targetId, label), pageTargetId: targetId, tabTargetId: null, tabSid: null, targetType: 'page' };
   if (info.type !== 'tab') throw new Error(`PWA.launch target ${targetId} has unexpected type ${info.type}`);
   // With browser-level auto-attach (cold launch) the tab event may be in flight: give it a moment before attaching by hand.
-  if (b.autoAttach && !b.sessionByTarget.has(targetId)) { try { await waitFor('tab auto-attach event', () => b.sessionByTarget.has(targetId), 1500, 50); } catch { /* attach manually */ } }
+  if (b.autoAttach && !b.sessionByTarget.has(targetId)) { try { await waitFor('tab auto-attach event', () => b.sessionByTarget.has(targetId), 5000, 50); } catch { /* attach manually */ } }
   let tabSid = b.sessionByTarget.get(targetId);
   if (!tabSid) {
     tabSid = (await b.cdp.send('Target.attachToTarget', { targetId, flatten: true })).sessionId;
@@ -313,7 +499,7 @@ async function openAppPage(b, targetId, label) {
   const child = await waitFor(`page child of tab ${targetId}`, () => b.pageChildren.get(tabSid), 15000, 100);
   await child.ready; // domains enabled, then resumed
   b.sessionLabel.set(child.sid, label);
-  return { sid: child.sid, pageTargetId: child.targetId, tabTargetId: targetId, tabSid, targetType: 'tab', childWasWaiting: child.waitingForDebugger };
+  return { sid: child.sid, pageTargetId: child.targetId, tabTargetId: targetId, tabSid, targetType: 'tab', childWasWaiting: child.waitingForDebugger, tabWasWaiting: b.tabWaiting ? b.tabWaiting.get(tabSid) : undefined, tabAutoAttached: b.autoAttach };
 }
 async function evalIn(b, sid, expression, ms = 8000) {
   const r = await b.cdp.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, sid, ms);
@@ -382,8 +568,9 @@ async function pwa(b, method, desired, ms = 10000) {
   catch (e) { if (e.cdp && e.cdp.code === -32601) throw new Blocked(`PWA.${method} unsupported over ${PWA_TRANSPORT}: ${e.message}`); throw e; }
 }
 // Observed Chrome158 response: exact error code AND exact owned manifest ID; generic protocol errors are never absence.
-const isNoAppError = e => !(e instanceof Blocked) && e.cdp && e.cdp.code === -32602 &&
-  e.cdp.message === 'Unknown web-app manifest id ' + st.manifestId;
+const isNoAppErrorFor = (e, id) => !(e instanceof Blocked) && e.cdp && e.cdp.code === -32602 &&
+  e.cdp.message === 'Unknown web-app manifest id ' + id;
+const isNoAppError = e => isNoAppErrorFor(e, st.manifestId);
 
 // ---- helpers ----------------------------------------------------------------------------------------------------------
 async function jfetch(pathname, init = {}, ms = 4000) {
@@ -411,6 +598,7 @@ async function run() {
   const buildOk = buildDir.startsWith(tasksRoot) && path.basename(buildDir).startsWith('pwa-smoke-') && meta.origin === origin;
   check('fixture meta is the expected local pwa-smoke fixture (origin matches, buildDir inside REPO/.tasks/pwa-smoke-*)', buildOk, { origin: meta.origin, buildDir });
   if (!buildOk) throw new Error('refusing to use (and later shut down) a server that is not the repo pwa-smoke fixture');
+  if (meta.identityMigration) throw new Error('fixture server runs --identity-migration; use --identity-migration here or restart it without that flag');
   if (!check('fixture has a unique desktop test app name', /^TTDefense Test [0-9a-f]{10}$/.test(meta.installTestName || ''), meta.installTestName)) {
     throw new Error('start the fixture server with --desktop-smoke to avoid OS shortcut-name collisions');
   }
@@ -537,15 +725,16 @@ async function run() {
 
   phase = 'close-1';
   const c1 = await closeBrowser(b1);
-  if (!check('first owned browser closed via Browser.close and its process exited', c1.cleanClose && c1.exited && !c1.forcedKill, c1)) throw new Error('cold launch requires the first browser to exit cleanly');
+  if (!check(`first owned browser shut down normally after Browser.close (exit code 0, not killed; path: ${c1.closePath})`, c1.normalShutdown, c1)) throw new Error('cold launch requires the first browser to shut down normally');
 
   phase = 'launch-2';
   const b2 = await startBrowser('cold-offline');
   check('second launch has a distinct PID and fresh debug endpoint', b2.pid !== auth && b2.launch.debugPort !== undefined, { pid1: auth, pid2: b2.pid, port2: b2.launch.debugPort });
   check('two distinct owned browser PIDs', new Set([auth, b2.pid]).size === 2);
-  // Browser level: attach TABS only (not paused; a tab is never resumed via Runtime). Each tab's handler then auto-attaches its
-  // page child paused, enables domains, and only then resumes it, so the launch navigation response is observed.
-  try { await b2.cdp.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true, filter: [{ type: 'tab' }, { exclude: true }] }, undefined, 5000); b2.autoAttach = true; }
+  // Browser level: attach TABS only (waitForDebuggerOnStart pauses each new tab). Each tab's handler auto-attaches its page child
+  // paused first, then resumes the tab (Runtime.runIfWaitingForDebugger is the only Runtime call a tab gets); the page child
+  // enables its domains and is resumed last, so the launch navigation response is observed.
+  try { await b2.cdp.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true, filter: [{ type: 'tab' }, { exclude: true }] }, undefined, 5000); b2.autoAttach = true; }
   catch (e) { recordError('setAutoAttach', e); }
   result.coldOffline.autoAttach = b2.autoAttach;
   const os2 = await pwa(b2, 'getOsAppState', { manifestId }, 6000);
@@ -591,15 +780,347 @@ async function run() {
 
   phase = 'close-2';
   const c2 = await closeBrowser(b2);
-  check('second owned browser closed via Browser.close and its process exited', c2.cleanClose && c2.exited && !c2.forcedKill, c2);
+  check(`second owned browser shut down normally after Browser.close (exit code 0, not killed; path: ${c2.closePath})`, c2.normalShutdown, c2);
+}
+
+// ---- --identity-migration (opt-in) ------------------------------------------------------------------------------------
+// SYNTHETIC controlled identity-only transition on the SAME current game: legacy manifest id './' (fixture A, name "... Legacy")
+// -> current production manifest with no id member (fixture B, name "... Scoped"). It is NOT a real old released binary migration.
+// It OBSERVES whether Chrome keeps the old identity and whether the new identity is absent; it never assumes automatic migration.
+async function runIdentity() {
+  result.source = gitInfo();
+  const J = JSON.stringify;
+  const idn = result.identity = {
+    kind: 'SYNTHETIC identity-only transition (legacy manifest id "./" -> current no-id manifest, same game); NOT a real old released binary migration',
+    stages: [], observations: {}, legacyId: null, scopedId: null, legacyName: null, scopedName: null, installedStates: {},
+  };
+  const stage = (name, data) => { idn.stages.push({ name, tMs: Date.now() - T0, ...(data === undefined ? {} : { data }) }); log(`stage ${name}`); };
+
+  phase = 'fixture';
+  const meta = await jfetch(CTRL + 'meta');
+  const buildDir = path.resolve(String(meta.buildDir || ''));
+  const buildOk = buildDir.startsWith(path.join(REPO, '.tasks') + path.sep) && path.basename(buildDir).startsWith('pwa-smoke-') && meta.origin === origin;
+  check('fixture meta is the expected local pwa-smoke fixture', buildOk, { origin: meta.origin, buildDir });
+  if (!buildOk) throw new Error('refusing to use (and later shut down) a server that is not the repo pwa-smoke fixture');
+  const fxA = meta.bases && meta.bases[base] && meta.bases[base].A, fxB = meta.bases && meta.bases[base] && meta.bases[base].B;
+  const nameRe = /^TTDefense Test [0-9a-f]{10} (Legacy|Scoped)$/;
+  const guard = meta.identityMigration === true && nameRe.test(meta.legacyName || '') && nameRe.test(meta.scopedName || '') &&
+    / Legacy$/.test(meta.legacyName) && / Scoped$/.test(meta.scopedName) && meta.legacyName !== meta.scopedName &&
+    Object.keys(meta.bases || {}).join() === base && !!fxA && !!fxB && fxA.testName === meta.legacyName && fxB.testName === meta.scopedName &&
+    fxA.manifestIdMember === './' && fxB.manifestIdMember === null;
+  check('fixture is an --identity-migration server: TTDefense only, A id "./" Legacy, B no id Scoped, distinct unique names', guard, { identityMigration: meta.identityMigration, legacy: meta.legacyName, scoped: meta.scopedName, bases: Object.keys(meta.bases || {}) });
+  if (!guard) throw new Error('start the fixture with: node scripts/pwa-smoke-server.mjs --desktop-smoke --identity-migration');
+  idn.legacyName = meta.legacyName; idn.scopedName = meta.scopedName; idn.synthetic = meta.synthetic;
+  const select = async version => { const r = await jfetch(CTRL + 'select', { method: 'POST', headers: { 'content-type': 'application/json' }, body: J({ base, version }) }); return check(`fixture base selected as ${version}`, r.ok && r.selected && r.selected[base] === version, r.selected); };
+  await select('A');
+  result.fixture = { origin, buildDir, base, A: { version: fxA.version, cacheName: fxA.cacheName, files: fxA.precacheCount }, B: { version: fxB.version, cacheName: fxB.cacheName, files: fxB.precacheCount }, synthetic: meta.synthetic };
+
+  const cacheOf = fx => fx.cacheName || (fx.cachePrefix ? fx.cachePrefix + fx.version : null);
+  const argsFor = (fx, deep) => ({ sentinelKey: SENTINEL_KEY, scopeUrl: origin + base, cacheName: cacheOf(fx), shell: new URL(fx.shellUrl, origin).pathname,
+    manifest: new URL(fx.manifestUrl, origin).pathname, mainJs: fx.mainJsUrl ? new URL(fx.mainJsUrl, origin + base).pathname : null, probeUrl: fx.probeUrl, deep });
+  const probeFx = (b, sid, fx, deep = false) => evalIn(b, sid, inPage(pageProbe, argsFor(fx, deep)));
+  const readyFx = (s, fx, marker, deep) => !!(s && s.hasGa && s.canvas && s.registered && s.controlled && s.marker === marker && s.reg && s.reg.scope === origin + base &&
+    s.reg.activeState === 'activated' && s.reg.activeUrl === origin + base + 'ga-sw.js' && s.cache && s.cache.pick && s.cache.count === fx.precacheCount && s.cache.hasShell &&
+    s.cache.hasManifest && (!deep || (s.cache.probeBody === fx.probeBody && s.cache.mainJsBytes > 0)));
+  const waitReady = async (b, sid, fx, marker, deep, label) => {
+    let last = null;
+    try { return await waitFor(label, async () => { last = await probeFx(b, sid, fx, deep); return last && last.href === origin + base && readyFx(last, fx, marker, deep) ? last : null; }, 25000, 300); }
+    catch (e) { idn.readinessFailure = { label, browser: b.label, sid, expectedMarker: marker, expectedCache: cacheOf(fx), last }; throw e; }
+  };
+  const storageNow = (b, sid) => evalIn(b, sid, `({ s: localStorage.getItem(${J(SENTINEL_KEY)}), sc: localStorage.getItem(${J(SCORE_KEY)}) })`);
+  async function pageIdentity(b, sid) {
+    const am = await b.cdp.send('Page.getAppManifest', {}, sid, 8000);
+    let parsed = null; try { parsed = am.data ? JSON.parse(am.data) : null; } catch { /* keep null */ }
+    const ai = await b.cdp.send('Page.getAppId', {}, sid, 5000);
+    return { manifestUrl: am.url, errors: am.errors, name: parsed && parsed.name, hasIdMember: !!parsed && 'id' in parsed, idMember: parsed ? parsed.id : null, startUrl: parsed && parsed.start_url, appId: ai.appId || null, recommendedId: ai.recommendedId || null };
+  }
+  // Exact states only: installed:true, unknownId:true (exact -32602 message for THIS id), or installed:null (generic error, never counted as absent).
+  async function osState(b, id) {
+    try { return { installed: true, state: await pwa(b, 'getOsAppState', { manifestId: id }, 5000) }; }
+    catch (e) {
+      if (e instanceof Blocked) throw e;
+      if (isNoAppErrorFor(e, id)) return { installed: false, unknownId: true, error: e.message };
+      return { installed: null, genericError: true, error: errText(e) };
+    }
+  }
+  const observe = async (b, label) => {
+    const o = { legacy: await osState(b, idn.legacyId) };
+    if (idn.scopedId) o.scoped = await osState(b, idn.scopedId);
+    idn.observations[label] = o; idn.installedStates[label] = { legacy: o.legacy.installed, scoped: o.scoped ? o.scoped.installed : 'n/a' };
+    return o;
+  };
+  async function installId(b, id, role, name) {
+    st.ids.set(id, { id, role, name, gone: false }); // recorded BEFORE the call so cleanup always attempts it
+    await pwa(b, 'install', { manifestId: id, installUrlOrBundleUrl: origin + base }, 15000);
+    const os = await waitFor(`getOsAppState after ${role} install`, () => pwa(b, 'getOsAppState', { manifestId: id }, 4000), 10000, 400);
+    const cs = schema.cmds.changeAppUserSettings, dm = cs && cs.params.find(p => p.name === 'displayMode'), dt = dm && schema.types[dm.type];
+    let mode = 'unsupported-by-schema';
+    if (dm && dt && (dt.enum || []).includes('standalone')) { try { await pwa(b, 'changeAppUserSettings', { manifestId: id, displayMode: 'standalone' }, 6000); mode = 'standalone'; } catch (e) { recordError('changeAppUserSettings', e); mode = 'failed'; } }
+    return { os, displayMode: mode };
+  }
+  async function uninstallConfirm(b, id) {
+    const rec = st.ids.get(id); let uninstallError = null, last = null;
+    try { await pwa(b, 'uninstall', { manifestId: id }, 15000); } catch (e) { if (e instanceof Blocked) throw e; if (!isNoAppErrorFor(e, id)) uninstallError = errText(e); }
+    for (let i = 0; i < 3; i++) { await sleep(300); last = await osState(b, id); if (last.unknownId) break; }
+    const ok = !!(last && last.unknownId);
+    if (rec) rec.gone = ok;
+    return { id, ok, uninstallError, last };
+  }
+  const nonGeneric = o => !!o && o.legacy.installed !== null && (!o.scoped || o.scoped.installed !== null);
+  let sentinel = null, scoreValue = null;
+  const targetGone = async (b, targetId) => {
+    try { await b.cdp.send('Target.getTargetInfo', { targetId }, undefined, 3000); return false; }
+    catch (e) { if (e.cdp && /no target/i.test(e.cdp.message || '')) return true; throw e; }
+  };
+  // Close an app PAGE target we own and await its actual destruction (and its tab's, when it had one) before continuing.
+  async function closeAppPage(b, app, label) {
+    const ids = [app.pageTargetId, app.tabTargetId].filter(Boolean);
+    await b.cdp.send('Target.closeTarget', { targetId: app.pageTargetId }, undefined, 5000);
+    await waitFor(`${label}: page target ${app.pageTargetId} destroyed`, async () => { for (const id of ids) if (!(await targetGone(b, id))) return false; return true; }, 8000, 250);
+    for (const id of ids) b.sessionByTarget.delete(id);
+    if (app.tabSid) { b.pageChildren.delete(app.tabSid); b.tabAutoAttach.delete(app.tabSid); b.tabSessions.delete(app.tabSid); }
+    check(`${label}: app page target closed and destroyed`, true, { closed: ids });
+    return ids;
+  }
+  async function launchVerify(b, id, label, { offline = false, navProof = false, distinctFrom = null } = {}) {
+    const l = await pwa(b, 'launch', { manifestId: id }, 15000);
+    const app = await openAppPage(b, l.targetId, label);
+    if (distinctFrom) {
+      const fresh = !distinctFrom.includes(app.pageTargetId) && !distinctFrom.includes(l.targetId) && !(app.tabTargetId && distinctFrom.includes(app.tabTargetId));
+      if (!check(`${label}: PWA.launch returned a genuinely new page target (not any previously closed one)`, fresh, { returned: l.targetId, page: app.pageTargetId, tab: app.tabTargetId, closed: distinctFrom })) throw new Error(`${label}: launch reused a closed target`);
+    }
+    const s = await waitReady(b, app.sid, fxB, 'B', true, `${label}: B booted with worker + full cache`);
+    if (distinctFrom && !check(`${label}: new page is standalone`, s.standalone, { standalone: s.standalone, displayModes: s.displayModes })) throw new Error(`${label}: relaunched page is not standalone`);
+    const store = await storageNow(b, app.sid);
+    check(`${label}: exact start URL, standalone, B document/worker/cache complete`, s.href === origin + base && s.standalone && s.marker === 'B', { href: s.href, standalone: s.standalone, marker: s.marker, cache: s.cache && { pick: s.cache.pick, count: s.cache.count }, reg: s.reg });
+    check(`${label}: same-origin sentinel + score baseline preserved`, store.s === sentinel && store.sc === scoreValue, { sentinelOk: store.s === sentinel, scoreOk: store.sc === scoreValue });
+    if (offline) check(`${label}: origin HTTP still unreachable`, !(await originReachable()));
+    let nav = null;
+    if (navProof) {
+      const n = result.navEvidence.filter(x => x.browser === b.label && x.sessionId === app.sid && x.url === origin + base);
+      nav = n.find(x => x.fromServiceWorker && x.status === 200 && x.serviceWorkerResponseSource === 'cache-storage');
+      check(`${label}: launch navigation HTTP 200 fromServiceWorker via cache-storage`, !!nav && nav.cacheStorageCacheName === cacheOf(fxB), nav || { observed: n, allDocs: result.navEvidence.filter(x => x.browser === b.label), sid: app.sid, tabWasWaiting: app.tabWasWaiting, childWasWaiting: app.childWasWaiting, autoAttach: b.autoAttach });
+    }
+    return { app, s, nav };
+  }
+
+  phase = 'launch-1';
+  const b1 = await startBrowser('install-legacy');
+  const pj = await (await fetch(`${b1.http}/json/protocol`, { signal: AbortSignal.timeout(cap(6000)) })).json();
+  schema = summarizeProtocol(pj);
+  if (!schema) throw new Blocked('this browser has no PWA protocol domain');
+  result.protocol = { source: `${b1.http}/json/protocol`, version: pj.version, commands: schema.cmds, types: schema.types };
+  for (const need of ['install', 'launch', 'uninstall', 'getOsAppState']) if (!check(`PWA.${need} present in this browser's protocol`, !!schema.cmds[need])) throw new Blocked(`PWA.${need} missing`);
+
+  // ---- stage 1: legacy A install, standalone launch, sentinel + score baseline
+  phase = 'legacy-install';
+  const { targetId: tabId } = await b1.cdp.send('Target.createTarget', { url: origin + base });
+  const tab = await openSession(b1, tabId, 'legacy-tab');
+  await waitReady(b1, tab, fxA, 'A', false, 'legacy A boot + worker + full cache');
+  const idL = await pageIdentity(b1, tab);
+  const rootId = origin + '/';
+  check('legacy A manifest: unique "Legacy" name, id member "./", no manifest errors', idL.name === meta.legacyName && idL.idMember === './' && !(idL.errors || []).length, idL);
+  check('browser-reported legacy appId is the origin root (documented collision premise)', idL.appId === rootId, { appId: idL.appId, expected: rootId, recommendedId: idL.recommendedId });
+  if (idL.name !== meta.legacyName || idL.appId !== rootId) throw new Error(`legacy identity premise invalid (appId=${idL.appId}); refusing to install`);
+  idn.legacyId = idL.appId;
+  const ie = await b1.cdp.send('Page.getInstallabilityErrors', {}, tab, 8000).catch(e => { recordError('getInstallabilityErrors', e); return { installabilityErrors: ['query failed'] }; });
+  check('legacy A: no installability errors', !(ie.installabilityErrors || []).length, ie.installabilityErrors);
+  const instL = await installId(b1, idn.legacyId, 'legacy', meta.legacyName);
+  check('legacy identity installed (getOsAppState ok)', true, instL);
+  b1.cdp.send('Target.closeTarget', { targetId: tabId }, undefined, 4000).catch(e => recordError('close-legacy-tab', e));
+  b1.sessionByTarget.delete(tabId);
+  const l1 = await pwa(b1, 'launch', { manifestId: idn.legacyId }, 15000);
+  const app1 = await openAppPage(b1, l1.targetId, 'legacy-app');
+  const sA = await waitReady(b1, app1.sid, fxA, 'A', false, 'legacy app window A boot');
+  check('legacy app window: exact start URL + standalone', sA.href === origin + base && sA.standalone, { href: sA.href, standalone: sA.standalone, displayModes: sA.displayModes });
+  sentinel = `ga-pwa-identity-${randomBytes(6).toString('hex')}`;
+  scoreValue = J({ v: 1, records: { 'ga-pwa-identity-unknown-map|normal|1': { score: 4321, won: false } } }); // unknown map key: ignored by the game, preserved unless a run improves a real record
+  const base1 = await evalIn(b1, app1.sid, `localStorage.setItem(${J(SENTINEL_KEY)}, ${J(sentinel)}); localStorage.setItem(${J(SCORE_KEY)}, ${J(scoreValue)}); window.__gaIdToken = 'before-update'; ({ s: localStorage.getItem(${J(SENTINEL_KEY)}), sc: localStorage.getItem(${J(SCORE_KEY)}) })`);
+  check('sentinel + score baseline written in legacy app window', base1.s === sentinel && base1.sc === scoreValue);
+  stage('legacy-installed-and-launched', { legacyId: idn.legacyId, name: meta.legacyName });
+
+  // ---- stage 2: SYNTHETIC revision B (scoped id) via the REAL PwaController update path
+  // Register BOTH owned identity cleanup obligations before the update can let the browser create either one (legacy was registered by installId).
+  idn.scopedId = origin + base; // expected; hard-verified against the browser-reported appId after the update
+  st.ids.set(idn.legacyId, { ...(st.ids.get(idn.legacyId) || { id: idn.legacyId, role: 'legacy', name: meta.legacyName }), gone: false });
+  st.ids.set(idn.scopedId, { id: idn.scopedId, role: 'scoped', name: meta.scopedName, gone: false });
+  phase = 'update-to-B';
+  await select('B');
+  await evalIn(b1, app1.sid, '(window.__ga.pwa.update(), 1)');
+  await waitFor('PwaController reports B ready (waiting installed)', async () => {
+    const x = await evalIn(b1, app1.sid, `(async () => { const r = await navigator.serviceWorker.getRegistration(${J(origin + base)}); const p = window.__ga.pwa; return { u: p.updateState, w: r && r.waiting ? r.waiting.state : null }; })()`);
+    return x.u === 'ready' && x.w === 'installed' ? x : null;
+  }, 20000, 400);
+  await evalIn(b1, app1.sid, '(window.__ga.pwa.update(), 1)'); // apply: fresh planning state is safe, so exactly one reload
+  const sB1 = await waitFor('legacy app window reloaded onto B (new document)', async () => {
+    const s = await probeFx(b1, app1.sid, fxB, true); const tk = await evalIn(b1, app1.sid, 'window.__gaIdToken || null');
+    return s && s.href === origin + base && readyFx(s, fxB, 'B', true) && tk === null ? s : null;
+  }, 25000, 400);
+  const st1 = await storageNow(b1, app1.sid);
+  check('after update: document marker B, B cache complete, worker activated', sB1.marker === 'B' && sB1.cache.pick === cacheOf(fxB), { marker: sB1.marker, cache: sB1.cache.pick, reg: sB1.reg });
+  check('after update: sentinel + score baseline preserved', st1.s === sentinel && st1.sc === scoreValue);
+  const idB = await pageIdentity(b1, app1.sid);
+  check('after update: manifest is the Scoped fixture (no id member) and getAppId reports the scoped base URL', idB.name === meta.scopedName && !idB.hasIdMember && idB.appId === origin + base, idB);
+  if (idB.appId !== origin + base) throw new Error(`scoped identity wrong (appId=${idB.appId})`);
+  idn.scopedId = idB.appId; idn.pageIdentity = { legacyPage: idL, scopedPage: idB };
+  const obs1 = await observe(b1, 'after-update-reload-same-browser');
+  check('installed-state observation after update is definitive for both ids (no generic errors)', nonGeneric(obs1), idn.installedStates['after-update-reload-same-browser']);
+  stage('updated-to-B', idn.installedStates['after-update-reload-same-browser']);
+
+  // ---- stage 3: one bounded browser restart (server still up) to force a fresh manifest read; observe only
+  phase = 'restart-observe';
+  const c1 = await closeBrowser(b1);
+  if (!check(`first browser shut down normally for the restart (Browser.close, exit code 0, not killed; path: ${c1.closePath})`, c1.normalShutdown, c1)) throw new Error('restart requires a normal shutdown');
+  const b2 = await startBrowser('restart-observe');
+  const obs2 = await observe(b2, 'after-browser-restart');
+  check('installed-state observation after restart is definitive for both ids', nonGeneric(obs2), idn.installedStates['after-browser-restart']);
+  if (obs2.legacy.installed === true) {
+    try {
+      const lr = await pwa(b2, 'launch', { manifestId: idn.legacyId }, 15000);
+      const ap = await openAppPage(b2, lr.targetId, 'legacy-after-restart');
+      const sx = await waitFor('legacy app after restart boots', async () => { const s = await probeFx(b2, ap.sid, fxB); return s && s.href === origin + base && s.hasGa ? s : null; }, 15000, 400);
+      idn.observations.legacyLaunchAfterRestart = { href: sx.href, marker: sx.marker, standalone: sx.standalone, sentinelPreserved: sx.sentinel === sentinel };
+    } catch (e) { idn.observations.legacyLaunchAfterRestart = { error: errText(e) }; }
+  }
+  stage('restart-observed', idn.installedStates['after-browser-restart']);
+
+  // ---- stage 4: install the corrected scoped identity (unique Scoped name) alongside whatever legacy state remains
+  phase = 'scoped-install';
+  const { targetId: tab2Id } = await b2.cdp.send('Target.createTarget', { url: origin + base });
+  const tab2 = await openSession(b2, tab2Id, 'scoped-tab');
+  await waitReady(b2, tab2, fxB, 'B', false, 'scoped B tab boot');
+  const idB2 = await pageIdentity(b2, tab2);
+  // Hard guards: this proves a MANUAL scoped install, so every precondition must hold or the run stops before installing.
+  if (!check('pre-install guard: scoped tab manifest name is the Scoped fixture, id member omitted, no manifest errors, runtime appId = origin+base',
+    idB2.name === meta.scopedName && !idB2.hasIdMember && !(idB2.errors || []).length && idB2.appId === idn.scopedId && idB2.appId === origin + base, idB2)) {
+    throw new Error('scoped manifest/runtime identity guard failed; refusing to install');
+  }
+  const pre = await observe(b2, 'immediately-before-scoped-install');
+  idn.observations.scopedAutoAppearedBeforeInstall = pre.scoped.installed === true;
+  idn.observations.scopedAutoAppearedAfterRestart = obs2.scoped.installed === true;
+  if (!check('pre-install guard: legacy definitively installed AND scoped exact Unknown-manifest-id absent (no automatic scoped appearance)',
+    pre.legacy.installed === true && pre.scoped.unknownId === true, idn.installedStates['immediately-before-scoped-install'])) {
+    throw new Error('manual-install proof invalid: legacy not definitively installed or scoped identity not exactly absent (automatic appearance is recorded in observations); not installing');
+  }
+  const instS = await installId(b2, idn.scopedId, 'scoped', meta.scopedName);
+  check('scoped identity explicitly installed (getOsAppState ok)', true, instS);
+  b2.cdp.send('Target.closeTarget', { targetId: tab2Id }, undefined, 4000).catch(e => recordError('close-scoped-tab', e));
+  b2.sessionByTarget.delete(tab2Id);
+  const obs3 = await observe(b2, 'both-installed');
+  check('BOTH installed identities proven: legacy and scoped getOsAppState succeed', obs3.legacy.installed === true && obs3.scoped.installed === true, idn.installedStates['both-installed']);
+  await launchVerify(b2, idn.scopedId, 'scoped-online');
+  stage('scoped-installed', idn.installedStates['both-installed']);
+
+  // ---- stage 5: stop server, clean close, cold restart of the SAME profile, offline launches
+  phase = 'offline-prep';
+  const sd = await fetch(origin + CTRL + 'shutdown', { method: 'POST', signal: AbortSignal.timeout(cap(3000)) });
+  st.fixtureShutdown = sd.ok;
+  check('fixture accepted POST shutdown (explicitly authorized)', sd.ok, sd.status);
+  await waitFor('origin HTTP unavailable', async () => !(await originReachable()), 8000, 300);
+  const c2 = await closeBrowser(b2);
+  if (!check(`second browser shut down normally before the cold launch (Browser.close, exit code 0, not killed; path: ${c2.closePath})`, c2.normalShutdown, c2)) throw new Error('cold launch requires a normal shutdown');
+  phase = 'cold-offline';
+  // Each offline launch case is the FIRST app launch in a FRESH owned Chrome process on the SAME isolated profile,
+  // so no warm renderer/tab can race the paused-tab auto-attach (no relaxed navProof, no forced reload).
+  const armAutoAttach = async (b) => {
+    try { await b.cdp.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true, filter: [{ type: 'tab' }, { exclude: true }] }, undefined, 5000); b.autoAttach = true; }
+    catch (e) { recordError('setAutoAttach', e); }
+  };
+  const b3 = await startBrowser('cold-offline');
+  check('cold launch has a distinct PID', ![b1.pid, b2.pid].includes(b3.pid), { pids: [b1.pid, b2.pid, b3.pid] });
+  await armAutoAttach(b3);
+  const obs4 = await observe(b3, 'cold-offline-start');
+  check('both identities still installed after cold restart (server down)', obs4.legacy.installed === true && obs4.scoped.installed === true, idn.installedStates['cold-offline-start']);
+  check('origin unreachable before offline launches', !(await originReachable()));
+  const cs = await launchVerify(b3, idn.scopedId, 'scoped-cold-offline', { offline: true, navProof: true });
+  idn.coldOfflineScoped = { href: cs.s.href, standalone: cs.s.standalone, nav: cs.nav, reg: cs.s.reg };
+  // Close the scoped app window and wait for its destruction (fresh-target proof), then shut this process down.
+  const closedScopedTargets = await closeAppPage(b3, cs.app, 'scoped-cold-offline');
+  phase = 'close-3';
+  const c3 = await closeBrowser(b3);
+  if (!check(`scoped cold browser shut down normally (Browser.close, exit code 0, not killed; path: ${c3.closePath})`, c3.normalShutdown, c3)) throw new Error('legacy cold launch requires a normal shutdown');
+
+  // ---- stage 5b: legacy cold offline launch in its own fresh process (optional)
+  phase = 'cold-offline-legacy';
+  const b4 = await startBrowser('cold-offline-legacy');
+  check('legacy cold launch has a distinct PID', ![b1.pid, b2.pid, b3.pid].includes(b4.pid), { pids: [b1.pid, b2.pid, b3.pid, b4.pid] });
+  await armAutoAttach(b4);
+  check('origin unreachable before legacy offline launch', !(await originReachable()));
+  if (left() > 40000 && obs4.legacy.installed === true) {
+    try { await launchVerify(b4, idn.legacyId, 'legacy-cold-offline', { offline: true, navProof: true }); }
+    catch (e) { recordError('legacy-offline-launch', e); check('legacy identity cold offline launch', false, errText(e)); }
+  } else idn.observations.legacyOfflineSkipped = 'time budget or legacy not installed';
+
+  // ---- stage 6: uninstall LEGACY only (in b4); scoped must remain installed
+  phase = 'uninstall-legacy';
+  const ul = await uninstallConfirm(b4, idn.legacyId);
+  check('legacy test identity uninstalled; exact Unknown web-app manifest id for it', ul.ok, ul);
+  const obsL = await observe(b4, 'after-legacy-uninstall');
+  check('legacy identity exactly absent (Unknown web-app manifest id) and scoped STILL installed after legacy uninstall', obsL.legacy.unknownId === true && obsL.scoped.installed === true, idn.installedStates['after-legacy-uninstall']);
+  const osS = await osState(b4, idn.scopedId);
+  check('scoped identity STILL installed after legacy uninstall', osS.installed === true, osS);
+  phase = 'close-4';
+  const c4 = await closeBrowser(b4);
+  if (!check(`legacy cold browser shut down normally (Browser.close, exit code 0, not killed; path: ${c4.closePath})`, c4.normalShutdown, c4)) throw new Error('post-uninstall cold launch requires a normal shutdown');
+
+  // ---- stage 7: scoped cold offline launch after legacy uninstall, in a third fresh process
+  phase = 'cold-offline-after-legacy-uninstall';
+  const b5 = await startBrowser('cold-offline-after-legacy-uninstall');
+  check('post-legacy-uninstall cold launch has a distinct PID', ![b1.pid, b2.pid, b3.pid, b4.pid].includes(b5.pid), { pids: [b1.pid, b2.pid, b3.pid, b4.pid, b5.pid] });
+  await armAutoAttach(b5);
+  check('origin unreachable before post-uninstall offline launch', !(await originReachable()));
+  await launchVerify(b5, idn.scopedId, 'scoped-after-legacy-uninstall', { offline: true, navProof: true, distinctFrom: closedScopedTargets });
+  stage('legacy-uninstalled-scoped-ok');
+
+  phase = 'uninstall-scoped';
+  const us = await uninstallConfirm(b5, idn.scopedId);
+  check('scoped test identity uninstalled; exact Unknown web-app manifest id for it', us.ok, us);
+  const fin = await observe(b5, 'final');
+  check('final: both identities unknown (exact errors)', fin.legacy.unknownId === true && fin.scoped.unknownId === true, idn.installedStates.final);
+  check('page exceptions during the run: none', !result.pageIssues.some(i => i.kind === 'exception'), result.pageIssues.filter(i => i.kind === 'exception'));
+  phase = 'close-5';
+  const c5 = await closeBrowser(b5);
+  check(`final cold browser shut down normally (Browser.close, exit code 0, not killed; path: ${c5.closePath})`, c5.normalShutdown, c5);
+}
+
+async function cleanupIdentities(c) {
+  const pending = [...st.ids.values()].filter(r => !r.gone);
+  if (!pending.length) { c.uninstall = { ok: true, ids: [...st.ids.values()], note: st.ids.size ? 'all owned identities uninstalled in main flow' : 'nothing was installed' }; return; }
+  const results = [];
+  let live = browsers.find(b => !refreshExit(b) && b.cdp && !b.cdp.closed);
+  try {
+    // startBrowser waits (bounded) for any previous owned browser still exiting, then relaunches on the same profile.
+    if (!live) { c.relaunchedForUninstall = true; live = await startBrowser('cleanup'); }
+    if (!schema) throw new Error('no PWA schema; cannot uninstall');
+    await sleep(500);
+  } catch (e) { recordError('cleanup-launch', e); }
+  // Dispatch EVERY owned uninstall before awaiting any, so one slow identity cannot starve the other of the shared deadline.
+  const dispatched = pending.map(rec => (live ? pwa(live, 'uninstall', { manifestId: rec.id }, 6000) : Promise.reject(new Error('no browser available')))
+    .then(() => null, e => (isNoAppErrorFor(e, rec.id) ? null : e)));
+  const uninstallErrors = await Promise.all(dispatched);
+  const CLOSE_RESERVE = 5000; // keep time for the owned-browser close that follows
+  for (let k = 0; k < pending.length; k++) { // verify every identity serially, each with a bounded share of what is left
+    const rec = pending[k], r = { id: rec.id, role: rec.role, name: rec.name, ok: false };
+    if (uninstallErrors[k]) r.uninstallError = errText(uninstallErrors[k]);
+    const end = Date.now() + Math.max(1000, Math.floor((left() - CLOSE_RESERVE) / (pending.length - k)));
+    while (live && !r.ok && Date.now() < end) {
+      await sleep(300);
+      try { await pwa(live, 'getOsAppState', { manifestId: rec.id }, Math.max(500, Math.min(3000, end - Date.now()))); r.lastObserved = 'installed'; }
+      catch (e) { if (isNoAppErrorFor(e, rec.id)) r.ok = true; else r.lastObserved = `inconclusive: ${errText(e)}`; } // generic errors are never absence
+    }
+    if (!r.ok) recordError('cleanup-uninstall', new Error(`identity ${rec.id} not verified absent (${r.uninstallError || r.lastObserved || 'no browser'})`));
+    rec.gone = r.ok; results.push(r);
+  }
+  c.uninstall = { ok: results.every(r => r.ok), ids: results, profile: PROFILE };
 }
 
 async function cleanup() {
   deadline = Math.min(Date.now() + CLEAN_MS, T0 + HARD_MS);
   const c = result.cleanup;
-  try {
+  if (opts.identity) { try { await cleanupIdentities(c); } catch (e) { recordError('cleanup', e); c.uninstall = c.uninstall || { ok: false, error: errText(e) }; } }
+  else try {
     if (st.installed && !st.uninstalled && st.manifestId && schema) {
-      let live = browsers.find(b => !b.exited && b.cdp && !b.cdp.closed);
+      let live = browsers.find(b => !refreshExit(b) && b.cdp && !b.cdp.closed);
       try {
         if (!live) { c.relaunchedForUninstall = true; live = await startBrowser('cleanup'); }
         // Always attempt uninstall after an uncertain install; generic protocol errors never mean app absence.
@@ -620,10 +1141,13 @@ async function cleanup() {
   } catch (e) { recordError('cleanup', e); }
   c.browsers = [];
   for (const b of browsers) {
-    try { c.browsers.push(b.closeInfo && b.exited ? b.closeInfo : await closeBrowser(b)); }
-    catch (e) { c.browsers.push({ label: b.label, pid: b.pid, error: errText(e) }); recordError('cleanup-close', e); }
+    try {
+      // A browser whose close was already attempted may have finished exiting since: report the real current state, keep the original verdict.
+      if (b.closeInfo && refreshExit(b)) c.browsers.push({ ...b.closeInfo, exited: true, exitCode: b.exitEvent ? b.exitEvent.code : b.closeInfo.exitCode, exitSignal: b.exitEvent ? b.exitEvent.signal : b.closeInfo.exitSignal, exitVia: b.exitVia, exitObservedAfterCloseReport: !b.closeInfo.exited });
+      else c.browsers.push(await closeBrowser(b));
+    } catch (e) { c.browsers.push({ label: b.label, pid: b.pid, error: errText(e) }); recordError('cleanup-close', e); }
   }
-  c.allBrowsersExited = browsers.every(b => b.exited);
+  c.allBrowsersExited = browsers.every(b => refreshExit(b));
   c.fixtureShutdownByThisRun = st.fixtureShutdown;
   c.profileKept = PROFILE; // never deleted
 }
@@ -638,16 +1162,18 @@ function finish(status) {
 }
 
 const watchdog = setTimeout(() => {
-  result.errors.push({ phase, message: 'hard 90 s limit reached; owned browsers force-killed' });
+  result.errors.push({ phase, message: `hard ${HARD_MS / 1000} s limit reached; owned browsers force-killed` });
   for (const b of browsers) { try { if (!b.exited) b.child.kill(); } catch { /* ignore */ } }
   result.cleanup.hardTimeout = true;
-  result.cleanup.uninstall = { ok: st.uninstalled, unverified: !st.uninstalled, manifestId: st.manifestId, testName: result.installTestName, profile: PROFILE };
+  result.cleanup.uninstall = opts.identity
+    ? { ok: false, unverified: true, ids: [...st.ids.values()], profile: PROFILE }
+    : { ok: st.uninstalled, unverified: !st.uninstalled, manifestId: st.manifestId, testName: result.installTestName, profile: PROFILE };
   finish('FAIL');
 }, HARD_MS - 500);
 watchdog.unref?.();
 
 let blocked = false;
-try { await run(); }
+try { await (opts.identity ? runIdentity() : run()); }
 catch (e) { blocked = e instanceof Blocked; recordError(phase, e); if (blocked) result.blocked = e.message; log(`${blocked ? 'BLOCKED' : 'FAILED'} in ${phase}: ${errText(e)}`); }
 try { await cleanup(); } catch (e) { recordError('cleanup', e); }
 const cleanOk = !!(result.cleanup.allBrowsersExited && result.cleanup.uninstall && result.cleanup.uninstall.ok);

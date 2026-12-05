@@ -1,0 +1,163 @@
+{
+ "schema": 1,
+ "tool": "pwa-recover-owned",
+ "status": "PASS",
+ "startedAt": "2026-12-05T06:56:58.846Z",
+ "durationMs": 3141,
+ "profile": "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205064906-764583bf\\profile",
+ "sourceResult": "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205064906-764583bf\\result.json",
+ "expected": {
+  "origin": "http://127.0.0.1:4187",
+  "ids": [
+   {
+    "role": "legacy",
+    "id": "http://127.0.0.1:4187/",
+    "name": "TTDefense Test a94da54c41 Legacy"
+   },
+   {
+    "role": "scoped",
+    "id": "http://127.0.0.1:4187/TTDefense/",
+    "name": "TTDefense Test a94da54c41 Scoped"
+   }
+  ]
+ },
+ "guards": [
+  {
+   "name": "run dir is a direct child of REPO/.tasks named pwa-desktop-<stamp>-<hex8>",
+   "ok": true
+  },
+  {
+   "name": "profile is exactly <run dir>/profile",
+   "ok": true
+  },
+  {
+   "name": "profile is a real directory (not a symlink/junction) whose realpath equals the guarded path",
+   "ok": true,
+   "detail": {
+    "real": "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205064906-764583bf\\profile"
+   }
+  },
+  {
+   "name": "browser exe exists",
+   "ok": true,
+   "detail": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+  },
+  {
+   "name": "result.json is a pwa-desktop-smoke run whose profileDir/resultFile are exactly the guarded paths",
+   "ok": true
+  },
+  {
+   "name": "result.json origin matches",
+   "ok": true
+  },
+  {
+   "name": "result.json identity ids are exactly the expected legacy + scoped ids",
+   "ok": true,
+   "detail": [
+    "http://127.0.0.1:4187/",
+    "http://127.0.0.1:4187/TTDefense/"
+   ]
+  },
+  {
+   "name": "result.json unique names are exactly the expected Legacy + Scoped names",
+   "ok": true,
+   "detail": [
+    "TTDefense Test a94da54c41 Legacy",
+    "TTDefense Test a94da54c41 Scoped"
+   ]
+  },
+  {
+   "name": "result.json shows this run failed to confirm its owned browser exited (the situation being recovered)",
+   "ok": true
+  },
+  {
+   "name": "result.json first launch pid is the expected old pid",
+   "ok": true,
+   "detail": {
+    "pid": 8840,
+    "label": "install-legacy"
+   }
+  },
+  {
+   "name": "no chrome.exe command line references this exact user-data-dir, and its lockfile is not held",
+   "ok": true,
+   "detail": {
+    "scanned": 0,
+    "hits": [],
+    "lockHeld": false,
+    "oldPid": 8840
+   }
+  },
+  {
+   "name": "both expected identities exactly absent (Unknown web-app manifest id for each id)",
+   "ok": true
+  },
+  {
+   "name": "the browser spawned by this helper has exited",
+   "ok": true
+  }
+ ],
+ "launch": {
+  "pid": 89680,
+  "spawnedAt": "2026-12-05T06:56:59.500Z",
+  "transport": "local child-process pipe",
+  "product": "Chrome/158.0.8127.108"
+ },
+ "identities": [
+  {
+   "role": "legacy",
+   "id": "http://127.0.0.1:4187/",
+   "name": "TTDefense Test a94da54c41 Legacy",
+   "preState": {
+    "installed": true,
+    "state": {
+     "badgeCount": 0,
+     "fileHandlers": []
+    }
+   },
+   "uninstallError": null,
+   "absent": true,
+   "exactUnknownManifestId": "PWA.getOsAppState: -32602 Unknown web-app manifest id http://127.0.0.1:4187/",
+   "polls": 1,
+   "last": {
+    "installed": false,
+    "unknownId": true,
+    "error": "PWA.getOsAppState: -32602 Unknown web-app manifest id http://127.0.0.1:4187/"
+   }
+  },
+  {
+   "role": "scoped",
+   "id": "http://127.0.0.1:4187/TTDefense/",
+   "name": "TTDefense Test a94da54c41 Scoped",
+   "preState": {
+    "installed": false,
+    "unknownId": true,
+    "error": "PWA.getOsAppState: -32602 Unknown web-app manifest id http://127.0.0.1:4187/TTDefense/"
+   },
+   "uninstallError": null,
+   "absent": true,
+   "exactUnknownManifestId": "PWA.getOsAppState: -32602 Unknown web-app manifest id http://127.0.0.1:4187/TTDefense/",
+   "polls": 1,
+   "last": {
+    "installed": false,
+    "unknownId": true,
+    "error": "PWA.getOsAppState: -32602 Unknown web-app manifest id http://127.0.0.1:4187/TTDefense/"
+   }
+  }
+ ],
+ "close": {
+  "pid": 89680,
+  "cleanClose": true,
+  "forcedKill": false,
+  "escalation": [],
+  "exited": true,
+  "browserCloseReply": true,
+  "exitCode": 0,
+  "exitVia": "exit-event"
+ },
+ "errors": [],
+ "limitations": [
+  "Only the identities and profile above were touched; no directory was deleted. OS shortcuts are removed by Chrome as part of PWA.uninstall and are not independently re-scanned here.",
+  "A uninstall of an id that was never installed (e.g. the scoped id) is expected to report the exact Unknown-manifest-id error; that is recorded as absent, not as a failure."
+ ]
+}

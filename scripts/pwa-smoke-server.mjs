@@ -1,7 +1,9 @@
 // Galactic Defense - bounded local PWA smoke fixture server (Node builtins + proto-web's installed Vite only).
 //
-//   node scripts/pwa-smoke-server.mjs [--port 4187] [--desktop-smoke]
+//   node scripts/pwa-smoke-server.mjs [--port 4187] [--desktop-smoke [--identity-migration]]
 // --desktop-smoke gives the generated manifest a unique test name to avoid OS shortcut-name collisions.
+// --identity-migration (requires --desktop-smoke): opt-in, builds only /TTDefense/ with A=legacy manifest id './' and B=scoped
+// (no id), distinct '<name> Legacy' / '<name> Scoped' names. Synthetic identity-only transition, not a released binary.
 //
 // Builds the CURRENT production app three times (Vite base '/', '/tabletop/', '/TTDefense/') into NEW unique
 // .tasks/pwa-smoke-<stamp>-<rand>/ directories (never proto-web/dist, nothing is deleted), then for each base makes two
@@ -88,14 +90,26 @@ async function describe(dir, base, version, count, template) {
   };
 }
 
-async function buildAll(outRoot, installTestName = null) {
+// --identity-migration (needs --desktop-smoke; builds ONLY /TTDefense/): SYNTHETIC controlled identity-only transition, NOT a real
+// old released binary. A = current game + legacy manifest id './' (name '<base> Legacy'); B = current game + the current production
+// manifest with NO id member (name '<base> Scoped'). Production manifest/game/data are never edited; only the generated copies.
+const IDENTITY_BASES = ['/TTDefense/'];
+async function editManifest(dir, fn) {
+  const manifestPath = path.join(dir, 'manifest.webmanifest');
+  const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
+  fn(manifest);
+  await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+  return manifest;
+}
+
+async function buildAll(outRoot, installTestName = null, identity = null) {
   const protoRequire = createRequire(path.join(PROTO, 'package.json'));
   const vitePkg = protoRequire.resolve('vite/package.json');
   const vite = await import(pathToFileURL(path.join(path.dirname(vitePkg), 'dist', 'node', 'index.js')).href);
   const { generateWorker, normalizeBase } = await import(pathToFileURL(path.join(PROTO, 'scripts', 'sw-lib.mjs')).href);
   const template = await fs.readFile(TEMPLATE, 'utf8'); // same file generateWorker reads, so the prefix parse matches
   const out = {};
-  for (const raw of BASES) {
+  for (const raw of identity ? IDENTITY_BASES : BASES) {
     const base = normalizeBase(raw);
     const dirA = path.join(outRoot, slug(base), 'A');
     const dirB = path.join(outRoot, slug(base), 'B');
@@ -106,24 +120,29 @@ async function buildAll(outRoot, installTestName = null) {
       build: { outDir: dirA, emptyOutDir: false },
     });
     await setMarker(dirA, 'A');
-    if (installTestName) {
-      const manifestPath = path.join(dirA, 'manifest.webmanifest');
-      const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
-      manifest.name = installTestName;
-      manifest.short_name = installTestName;
-      await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+    if (identity) {
+      // Guard: the generated production manifest must omit id, otherwise A/B would not differ only by identity.
+      await editManifest(dirA, m => {
+        if ('id' in m) throw new Error(`production manifest already has id=${JSON.stringify(m.id)}; identity fixture premise invalid`);
+        m.id = './'; m.name = identity.legacyName; m.short_name = identity.legacyName;
+      });
+    } else if (installTestName) {
+      await editManifest(dirA, m => { m.name = installTestName; m.short_name = installTestName; });
     }
     const probeA = await setProbe(dirA, base, 'A'); // before generateWorker so it is precached (and versioned) for A
     const a = await generateWorker(dirA, TEMPLATE, base);
     await fs.cp(dirA, dirB, { recursive: true, errorOnExist: true, force: false });
     await setMarker(dirB, 'B');
+    if (identity) {
+      await editManifest(dirB, m => { delete m.id; m.name = identity.scopedName; m.short_name = identity.scopedName; });
+    }
     await fs.unlink(path.join(dirB, PROBE_DIR, PROBE_PREFIX + 'A.txt')); // exact file, inside the NEW B fixture only
     const probeB = await setProbe(dirB, base, 'B');
     const b = await generateWorker(dirB, TEMPLATE, base);
     if (a.version === b.version) throw new Error(`A and B versions are identical for ${base}`);
     out[base] = {
-      A: { ...(await describe(dirA, base, a.version, a.count, template)), ...probeA },
-      B: { ...(await describe(dirB, base, b.version, b.count, template)), ...probeB },
+      A: { ...(await describe(dirA, base, a.version, a.count, template)), ...probeA, ...(identity ? { testName: identity.legacyName, manifestIdMember: './' } : {}) },
+      B: { ...(await describe(dirB, base, b.version, b.count, template)), ...probeB, ...(identity ? { testName: identity.scopedName, manifestIdMember: null } : {}) },
     };
   }
   return out;
@@ -141,21 +160,29 @@ const NO_CACHE = { 'Cache-Control': 'no-store, no-cache, must-revalidate, max-ag
 async function main() {
   const args = process.argv.slice(2);
   const desktopSmoke = args.includes('--desktop-smoke');
-  const port = parsePort(args.filter(a => a !== '--desktop-smoke'));
-  const installTestName = desktopSmoke ? 'TTDefense Test ' + randomBytes(5).toString('hex') : null;
+  const identityMode = args.includes('--identity-migration');
+  if (identityMode && !desktopSmoke) throw new Error('--identity-migration requires --desktop-smoke');
+  const port = parsePort(args.filter(a => a !== '--desktop-smoke' && a !== '--identity-migration'));
+  const testBase = desktopSmoke ? 'TTDefense Test ' + randomBytes(5).toString('hex') : null;
+  const identity = identityMode ? { legacyName: testBase + ' Legacy', scopedName: testBase + ' Scoped' } : null;
+  const installTestName = identityMode ? null : testBase; // classic runner refuses an identity fixture (installTestName null)
+  const fixtureBases = identityMode ? IDENTITY_BASES : BASES;
   const origin = `http://${HOST}:${port}`;
   const stamp = new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
   const outRoot = path.join(REPO, '.tasks', `pwa-smoke-${stamp}-${randomBytes(4).toString('hex')}`);
   await fs.mkdir(path.dirname(outRoot), { recursive: true });
   await fs.mkdir(outRoot); // non-recursive: fails rather than reuse an existing directory
-  const fixtures = await buildAll(outRoot, installTestName);
-  const selected = Object.fromEntries(BASES.map(b => [b, 'A']));
+  const fixtures = await buildAll(outRoot, installTestName, identity);
+  const selected = Object.fromEntries(fixtureBases.map(b => [b, 'A']));
   const startedAt = Date.now();
 
   const meta = () => ({
     origin, buildDir: outRoot, startedAt, expiresAt: startedAt + MAX_LIFETIME_MS, selected, installTestName,
-    synthetic: 'A/B differ by a synthetic meta marker and per-revision probe asset; they are NOT released app versions',
-    bases: Object.fromEntries(BASES.map(b => [b, {
+    identityMigration: identityMode, legacyName: identity && identity.legacyName, scopedName: identity && identity.scopedName,
+    synthetic: identityMode
+      ? 'SYNTHETIC identity-only transition: A = current game + manifest id "./" (Legacy); B = current game + production manifest without id (Scoped). Not a real old released binary.'
+      : 'A/B differ by a synthetic meta marker and per-revision probe asset; they are NOT released app versions',
+    bases: Object.fromEntries(fixtureBases.map(b => [b, {
       A: { ...fixtures[b].A, dir: undefined }, B: { ...fixtures[b].B, dir: undefined },
     }])),
   });
@@ -187,7 +214,7 @@ async function main() {
             for await (const c of req) { raw += c; if (raw.length > 4096) return json(res, 413, { error: 'too large' }); }
             let body;
             try { body = JSON.parse(raw); } catch { return json(res, 400, { error: 'invalid JSON' }); }
-            if (!body || !BASES.includes(body.base) || (body.version !== 'A' && body.version !== 'B')) {
+            if (!body || !fixtureBases.includes(body.base) || (body.version !== 'A' && body.version !== 'B')) {
               return json(res, 400, { error: `need {base: one of ${BASES.join(' ')}, version: 'A'|'B'}` });
             }
             selected[body.base] = body.version;
@@ -204,6 +231,7 @@ async function main() {
       for (const b of ['/TTDefense/', '/tabletop/']) {
         if (pathname === b || pathname === b.slice(0, -1) || pathname.startsWith(b)) { base = b; break; }
       }
+      if (!fixtures[base]) return send(res, 404, 'not found'); // identity mode builds /TTDefense/ only
       const rel = base === '/' ? pathname.slice(1) : pathname.slice(base.length);
       const dir = fixtures[base][selected[base]].dir;
       const target = path.resolve(dir, rel === '' ? 'index.html' : rel);
@@ -239,12 +267,13 @@ async function main() {
     server.listen(port, HOST, resolve);
   });
   const summary = {};
-  for (const b of BASES) {
+  for (const b of fixtureBases) {
     summary[b] = { A: { version: fixtures[b].A.version, files: fixtures[b].A.precacheCount }, B: { version: fixtures[b].B.version, files: fixtures[b].B.precacheCount } };
   }
   console.log(JSON.stringify({
     ready: true, origin, buildDir: outRoot, bases: summary, maxLifetimeMs: MAX_LIFETIME_MS,
-    synthetic: true, note: 'A/B = same current app + synthetic meta marker + distinct probe asset, not released versions',
+    identityMigration: identityMode,
+    synthetic: true, note: identityMode ? 'identity-migration: A=legacy id "./", B=scoped (no id); synthetic, not a released binary' : 'A/B = same current app + synthetic meta marker + distinct probe asset, not released versions',
   }));
 }
 

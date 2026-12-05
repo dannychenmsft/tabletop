@@ -1,0 +1,2 @@
+# Preserve captured HTTP response bytes for the recorded SHA-256.
+docs/verification/*-public-manifest.webmanifest -text

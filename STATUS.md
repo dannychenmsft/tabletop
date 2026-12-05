@@ -1,79 +1,67 @@
 # Coordination handoff
 
-Updated: 2026-11-23 ~6:12 PM Pacific. Verified PWA and benchmark work saved in two
-scoped local commits (below); reviews clear. Measured game source remains e6966cf.
-No publication or paid invocation. Existing-install migration is the next local check.
+Updated: 2026-12-05 ~4:00 AM Pacific. Native PWA identity verification complete;
+three-player score persistence fixed locally. No publication by this coordinator.
 
 ## Restart rule
 Heartbeat `continue-galactic-alliance` ACTIVE, relative five-hour interval.
-Rearmed FIRST at this restart (~6:00 PM Pacific Nov 23; next ~11:00 PM Nov 23).
+Rearmed FIRST at this restart (~3:49 AM Pacific Dec5; next ~8:49 AM Dec5).
 After a quota/usage stall, update SAME timer five hours from restart BEFORE reading
 handoff or implementing. Never fixed daily; ordinary messages do not reset it.
 App automation updates require `destination: "thread"`.
 
 ## Current game
 - Selected PixiJS/TypeScript in `proto-web/`; canonical `shared-data/`; Godot historical.
-  15 maps / 13 themes, 9 layouts (1P–4P), fixed 60 Hz, independent multi-touch; 5 roles + Healer.
-- Pass 26 (Nov 23, 10:55 PM): added **Cubicle Chaos** (Office: 5 PM Deadline Crush + `+JAVA` +25% cr),
-  **Safari Zoo Breakout** (Zoo: Wild Stampede + enraged Rhinos <50% HP), and **Retro Pinball Arcade**
-  (Pinball: Multiball Frenzy +50% jackpot + 2X Pads + splitting Heavy Steelballs) with bespoke
-  artwork & matched sprites; 236 unit tests + live browser placement/wave check PASS.
-- Pass 25 e6966cf: cyber/volcano/biolab sprites fix invisible towers; Share 25/50/100;
-  `.agents/skills/new-map/SKILL.md`. Earlier coordinator reported 229 game tests/browser PASS.
-- Cyber EMP/chain; Volcano geysers/plateaus/Forge Drone; Bio regen/mutation/mitosis.
-  Mars meteors/Repair Bot; Medieval walls/dragons/knights/Healer/fire zones;
-  Kitchen counters/stove/Goombas; Lawn centipede splits. Other content in design docs.
-- Pass 22: Goomba rename; Knight/Goomba speed -25%, regen rate -20%, damage -30%;
-  automatic Healers silent. Wave transitions clear troops/FX.
-- Responsive stage preserves square grid cells; cards scale up to 1.38x; phone layouts.
-  PC version stamp; local best scores; offline/subpath-safe PWA.
-- Existing published sites: https://seajhawk.github.io/TTDefense/ and
+  16 maps / 14 themes, 9 layouts (1P–4P), fixed 60 Hz and independent multi-touch.
+- Game source d3f267b: Sandbox Breach CTF, breachable Link Walls, flag chasing outside
+  hub, four Patch Bots; direct player-count buttons and numbered map jump.
+- New local commit `3efbe38`: best scores now accept/save/load 3P alongside 1/2/4P.
+  Regression covers completed 3P save, independent reload and invalid player counts.
+  Focused scores 20/20 PASS; TypeScript check PASS (Dec5 ~3:57AM).
+  Logs `.tasks/3p-scores-test.log`, `.tasks/3p-scores-typecheck.log`.
+- Existing sites: https://seajhawk.github.io/TTDefense/ and
   https://seajhawk.github.io/tabletop/ . Repo https://github.com/seajhawk/tabletop (`main`).
+  Nov24 manifest snapshots omitted id; no current deployment claim from those snapshots.
 
-## Benchmark evidence
+## PWA evidence and limits
+- `scripts/pwa-desktop-smoke.mjs --identity-migration`: synthetic old id:"./" to
+  omitted-id transition on SAME game; unique test names and isolated owned profile.
+  Mode also required on `scripts/pwa-smoke-server.mjs --desktop-smoke`.
+- Dec5 ~3:53AM: identity 59/59 PASS; ~3:55AM: classic 36/36 PASS. Chrome158.0.8127.108.
+  Fixtures built from d3f267b BEFORE score fix;30 files each. All 7 browser exits code 0,
+  acknowledged Browser.close; no forced kills or transport-release fallback in passes.
+- Legacy remained installed after update/restart; scoped absent until explicit install.
+  Both coexisted; scoped survived legacy uninstall. Three fresh-process offline cases
+  proved exact launched-document200/fromServiceWorker/cache-storage/Bcache responses.
+  Sentinel + synthetic unknown-map score payload retained; no real score-UI claim.
+- Both identities uninstalled with exact unknown-ID errors. Cleanup audit:11 names,
+  8 profiles, zero matching shortcuts/owned Chrome processes. Profiles retained in `.tasks/`.
+- Reports: `docs/PWA-IDENTITY-MIGRATION.md`, `docs/PWA-DESKTOP-VERIFICATION.md`.
+  Raw passes, failed attempts, recovery and cleanup: `docs/verification/2026-12-05-*`.
+- Fixed capture ordering, separated offline cases into cold processes, and made shutdown
+  evidence explicit. Normal shutdown requires actual exit0 and no force; pipe release
+  is recorded separately. Work120s+cleanup20s for identity; classic75s+15s.
+- Syntax and3 invalid-flag guards PASS;11 JSON artifacts parse and18 local links resolve;
+  public manifest snapshot SHA matches; independent code/evidence review clear.
+- Historical PWA core tests47/47 and browser scenarios130 PASS on Nov22 source, not
+  rerun here. Scope-isolated caches and body-draining installer remain in production code.
+- Still unverified: historical released-binary migration, normal install dialogs,
+  other browsers, physical multi-touch/DPI/thermal behavior. No paid Foundry invocation.
+
+## Historical benchmark evidence
 - Harness `scripts/benchmark-browser.js`; guide `docs/BENCHMARKING.md`.
-  Theater:20 towers, tier2 via40 real upgrades/4280 credits; mixed canonical enemies,
-  150 floor/450 cap, natural extras retained, no forced damage/ability timers.
-- Nov23 1:17-1:18 PM: Cyber/Volcano/Bio valid30s samples on build8c184ae8f8f75a71
-  (e6966cf + local PWA fixes), reusing the morning production fixture. No rebuild needed.
-  Cyber:150 EMP-active steps;292 multi-hit Pulse tower-steps (call evidence, not damage).
-  Volcano:4 impact cues,1 environmental geyser zone peak,14 tower-zone peak;HP3300->3134.
-  Bio:330 mutation steps,77 split cues/37 children peak;753.0006 positive net HP recovery.
-  All20 towers remained operational; Bio population150–160. All declared coverage complete.
-- Report/raw: `docs/PERFORMANCE-CYBER-VOLCANO-BIO.md`, `docs/benchmarks/2026-11-23-theater-*.json`.
-  Full focused harness175/175 PASS (140.96s), after fixing one case-sensitive warning
-  assertion; syntax PASS. Log `.tasks/new-theater-recheck.log`. No game-code changes.
-- Observers separate warmup/sample, require actual flags/finite timers, distinguish
-  environmental fire zones, exclude refill/identity changes from Bio net HP recovery.
-  Missing required telemetry invalidates runs; absent ability is a coverage gap.
-  Cyber hook overhead is inside core timing; other observation consumes wall time.
-- Morning Strong boss fixture:20 real priority calls +2 base Healers/250 credits;
-  both Mars/Keep reached phase2 with2 cues and net repair139/13.5 HP; Keep ended15/22 working.
-  Report `docs/PERFORMANCE-BOSS-STRONG.md`; earlier reports retained. Workloads differ.
-- All samples are desktop RTX3060 at phone viewport/DPR2, not physical phone/thermal tests.
-  No optimization/balance claim. Forge Drone, EMP immunity and regen-rate effects not measured.
-
-## PWA fixes and verification
-- Scoped `ga-scope-app:<encoded base>:` protects sibling/legacy caches; exact-path fallback.
-  Installer drains response bodies and stages clones, avoiding stall/partial-cache exposure.
-- Removed manifest id:"./" origin-root collision; Chrome shows distinct app identities.
-  Existing-install migration still unverified.
-- Prior focused manifest/worker/controller47/47 PASS; production fixtures for3bases.
-  Browser lifecycle/multi-tab/sibling130 PASS; state and old offline assets preserved.
-  Report/raw: `docs/PWA-VERIFICATION.md`, `docs/verification/2026-11-22-0116-pwa-*.json`.
-- Native Chrome158 Windows install/cold-offline-launch/uninstall36/36 PASS, isolated
-  local-CDP-pipe profile; storage preserved, test shortcuts removed. Report/raw:
-  `docs/PWA-DESKTOP-VERIFICATION.md`, `docs/verification/2026-11-22-desktop-*.json`.
-- No publication or paid Foundry invocation; real install dialogs, release migration,
-  other browsers, physical touch/DPI/thermal behavior remain unverified.
+  Nov23 harness175/175 PASS; samples were e6966cf + local PWA fixes, not current game.
+- Cyber/Volcano/Bio valid30s samples with20 real tier2 towers and150-enemy floor;
+  report `docs/PERFORMANCE-CYBER-VOLCANO-BIO.md`, raw `docs/benchmarks/2026-11-23-theater-*.json`.
+  EMP/chain, geysers and mutation/split/net-regen coverage measured; call evidence is
+  not applied damage, and net HP recovery is not gross regeneration.
+- Strong boss fixture: Mars/Keep reached phase2; report `docs/PERFORMANCE-BOSS-STRONG.md`.
+  Desktop RTX3060 at phone viewport/DPR2, not physical phone/thermal evidence.
 
 ## Workers and next actions
-- All workers/servers/contexts closed. Claude Sonnet5.5 review exec25502 exited0;
-  log `.tasks/claude-consolidation-review.log`, report `.tasks/consolidation-review.md`.
-- Local commits: `fd70771` PWA (23 files), `0a7f652` benchmarks/evidence/docs (27 files).
-  Independent check:29 JSON artifacts parse/match hashes;46 report links resolve.
-  README links refreshed; diff --check PASS. Unchanged code checks were not repeated.
-1. Validate released-PWA identity migration in an isolated profile; preserve installed user apps.
-2. Target hardware: actual multi-touch, DPI comfort, sustained thermal playtest.
-3. Prepare release notes and the exact deployment diff after migration verification;
-   publish only when explicitly authorized. Heartbeat is not publication approval.
+- No running delegates, native browsers or fixture servers. Sonnet implemented bounded
+  tasks; Opus handled shutdown diagnosis. Verbose CLI logs stay ignored under `.tasks/`.
+1. Verify a true historical released-build installation updating to the current build;
+   keep it isolated and preserve ordinary user apps. Synthetic proof is already complete.
+2. Target-device playtest: real multi-touch, DPI comfort and sustained thermal performance.
+3. Prepare a release diff/notes including 3P scores; publish only with explicit authorization.

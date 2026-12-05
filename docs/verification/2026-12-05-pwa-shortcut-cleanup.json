@@ -1,0 +1,47 @@
+{
+  "utc": "2026-12-05T11:56:05.1102792Z",
+  "expectedNames": [
+    "TTDefense Test 46df24c23f Legacy",
+    "TTDefense Test 46df24c23f Scoped",
+    "TTDefense Test 623fd32e9c",
+    "TTDefense Test 7d211f3f6c Legacy",
+    "TTDefense Test 7d211f3f6c Scoped",
+    "TTDefense Test a94da54c41 Legacy",
+    "TTDefense Test a94da54c41 Scoped",
+    "TTDefense Test b1e89c053a Legacy",
+    "TTDefense Test b1e89c053a Scoped",
+    "TTDefense Test bc3780a48c Legacy",
+    "TTDefense Test bc3780a48c Scoped"
+  ],
+  "profiles": [
+    "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261124071857-0cc89234\\profile",
+    "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205064906-764583bf\\profile",
+    "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205065750-092d3695\\profile",
+    "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205070001-f9ac787c\\profile",
+    "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205070213-d0bbbe56\\profile",
+    "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205115019-5ccc0e83\\profile",
+    "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205115315-b76055d2\\profile",
+    "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205115459-27a395e4\\profile"
+  ],
+  "roots": [
+    {
+      "path": "C:\\Users\\chris\\OneDrive\\Desktop",
+      "exists": true
+    },
+    {
+      "path": "C:\\Users\\Public\\Desktop",
+      "exists": true
+    },
+    {
+      "path": "C:\\Users\\chris\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu",
+      "exists": true
+    },
+    {
+      "path": "C:\\ProgramData\\Microsoft\\Windows\\Start Menu",
+      "exists": true
+    }
+  ],
+  "remainingShortcuts": [],
+  "remainingOwnedProcesses": [],
+  "passed": true
+}

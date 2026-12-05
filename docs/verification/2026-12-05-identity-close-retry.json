@@ -1,0 +1,535 @@
+{
+ "schema": 1,
+ "tool": "pwa-desktop-smoke",
+ "status": "FAIL",
+ "startedAt": "2026-12-05T07:02:13.883Z",
+ "durationMs": 48332,
+ "args": {
+  "browserExe": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "origin": "http://127.0.0.1:4187",
+  "base": "/TTDefense/",
+  "baseKey": "TTDefense"
+ },
+ "source": {
+  "head": "d3f267b21945bd022f2098647a29d7982a7f74de",
+  "dirtyEntries": 10
+ },
+ "browser": {
+  "exe": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "version": "Chrome/158.0.8127.108",
+  "product": "Chrome/158.0.8127.108",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "launches": [
+   {
+    "label": "install-legacy",
+    "pid": 37716,
+    "spawnedAt": "2026-12-05T07:02:14.261Z",
+    "transport": "local child-process pipe",
+    "automationFlags": [
+     "--remote-debugging-pipe"
+    ],
+    "debugPort": 56002,
+    "product": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+   },
+   {
+    "label": "cleanup",
+    "pid": 108488,
+    "spawnedAt": "2026-12-05T07:02:41.702Z",
+    "transport": "local child-process pipe",
+    "automationFlags": [
+     "--remote-debugging-pipe"
+    ],
+    "debugPort": 61348,
+    "product": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+   }
+  ],
+  "protocolVersion": "1.3"
+ },
+ "profileDir": "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205070213-d0bbbe56\\profile",
+ "resultFile": "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205070213-d0bbbe56\\result.json",
+ "fixture": {
+  "origin": "http://127.0.0.1:4187",
+  "buildDir": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261205065714-52ea0e03",
+  "base": "/TTDefense/",
+  "A": {
+   "version": "f6e81a8e347db7aa",
+   "cacheName": "ga-scope-app:%2FTTDefense%2F:f6e81a8e347db7aa",
+   "files": 30
+  },
+  "B": {
+   "version": "c6c9aa4244043189",
+   "cacheName": "ga-scope-app:%2FTTDefense%2F:c6c9aa4244043189",
+   "files": 30
+  },
+  "synthetic": "SYNTHETIC identity-only transition: A = current game + manifest id \"./\" (Legacy); B = current game + production manifest without id (Scoped). Not a real old released binary."
+ },
+ "protocol": {
+  "source": "http://127.0.0.1:56002/json/protocol",
+  "version": {
+   "major": "1",
+   "minor": "3"
+  },
+  "commands": {
+   "getOsAppState": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     }
+    ],
+    "returns": [
+     {
+      "name": "badgeCount",
+      "type": "integer"
+     },
+     {
+      "name": "fileHandlers",
+      "type": "array"
+     }
+    ]
+   },
+   "install": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     },
+     {
+      "name": "installUrlOrBundleUrl",
+      "type": "string",
+      "optional": true
+     }
+    ],
+    "returns": []
+   },
+   "uninstall": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     }
+    ],
+    "returns": []
+   },
+   "launch": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     },
+     {
+      "name": "url",
+      "type": "string",
+      "optional": true
+     }
+    ],
+    "returns": [
+     {
+      "name": "targetId",
+      "type": "Target.TargetID"
+     }
+    ]
+   },
+   "launchFilesInApp": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     },
+     {
+      "name": "files",
+      "type": "array",
+      "optional": false
+     }
+    ],
+    "returns": [
+     {
+      "name": "targetIds",
+      "type": "array"
+     }
+    ]
+   },
+   "openCurrentPageInApp": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     }
+    ],
+    "returns": []
+   },
+   "changeAppUserSettings": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     },
+     {
+      "name": "linkCapturing",
+      "type": "boolean",
+      "optional": true
+     },
+     {
+      "name": "displayMode",
+      "type": "DisplayMode",
+      "optional": true
+     }
+    ],
+    "returns": []
+   }
+  },
+  "types": {
+   "FileHandlerAccept": {
+    "type": "object"
+   },
+   "FileHandler": {
+    "type": "object"
+   },
+   "DisplayMode": {
+    "type": "string",
+    "enum": [
+     "standalone",
+     "browser"
+    ]
+   }
+  }
+ },
+ "manifest": null,
+ "installability": null,
+ "install": null,
+ "window": {},
+ "app": {},
+ "coldOffline": {},
+ "checks": [
+  {
+   "name": "fixture meta is the expected local pwa-smoke fixture",
+   "ok": true,
+   "detail": {
+    "origin": "http://127.0.0.1:4187",
+    "buildDir": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261205065714-52ea0e03"
+   }
+  },
+  {
+   "name": "fixture is an --identity-migration server: TTDefense only, A id \"./\" Legacy, B no id Scoped, distinct unique names",
+   "ok": true,
+   "detail": {
+    "identityMigration": true,
+    "legacy": "TTDefense Test 7d211f3f6c Legacy",
+    "scoped": "TTDefense Test 7d211f3f6c Scoped",
+    "bases": [
+     "/TTDefense/"
+    ]
+   }
+  },
+  {
+   "name": "fixture base selected as A",
+   "ok": true,
+   "detail": {
+    "/TTDefense/": "A"
+   }
+  },
+  {
+   "name": "PWA.install present in this browser's protocol",
+   "ok": true
+  },
+  {
+   "name": "PWA.launch present in this browser's protocol",
+   "ok": true
+  },
+  {
+   "name": "PWA.uninstall present in this browser's protocol",
+   "ok": true
+  },
+  {
+   "name": "PWA.getOsAppState present in this browser's protocol",
+   "ok": true
+  },
+  {
+   "name": "legacy A manifest: unique \"Legacy\" name, id member \"./\", no manifest errors",
+   "ok": true,
+   "detail": {
+    "manifestUrl": "http://127.0.0.1:4187/TTDefense/manifest.webmanifest",
+    "errors": [],
+    "name": "TTDefense Test 7d211f3f6c Legacy",
+    "hasIdMember": true,
+    "idMember": "./",
+    "startUrl": "./",
+    "appId": "http://127.0.0.1:4187/",
+    "recommendedId": "/TTDefense/"
+   }
+  },
+  {
+   "name": "browser-reported legacy appId is the origin root (documented collision premise)",
+   "ok": true,
+   "detail": {
+    "appId": "http://127.0.0.1:4187/",
+    "expected": "http://127.0.0.1:4187/",
+    "recommendedId": "/TTDefense/"
+   }
+  },
+  {
+   "name": "legacy A: no installability errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "legacy identity installed (getOsAppState ok)",
+   "ok": true,
+   "detail": {
+    "os": {
+     "badgeCount": 0,
+     "fileHandlers": []
+    },
+    "displayMode": "standalone"
+   }
+  },
+  {
+   "name": "legacy app window: exact start URL + standalone",
+   "ok": true,
+   "detail": {
+    "href": "http://127.0.0.1:4187/TTDefense/",
+    "standalone": true,
+    "displayModes": [
+     "standalone"
+    ]
+   }
+  },
+  {
+   "name": "sentinel + score baseline written in legacy app window",
+   "ok": true
+  },
+  {
+   "name": "fixture base selected as B",
+   "ok": true,
+   "detail": {
+    "/TTDefense/": "B"
+   }
+  },
+  {
+   "name": "after update: document marker B, B cache complete, worker activated",
+   "ok": true,
+   "detail": {
+    "marker": "B",
+    "cache": "ga-scope-app:%2FTTDefense%2F:c6c9aa4244043189",
+    "reg": {
+     "scope": "http://127.0.0.1:4187/TTDefense/",
+     "activeUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js",
+     "activeState": "activated",
+     "waiting": false,
+     "controllerUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js"
+    }
+   }
+  },
+  {
+   "name": "after update: sentinel + score baseline preserved",
+   "ok": true
+  },
+  {
+   "name": "after update: manifest is the Scoped fixture (no id member) and getAppId reports the scoped base URL",
+   "ok": true,
+   "detail": {
+    "manifestUrl": "http://127.0.0.1:4187/TTDefense/manifest.webmanifest",
+    "errors": [],
+    "name": "TTDefense Test 7d211f3f6c Scoped",
+    "hasIdMember": false,
+    "startUrl": "./",
+    "appId": "http://127.0.0.1:4187/TTDefense/",
+    "recommendedId": "/TTDefense/"
+   }
+  },
+  {
+   "name": "installed-state observation after update is definitive for both ids (no generic errors)",
+   "ok": true,
+   "detail": {
+    "legacy": true,
+    "scoped": false
+   }
+  },
+  {
+   "name": "first browser closed cleanly (restart for fresh manifest read)",
+   "ok": false,
+   "detail": {
+    "label": "install-legacy",
+    "pid": 37716,
+    "cleanClose": false,
+    "forcedKill": true,
+    "exited": true,
+    "exitCode": null,
+    "browserCloseReply": true,
+    "escalation": [
+     "pipe-eof",
+     "child.kill"
+    ],
+    "exitVia": "pid-probe"
+   }
+  }
+ ],
+ "errors": [
+  {
+   "phase": "restart-observe",
+   "message": "restart requires a clean close"
+  }
+ ],
+ "pageIssues": [],
+ "navEvidence": [
+  {
+   "browser": "install-legacy",
+   "sessionId": "5FCCAE5547D5BF20147F41A6DF30CF06",
+   "session": "legacy-app",
+   "url": "http://127.0.0.1:4187/TTDefense/",
+   "status": 200,
+   "fromServiceWorker": true,
+   "fromDiskCache": true,
+   "serviceWorkerResponseSource": "cache-storage",
+   "cacheStorageCacheName": "ga-scope-app:%2FTTDefense%2F:c6c9aa4244043189",
+   "protocol": "http/1.1"
+  }
+ ],
+ "cleanup": {
+  "relaunchedForUninstall": true,
+  "uninstall": {
+   "ok": true,
+   "ids": [
+    {
+     "id": "http://127.0.0.1:4187/",
+     "role": "legacy",
+     "name": "TTDefense Test 7d211f3f6c Legacy",
+     "ok": true
+    },
+    {
+     "id": "http://127.0.0.1:4187/TTDefense/",
+     "role": "scoped",
+     "name": "TTDefense Test 7d211f3f6c Scoped",
+     "ok": true
+    }
+   ],
+   "profile": "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205070213-d0bbbe56\\profile"
+  },
+  "browsers": [
+   {
+    "label": "install-legacy",
+    "pid": 37716,
+    "cleanClose": false,
+    "forcedKill": true,
+    "exited": true,
+    "exitCode": null,
+    "browserCloseReply": true,
+    "escalation": [
+     "pipe-eof",
+     "child.kill"
+    ],
+    "exitVia": "pid-probe",
+    "exitObservedAfterCloseReport": false
+   },
+   {
+    "label": "cleanup",
+    "pid": 108488,
+    "cleanClose": false,
+    "forcedKill": true,
+    "exited": true,
+    "exitCode": null,
+    "browserCloseReply": true,
+    "escalation": [
+     "pipe-eof",
+     "child.kill"
+    ],
+    "exitVia": "pid-probe"
+   }
+  ],
+  "allBrowsersExited": true,
+  "fixtureShutdownByThisRun": false,
+  "profileKept": "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205070213-d0bbbe56\\profile"
+ },
+ "limitations": [
+  "Real Windows Chrome PWA install writes OS shortcuts (Start menu/desktop) for the isolated profile; uninstall is expected to remove them. If cleanup.uninstall is not ok, remove the shortcut manually.",
+  "No real hardware touch, DPI, thermal, or public-CDN update behaviour is covered; fixture A is a synthetic local build served from loopback.",
+  "PWA.* CDP methods are experimental; an unsupported method yields BLOCKED, not PASS.",
+  "PWA commands use Chrome's inherited local debugging pipe. The loopback port only supplies protocol metadata. No normal-profile settings or user install dialog are exercised.",
+  "Network.responseReceived fromServiceWorker evidence depends on browser-level auto-attach pausing the launched app before navigation; navEvidence.kind says what was actually observed."
+ ],
+ "identity": {
+  "kind": "SYNTHETIC identity-only transition (legacy manifest id \"./\" -> current no-id manifest, same game); NOT a real old released binary migration",
+  "stages": [
+   {
+    "name": "legacy-installed-and-launched",
+    "tMs": 4957,
+    "data": {
+     "legacyId": "http://127.0.0.1:4187/",
+     "name": "TTDefense Test 7d211f3f6c Legacy"
+    }
+   },
+   {
+    "name": "updated-to-B",
+    "tMs": 9792,
+    "data": {
+     "legacy": true,
+     "scoped": false
+    }
+   }
+  ],
+  "observations": {
+   "after-update-reload-same-browser": {
+    "legacy": {
+     "installed": true,
+     "state": {
+      "badgeCount": 0,
+      "fileHandlers": []
+     }
+    },
+    "scoped": {
+     "installed": false,
+     "unknownId": true,
+     "error": "PWA.getOsAppState: -32602 Unknown web-app manifest id http://127.0.0.1:4187/TTDefense/"
+    }
+   }
+  },
+  "legacyId": "http://127.0.0.1:4187/",
+  "scopedId": "http://127.0.0.1:4187/TTDefense/",
+  "legacyName": "TTDefense Test 7d211f3f6c Legacy",
+  "scopedName": "TTDefense Test 7d211f3f6c Scoped",
+  "installedStates": {
+   "after-update-reload-same-browser": {
+    "legacy": true,
+    "scoped": false
+   }
+  },
+  "synthetic": "SYNTHETIC identity-only transition: A = current game + manifest id \"./\" (Legacy); B = current game + production manifest without id (Scoped). Not a real old released binary.",
+  "pageIdentity": {
+   "legacyPage": {
+    "manifestUrl": "http://127.0.0.1:4187/TTDefense/manifest.webmanifest",
+    "errors": [],
+    "name": "TTDefense Test 7d211f3f6c Legacy",
+    "hasIdMember": true,
+    "idMember": "./",
+    "startUrl": "./",
+    "appId": "http://127.0.0.1:4187/",
+    "recommendedId": "/TTDefense/"
+   },
+   "scopedPage": {
+    "manifestUrl": "http://127.0.0.1:4187/TTDefense/manifest.webmanifest",
+    "errors": [],
+    "name": "TTDefense Test 7d211f3f6c Scoped",
+    "hasIdMember": false,
+    "startUrl": "./",
+    "appId": "http://127.0.0.1:4187/TTDefense/",
+    "recommendedId": "/TTDefense/"
+   }
+  }
+ }
+}

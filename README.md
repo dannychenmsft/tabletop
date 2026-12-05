@@ -33,16 +33,16 @@ from a fresh, untouched setup or after finishing/resetting the match. Placed
 defenses and credit transactions are protected even before the first wave. Serve the app at the
 site root (`/`) over HTTPS or localhost. The development server does not register
 an offline service worker. See the [web guide](proto-web/README.md#install-offline-and-updates)
-for the full workflow; actual OS installation and device testing remain unverified.
+for the full workflow and [Windows Chrome install evidence](docs/PWA-DESKTOP-VERIFICATION.md).
+Physical device testing remains unverified.
 
 ## Current game
 
-- Nine maps across seven themes: **Orbital Crossing**, **Washington DC**,
-  **Pacific Fleet**, **Mars Outpost**, **Ironhold Keep**, **Midnight Kitchen**,
-  **Backyard Lawn**, **Asteroid Belt**, and **Nebula Rift**.
+- Sixteen maps across fourteen themes, including orbital, military, naval, medieval,
+  kitchen, lawn, cyber, volcano, biolab, office, zoo, arcade, and Sandbox Breach settings.
 - Five turret roles with two upgrade tiers, six enemy types, ten campaign waves,
   and a separate 150-ship stress scene with twenty towers.
-- Seven adaptive layouts for one, two, or four players, including portrait phone
+- Nine adaptive layouts for one through four players, including portrait phone
   arrangements, opposing docks, edge docks, and diagonal corners.
 - Personal wallets with shared kill assists, radial menus, credit sharing,
   early-wave bonuses, automatic waves, and a summary with Play Again / Next Map controls.
@@ -53,6 +53,8 @@ for the full workflow; actual OS installation and device testing remain unverifi
   stealth submarines & sea mines, geothermal vents & dust storms, berserk orcs & arcane
   runes, hot stove burners & Fridge Snack Rush, and burrowing moles, mosquitoes &
   centipedes that split in half.
+- Sandbox Breach adds capture-the-flag play, breachable Link Walls, and four Patch Bots.
+  Settings includes direct player-count buttons and a numbered map quick-jump menu.
 
 Local automated and browser checks are recorded in [STATUS.md](STATUS.md).
 Physical multi-touch, target-device frame times, input latency, and DPI comfort

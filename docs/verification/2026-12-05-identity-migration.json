@@ -1,0 +1,1647 @@
+{
+ "schema": 1,
+ "tool": "pwa-desktop-smoke",
+ "status": "PASS",
+ "startedAt": "2026-12-05T11:53:15.759Z",
+ "durationMs": 22150,
+ "args": {
+  "browserExe": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "origin": "http://127.0.0.1:4187",
+  "base": "/TTDefense/",
+  "baseKey": "TTDefense"
+ },
+ "source": {
+  "head": "d3f267b21945bd022f2098647a29d7982a7f74de",
+  "dirtyEntries": 14
+ },
+ "browser": {
+  "exe": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "version": "Chrome/158.0.8127.108",
+  "product": "Chrome/158.0.8127.108",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "launches": [
+   {
+    "label": "install-legacy",
+    "pid": 19316,
+    "spawnedAt": "2026-12-05T11:53:15.919Z",
+    "transport": "local child-process pipe",
+    "automationFlags": [
+     "--remote-debugging-pipe"
+    ],
+    "debugPort": 63904,
+    "product": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+   },
+   {
+    "label": "restart-observe",
+    "pid": 65128,
+    "spawnedAt": "2026-12-05T11:53:24.743Z",
+    "transport": "local child-process pipe",
+    "automationFlags": [
+     "--remote-debugging-pipe"
+    ],
+    "debugPort": 55979,
+    "product": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+   },
+   {
+    "label": "cold-offline",
+    "pid": 96408,
+    "spawnedAt": "2026-12-05T11:53:29.160Z",
+    "transport": "local child-process pipe",
+    "automationFlags": [
+     "--remote-debugging-pipe"
+    ],
+    "debugPort": 60776,
+    "product": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+   },
+   {
+    "label": "cold-offline-legacy",
+    "pid": 103632,
+    "spawnedAt": "2026-12-05T11:53:31.916Z",
+    "transport": "local child-process pipe",
+    "automationFlags": [
+     "--remote-debugging-pipe"
+    ],
+    "debugPort": 52648,
+    "product": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+   },
+   {
+    "label": "cold-offline-after-legacy-uninstall",
+    "pid": 55736,
+    "spawnedAt": "2026-12-05T11:53:35.145Z",
+    "transport": "local child-process pipe",
+    "automationFlags": [
+     "--remote-debugging-pipe"
+    ],
+    "debugPort": 55428,
+    "product": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+   }
+  ],
+  "protocolVersion": "1.3"
+ },
+ "profileDir": "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205115315-b76055d2\\profile",
+ "resultFile": "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205115315-b76055d2\\result.json",
+ "fixture": {
+  "origin": "http://127.0.0.1:4187",
+  "buildDir": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261205115149-daa7e9ba",
+  "base": "/TTDefense/",
+  "A": {
+   "version": "c43d505b7746695a",
+   "cacheName": "ga-scope-app:%2FTTDefense%2F:c43d505b7746695a",
+   "files": 30
+  },
+  "B": {
+   "version": "b9af64b726e0a71e",
+   "cacheName": "ga-scope-app:%2FTTDefense%2F:b9af64b726e0a71e",
+   "files": 30
+  },
+  "synthetic": "SYNTHETIC identity-only transition: A = current game + manifest id \"./\" (Legacy); B = current game + production manifest without id (Scoped). Not a real old released binary."
+ },
+ "protocol": {
+  "source": "http://127.0.0.1:63904/json/protocol",
+  "version": {
+   "major": "1",
+   "minor": "3"
+  },
+  "commands": {
+   "getOsAppState": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     }
+    ],
+    "returns": [
+     {
+      "name": "badgeCount",
+      "type": "integer"
+     },
+     {
+      "name": "fileHandlers",
+      "type": "array"
+     }
+    ]
+   },
+   "install": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     },
+     {
+      "name": "installUrlOrBundleUrl",
+      "type": "string",
+      "optional": true
+     }
+    ],
+    "returns": []
+   },
+   "uninstall": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     }
+    ],
+    "returns": []
+   },
+   "launch": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     },
+     {
+      "name": "url",
+      "type": "string",
+      "optional": true
+     }
+    ],
+    "returns": [
+     {
+      "name": "targetId",
+      "type": "Target.TargetID"
+     }
+    ]
+   },
+   "launchFilesInApp": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     },
+     {
+      "name": "files",
+      "type": "array",
+      "optional": false
+     }
+    ],
+    "returns": [
+     {
+      "name": "targetIds",
+      "type": "array"
+     }
+    ]
+   },
+   "openCurrentPageInApp": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     }
+    ],
+    "returns": []
+   },
+   "changeAppUserSettings": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     },
+     {
+      "name": "linkCapturing",
+      "type": "boolean",
+      "optional": true
+     },
+     {
+      "name": "displayMode",
+      "type": "DisplayMode",
+      "optional": true
+     }
+    ],
+    "returns": []
+   }
+  },
+  "types": {
+   "FileHandlerAccept": {
+    "type": "object"
+   },
+   "FileHandler": {
+    "type": "object"
+   },
+   "DisplayMode": {
+    "type": "string",
+    "enum": [
+     "standalone",
+     "browser"
+    ]
+   }
+  }
+ },
+ "manifest": null,
+ "installability": null,
+ "install": null,
+ "window": {},
+ "app": {},
+ "coldOffline": {},
+ "checks": [
+  {
+   "name": "fixture meta is the expected local pwa-smoke fixture",
+   "ok": true,
+   "detail": {
+    "origin": "http://127.0.0.1:4187",
+    "buildDir": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261205115149-daa7e9ba"
+   }
+  },
+  {
+   "name": "fixture is an --identity-migration server: TTDefense only, A id \"./\" Legacy, B no id Scoped, distinct unique names",
+   "ok": true,
+   "detail": {
+    "identityMigration": true,
+    "legacy": "TTDefense Test b1e89c053a Legacy",
+    "scoped": "TTDefense Test b1e89c053a Scoped",
+    "bases": [
+     "/TTDefense/"
+    ]
+   }
+  },
+  {
+   "name": "fixture base selected as A",
+   "ok": true,
+   "detail": {
+    "/TTDefense/": "A"
+   }
+  },
+  {
+   "name": "PWA.install present in this browser's protocol",
+   "ok": true
+  },
+  {
+   "name": "PWA.launch present in this browser's protocol",
+   "ok": true
+  },
+  {
+   "name": "PWA.uninstall present in this browser's protocol",
+   "ok": true
+  },
+  {
+   "name": "PWA.getOsAppState present in this browser's protocol",
+   "ok": true
+  },
+  {
+   "name": "legacy A manifest: unique \"Legacy\" name, id member \"./\", no manifest errors",
+   "ok": true,
+   "detail": {
+    "manifestUrl": "http://127.0.0.1:4187/TTDefense/manifest.webmanifest",
+    "errors": [],
+    "name": "TTDefense Test b1e89c053a Legacy",
+    "hasIdMember": true,
+    "idMember": "./",
+    "startUrl": "./",
+    "appId": "http://127.0.0.1:4187/",
+    "recommendedId": "/TTDefense/"
+   }
+  },
+  {
+   "name": "browser-reported legacy appId is the origin root (documented collision premise)",
+   "ok": true,
+   "detail": {
+    "appId": "http://127.0.0.1:4187/",
+    "expected": "http://127.0.0.1:4187/",
+    "recommendedId": "/TTDefense/"
+   }
+  },
+  {
+   "name": "legacy A: no installability errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "legacy identity installed (getOsAppState ok)",
+   "ok": true,
+   "detail": {
+    "os": {
+     "badgeCount": 0,
+     "fileHandlers": []
+    },
+    "displayMode": "standalone"
+   }
+  },
+  {
+   "name": "legacy app window: exact start URL + standalone",
+   "ok": true,
+   "detail": {
+    "href": "http://127.0.0.1:4187/TTDefense/",
+    "standalone": true,
+    "displayModes": [
+     "standalone"
+    ]
+   }
+  },
+  {
+   "name": "sentinel + score baseline written in legacy app window",
+   "ok": true
+  },
+  {
+   "name": "fixture base selected as B",
+   "ok": true,
+   "detail": {
+    "/TTDefense/": "B"
+   }
+  },
+  {
+   "name": "after update: document marker B, B cache complete, worker activated",
+   "ok": true,
+   "detail": {
+    "marker": "B",
+    "cache": "ga-scope-app:%2FTTDefense%2F:b9af64b726e0a71e",
+    "reg": {
+     "scope": "http://127.0.0.1:4187/TTDefense/",
+     "activeUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js",
+     "activeState": "activated",
+     "waiting": false,
+     "controllerUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js"
+    }
+   }
+  },
+  {
+   "name": "after update: sentinel + score baseline preserved",
+   "ok": true
+  },
+  {
+   "name": "after update: manifest is the Scoped fixture (no id member) and getAppId reports the scoped base URL",
+   "ok": true,
+   "detail": {
+    "manifestUrl": "http://127.0.0.1:4187/TTDefense/manifest.webmanifest",
+    "errors": [],
+    "name": "TTDefense Test b1e89c053a Scoped",
+    "hasIdMember": false,
+    "startUrl": "./",
+    "appId": "http://127.0.0.1:4187/TTDefense/",
+    "recommendedId": "/TTDefense/"
+   }
+  },
+  {
+   "name": "installed-state observation after update is definitive for both ids (no generic errors)",
+   "ok": true,
+   "detail": {
+    "legacy": true,
+    "scoped": false
+   }
+  },
+  {
+   "name": "first browser shut down normally for the restart (Browser.close, exit code 0, not killed; path: browser-close)",
+   "ok": true,
+   "detail": {
+    "label": "install-legacy",
+    "pid": 19316,
+    "closePath": "browser-close",
+    "cleanClose": true,
+    "normalShutdown": true,
+    "forcedKill": false,
+    "browserCloseOutcome": "acknowledged",
+    "browserCloseAcknowledged": true,
+    "exitedWithTransportOpen": true,
+    "transportRelease": null,
+    "exitedAfterTransportRelease": false,
+    "exited": true,
+    "exitCode": 0,
+    "exitSignal": null,
+    "normalExitCode": true,
+    "exitVia": "pid-probe",
+    "escalation": [],
+    "timingsMs": {
+     "closeReply": 1,
+     "stage1End": 940,
+     "exitObserved": 944
+    },
+    "browserCloseReply": true,
+    "eventsAfterCloseRequest": [
+     {
+      "t": 11,
+      "method": "Target.detachedFromTarget",
+      "session": true
+     },
+     {
+      "t": 12,
+      "method": "Target.detachedFromTarget"
+     }
+    ],
+    "pipeEndedByBrowserAtMs": 53,
+    "browserCloseSent": true,
+    "exitEventAtMs": 944
+   }
+  },
+  {
+   "name": "installed-state observation after restart is definitive for both ids",
+   "ok": true,
+   "detail": {
+    "legacy": true,
+    "scoped": false
+   }
+  },
+  {
+   "name": "pre-install guard: scoped tab manifest name is the Scoped fixture, id member omitted, no manifest errors, runtime appId = origin+base",
+   "ok": true,
+   "detail": {
+    "manifestUrl": "http://127.0.0.1:4187/TTDefense/manifest.webmanifest",
+    "errors": [],
+    "name": "TTDefense Test b1e89c053a Scoped",
+    "hasIdMember": false,
+    "startUrl": "./",
+    "appId": "http://127.0.0.1:4187/TTDefense/",
+    "recommendedId": "/TTDefense/"
+   }
+  },
+  {
+   "name": "pre-install guard: legacy definitively installed AND scoped exact Unknown-manifest-id absent (no automatic scoped appearance)",
+   "ok": true,
+   "detail": {
+    "legacy": true,
+    "scoped": false
+   }
+  },
+  {
+   "name": "scoped identity explicitly installed (getOsAppState ok)",
+   "ok": true,
+   "detail": {
+    "os": {
+     "badgeCount": 0,
+     "fileHandlers": []
+    },
+    "displayMode": "standalone"
+   }
+  },
+  {
+   "name": "BOTH installed identities proven: legacy and scoped getOsAppState succeed",
+   "ok": true,
+   "detail": {
+    "legacy": true,
+    "scoped": true
+   }
+  },
+  {
+   "name": "scoped-online: exact start URL, standalone, B document/worker/cache complete",
+   "ok": true,
+   "detail": {
+    "href": "http://127.0.0.1:4187/TTDefense/",
+    "standalone": true,
+    "marker": "B",
+    "cache": {
+     "pick": "ga-scope-app:%2FTTDefense%2F:b9af64b726e0a71e",
+     "count": 30
+    },
+    "reg": {
+     "scope": "http://127.0.0.1:4187/TTDefense/",
+     "activeUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js",
+     "activeState": "activated",
+     "waiting": false,
+     "controllerUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js"
+    }
+   }
+  },
+  {
+   "name": "scoped-online: same-origin sentinel + score baseline preserved",
+   "ok": true,
+   "detail": {
+    "sentinelOk": true,
+    "scoreOk": true
+   }
+  },
+  {
+   "name": "fixture accepted POST shutdown (explicitly authorized)",
+   "ok": true,
+   "detail": 200
+  },
+  {
+   "name": "second browser shut down normally before the cold launch (Browser.close, exit code 0, not killed; path: browser-close)",
+   "ok": true,
+   "detail": {
+    "label": "restart-observe",
+    "pid": 65128,
+    "closePath": "browser-close",
+    "cleanClose": true,
+    "normalShutdown": true,
+    "forcedKill": false,
+    "browserCloseOutcome": "acknowledged",
+    "browserCloseAcknowledged": true,
+    "exitedWithTransportOpen": true,
+    "transportRelease": null,
+    "exitedAfterTransportRelease": false,
+    "exited": true,
+    "exitCode": 0,
+    "exitSignal": null,
+    "normalExitCode": true,
+    "exitVia": "exit-event",
+    "escalation": [],
+    "timingsMs": {
+     "closeReply": 1,
+     "stage1End": 438,
+     "exitObserved": 438
+    },
+    "browserCloseReply": true,
+    "eventsAfterCloseRequest": [
+     {
+      "t": 14,
+      "method": "Target.detachedFromTarget",
+      "session": true
+     },
+     {
+      "t": 15,
+      "method": "Target.detachedFromTarget"
+     },
+     {
+      "t": 59,
+      "method": "Target.detachedFromTarget",
+      "session": true
+     },
+     {
+      "t": 60,
+      "method": "Target.detachedFromTarget"
+     }
+    ],
+    "pipeEndedByBrowserAtMs": 109,
+    "browserCloseSent": true,
+    "exitEventAtMs": 438
+   }
+  },
+  {
+   "name": "cold launch has a distinct PID",
+   "ok": true,
+   "detail": {
+    "pids": [
+     19316,
+     65128,
+     96408
+    ]
+   }
+  },
+  {
+   "name": "both identities still installed after cold restart (server down)",
+   "ok": true,
+   "detail": {
+    "legacy": true,
+    "scoped": true
+   }
+  },
+  {
+   "name": "origin unreachable before offline launches",
+   "ok": true
+  },
+  {
+   "name": "scoped-cold-offline: exact start URL, standalone, B document/worker/cache complete",
+   "ok": true,
+   "detail": {
+    "href": "http://127.0.0.1:4187/TTDefense/",
+    "standalone": true,
+    "marker": "B",
+    "cache": {
+     "pick": "ga-scope-app:%2FTTDefense%2F:b9af64b726e0a71e",
+     "count": 30
+    },
+    "reg": {
+     "scope": "http://127.0.0.1:4187/TTDefense/",
+     "activeUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js",
+     "activeState": "activated",
+     "waiting": false,
+     "controllerUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js"
+    }
+   }
+  },
+  {
+   "name": "scoped-cold-offline: same-origin sentinel + score baseline preserved",
+   "ok": true,
+   "detail": {
+    "sentinelOk": true,
+    "scoreOk": true
+   }
+  },
+  {
+   "name": "scoped-cold-offline: origin HTTP still unreachable",
+   "ok": true
+  },
+  {
+   "name": "scoped-cold-offline: launch navigation HTTP 200 fromServiceWorker via cache-storage",
+   "ok": true,
+   "detail": {
+    "browser": "cold-offline",
+    "sessionId": "8DCD9CE4536350B15921C9D4CCCB59F7",
+    "session": "auto:page",
+    "url": "http://127.0.0.1:4187/TTDefense/",
+    "status": 200,
+    "fromServiceWorker": true,
+    "fromDiskCache": true,
+    "serviceWorkerResponseSource": "cache-storage",
+    "cacheStorageCacheName": "ga-scope-app:%2FTTDefense%2F:b9af64b726e0a71e",
+    "protocol": "http/1.1"
+   }
+  },
+  {
+   "name": "scoped-cold-offline: app page target closed and destroyed",
+   "ok": true,
+   "detail": {
+    "closed": [
+     "3D51DB803FE03BED9BEC1ACB4DE38211",
+     "FFC2C0DD38104265DE7BB49410C75872"
+    ]
+   }
+  },
+  {
+   "name": "scoped cold browser shut down normally (Browser.close, exit code 0, not killed; path: browser-close)",
+   "ok": true,
+   "detail": {
+    "label": "cold-offline",
+    "pid": 96408,
+    "closePath": "browser-close",
+    "cleanClose": true,
+    "normalShutdown": true,
+    "forcedKill": false,
+    "browserCloseOutcome": "acknowledged",
+    "browserCloseAcknowledged": true,
+    "exitedWithTransportOpen": true,
+    "transportRelease": null,
+    "exitedAfterTransportRelease": false,
+    "exited": true,
+    "exitCode": 0,
+    "exitSignal": null,
+    "normalExitCode": true,
+    "exitVia": "exit-event",
+    "escalation": [],
+    "timingsMs": {
+     "closeReply": 1,
+     "stage1End": 765,
+     "exitObserved": 765
+    },
+    "browserCloseReply": true,
+    "eventsAfterCloseRequest": [
+     {
+      "t": 6,
+      "method": "Inspector.detached",
+      "session": true
+     },
+     {
+      "t": 14,
+      "method": "Target.detachedFromTarget",
+      "session": true
+     },
+     {
+      "t": 14,
+      "method": "Target.detachedFromTarget"
+     }
+    ],
+    "pipeEndedByBrowserAtMs": 37,
+    "browserCloseSent": true,
+    "exitEventAtMs": 765
+   }
+  },
+  {
+   "name": "legacy cold launch has a distinct PID",
+   "ok": true,
+   "detail": {
+    "pids": [
+     19316,
+     65128,
+     96408,
+     103632
+    ]
+   }
+  },
+  {
+   "name": "origin unreachable before legacy offline launch",
+   "ok": true
+  },
+  {
+   "name": "legacy-cold-offline: exact start URL, standalone, B document/worker/cache complete",
+   "ok": true,
+   "detail": {
+    "href": "http://127.0.0.1:4187/TTDefense/",
+    "standalone": true,
+    "marker": "B",
+    "cache": {
+     "pick": "ga-scope-app:%2FTTDefense%2F:b9af64b726e0a71e",
+     "count": 30
+    },
+    "reg": {
+     "scope": "http://127.0.0.1:4187/TTDefense/",
+     "activeUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js",
+     "activeState": "activated",
+     "waiting": false,
+     "controllerUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js"
+    }
+   }
+  },
+  {
+   "name": "legacy-cold-offline: same-origin sentinel + score baseline preserved",
+   "ok": true,
+   "detail": {
+    "sentinelOk": true,
+    "scoreOk": true
+   }
+  },
+  {
+   "name": "legacy-cold-offline: origin HTTP still unreachable",
+   "ok": true
+  },
+  {
+   "name": "legacy-cold-offline: launch navigation HTTP 200 fromServiceWorker via cache-storage",
+   "ok": true,
+   "detail": {
+    "browser": "cold-offline-legacy",
+    "sessionId": "20D86B6A7436A2B5B6965996038B2273",
+    "session": "auto:page",
+    "url": "http://127.0.0.1:4187/TTDefense/",
+    "status": 200,
+    "fromServiceWorker": true,
+    "fromDiskCache": true,
+    "serviceWorkerResponseSource": "cache-storage",
+    "cacheStorageCacheName": "ga-scope-app:%2FTTDefense%2F:b9af64b726e0a71e",
+    "protocol": "http/1.1"
+   }
+  },
+  {
+   "name": "legacy test identity uninstalled; exact Unknown web-app manifest id for it",
+   "ok": true,
+   "detail": {
+    "id": "http://127.0.0.1:4187/",
+    "ok": true,
+    "uninstallError": null,
+    "last": {
+     "installed": false,
+     "unknownId": true,
+     "error": "PWA.getOsAppState: -32602 Unknown web-app manifest id http://127.0.0.1:4187/"
+    }
+   }
+  },
+  {
+   "name": "legacy identity exactly absent (Unknown web-app manifest id) and scoped STILL installed after legacy uninstall",
+   "ok": true,
+   "detail": {
+    "legacy": false,
+    "scoped": true
+   }
+  },
+  {
+   "name": "scoped identity STILL installed after legacy uninstall",
+   "ok": true,
+   "detail": {
+    "installed": true,
+    "state": {
+     "badgeCount": 0,
+     "fileHandlers": []
+    }
+   }
+  },
+  {
+   "name": "legacy cold browser shut down normally (Browser.close, exit code 0, not killed; path: browser-close)",
+   "ok": true,
+   "detail": {
+    "label": "cold-offline-legacy",
+    "pid": 103632,
+    "closePath": "browser-close",
+    "cleanClose": true,
+    "normalShutdown": true,
+    "forcedKill": false,
+    "browserCloseOutcome": "acknowledged",
+    "browserCloseAcknowledged": true,
+    "exitedWithTransportOpen": true,
+    "transportRelease": null,
+    "exitedAfterTransportRelease": false,
+    "exited": true,
+    "exitCode": 0,
+    "exitSignal": null,
+    "normalExitCode": true,
+    "exitVia": "exit-event",
+    "escalation": [],
+    "timingsMs": {
+     "closeReply": 1,
+     "stage1End": 294,
+     "exitObserved": 294
+    },
+    "browserCloseReply": true,
+    "eventsAfterCloseRequest": [
+     {
+      "t": 7,
+      "method": "Inspector.detached",
+      "session": true
+     },
+     {
+      "t": 12,
+      "method": "Target.detachedFromTarget",
+      "session": true
+     },
+     {
+      "t": 13,
+      "method": "Target.detachedFromTarget"
+     }
+    ],
+    "pipeEndedByBrowserAtMs": 36,
+    "browserCloseSent": true,
+    "exitEventAtMs": 294
+   }
+  },
+  {
+   "name": "post-legacy-uninstall cold launch has a distinct PID",
+   "ok": true,
+   "detail": {
+    "pids": [
+     19316,
+     65128,
+     96408,
+     103632,
+     55736
+    ]
+   }
+  },
+  {
+   "name": "origin unreachable before post-uninstall offline launch",
+   "ok": true
+  },
+  {
+   "name": "scoped-after-legacy-uninstall: PWA.launch returned a genuinely new page target (not any previously closed one)",
+   "ok": true,
+   "detail": {
+    "returned": "E3421B758C19B45462A190E9BA95F119",
+    "page": "3C18AD8F337873795E8CA90EE1EBD8E0",
+    "tab": "E3421B758C19B45462A190E9BA95F119",
+    "closed": [
+     "3D51DB803FE03BED9BEC1ACB4DE38211",
+     "FFC2C0DD38104265DE7BB49410C75872"
+    ]
+   }
+  },
+  {
+   "name": "scoped-after-legacy-uninstall: new page is standalone",
+   "ok": true,
+   "detail": {
+    "standalone": true,
+    "displayModes": [
+     "standalone"
+    ]
+   }
+  },
+  {
+   "name": "scoped-after-legacy-uninstall: exact start URL, standalone, B document/worker/cache complete",
+   "ok": true,
+   "detail": {
+    "href": "http://127.0.0.1:4187/TTDefense/",
+    "standalone": true,
+    "marker": "B",
+    "cache": {
+     "pick": "ga-scope-app:%2FTTDefense%2F:b9af64b726e0a71e",
+     "count": 30
+    },
+    "reg": {
+     "scope": "http://127.0.0.1:4187/TTDefense/",
+     "activeUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js",
+     "activeState": "activated",
+     "waiting": false,
+     "controllerUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js"
+    }
+   }
+  },
+  {
+   "name": "scoped-after-legacy-uninstall: same-origin sentinel + score baseline preserved",
+   "ok": true,
+   "detail": {
+    "sentinelOk": true,
+    "scoreOk": true
+   }
+  },
+  {
+   "name": "scoped-after-legacy-uninstall: origin HTTP still unreachable",
+   "ok": true
+  },
+  {
+   "name": "scoped-after-legacy-uninstall: launch navigation HTTP 200 fromServiceWorker via cache-storage",
+   "ok": true,
+   "detail": {
+    "browser": "cold-offline-after-legacy-uninstall",
+    "sessionId": "BE0223E6DA0EE1B15E4138A0CBF6BAC0",
+    "session": "scoped-after-legacy-uninstall",
+    "url": "http://127.0.0.1:4187/TTDefense/",
+    "status": 200,
+    "fromServiceWorker": true,
+    "fromDiskCache": true,
+    "serviceWorkerResponseSource": "cache-storage",
+    "cacheStorageCacheName": "ga-scope-app:%2FTTDefense%2F:b9af64b726e0a71e",
+    "protocol": "http/1.1"
+   }
+  },
+  {
+   "name": "scoped test identity uninstalled; exact Unknown web-app manifest id for it",
+   "ok": true,
+   "detail": {
+    "id": "http://127.0.0.1:4187/TTDefense/",
+    "ok": true,
+    "uninstallError": null,
+    "last": {
+     "installed": false,
+     "unknownId": true,
+     "error": "PWA.getOsAppState: -32602 Unknown web-app manifest id http://127.0.0.1:4187/TTDefense/"
+    }
+   }
+  },
+  {
+   "name": "final: both identities unknown (exact errors)",
+   "ok": true,
+   "detail": {
+    "legacy": false,
+    "scoped": false
+   }
+  },
+  {
+   "name": "page exceptions during the run: none",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "final cold browser shut down normally (Browser.close, exit code 0, not killed; path: browser-close)",
+   "ok": true,
+   "detail": {
+    "label": "cold-offline-after-legacy-uninstall",
+    "pid": 55736,
+    "closePath": "browser-close",
+    "cleanClose": true,
+    "normalShutdown": true,
+    "forcedKill": false,
+    "browserCloseOutcome": "acknowledged",
+    "browserCloseAcknowledged": true,
+    "exitedWithTransportOpen": true,
+    "transportRelease": null,
+    "exitedAfterTransportRelease": false,
+    "exited": true,
+    "exitCode": 0,
+    "exitSignal": null,
+    "normalExitCode": true,
+    "exitVia": "exit-event",
+    "escalation": [],
+    "timingsMs": {
+     "closeReply": 0,
+     "stage1End": 744,
+     "exitObserved": 744
+    },
+    "browserCloseReply": true,
+    "eventsAfterCloseRequest": [
+     {
+      "t": 6,
+      "method": "Inspector.detached",
+      "session": true
+     },
+     {
+      "t": 12,
+      "method": "Target.detachedFromTarget",
+      "session": true
+     },
+     {
+      "t": 12,
+      "method": "Target.detachedFromTarget"
+     }
+    ],
+    "pipeEndedByBrowserAtMs": 32,
+    "browserCloseSent": true,
+    "exitEventAtMs": 744
+   }
+  }
+ ],
+ "errors": [],
+ "pageIssues": [],
+ "navEvidence": [
+  {
+   "browser": "install-legacy",
+   "sessionId": "551E446A4F68B268F68EEA927968854D",
+   "session": "legacy-tab",
+   "url": "http://127.0.0.1:4187/TTDefense/",
+   "status": 200,
+   "fromServiceWorker": false,
+   "fromDiskCache": false,
+   "protocol": "http/1.1"
+  },
+  {
+   "browser": "install-legacy",
+   "sessionId": "D6857A8685C4375469A40AD9612A0705",
+   "session": "legacy-app",
+   "url": "http://127.0.0.1:4187/TTDefense/",
+   "status": 200,
+   "fromServiceWorker": true,
+   "fromDiskCache": true,
+   "serviceWorkerResponseSource": "cache-storage",
+   "cacheStorageCacheName": "ga-scope-app:%2FTTDefense%2F:b9af64b726e0a71e",
+   "protocol": "http/1.1"
+  },
+  {
+   "browser": "restart-observe",
+   "sessionId": "F7ADE8C1DF5B0137ECFB5203C3B8DA3C",
+   "session": "auto:page",
+   "url": "http://127.0.0.1:4187/TTDefense/",
+   "status": 200,
+   "fromServiceWorker": true,
+   "fromDiskCache": true,
+   "serviceWorkerResponseSource": "cache-storage",
+   "cacheStorageCacheName": "ga-scope-app:%2FTTDefense%2F:b9af64b726e0a71e",
+   "protocol": "http/1.1"
+  },
+  {
+   "browser": "cold-offline",
+   "sessionId": "8DCD9CE4536350B15921C9D4CCCB59F7",
+   "session": "auto:page",
+   "url": "http://127.0.0.1:4187/TTDefense/",
+   "status": 200,
+   "fromServiceWorker": true,
+   "fromDiskCache": true,
+   "serviceWorkerResponseSource": "cache-storage",
+   "cacheStorageCacheName": "ga-scope-app:%2FTTDefense%2F:b9af64b726e0a71e",
+   "protocol": "http/1.1"
+  },
+  {
+   "browser": "cold-offline-legacy",
+   "sessionId": "20D86B6A7436A2B5B6965996038B2273",
+   "session": "auto:page",
+   "url": "http://127.0.0.1:4187/TTDefense/",
+   "status": 200,
+   "fromServiceWorker": true,
+   "fromDiskCache": true,
+   "serviceWorkerResponseSource": "cache-storage",
+   "cacheStorageCacheName": "ga-scope-app:%2FTTDefense%2F:b9af64b726e0a71e",
+   "protocol": "http/1.1"
+  },
+  {
+   "browser": "cold-offline-after-legacy-uninstall",
+   "sessionId": "BE0223E6DA0EE1B15E4138A0CBF6BAC0",
+   "session": "scoped-after-legacy-uninstall",
+   "url": "http://127.0.0.1:4187/TTDefense/",
+   "status": 200,
+   "fromServiceWorker": true,
+   "fromDiskCache": true,
+   "serviceWorkerResponseSource": "cache-storage",
+   "cacheStorageCacheName": "ga-scope-app:%2FTTDefense%2F:b9af64b726e0a71e",
+   "protocol": "http/1.1"
+  }
+ ],
+ "cleanup": {
+  "uninstall": {
+   "ok": true,
+   "ids": [
+    {
+     "id": "http://127.0.0.1:4187/",
+     "role": "legacy",
+     "name": "TTDefense Test b1e89c053a Legacy",
+     "gone": true
+    },
+    {
+     "id": "http://127.0.0.1:4187/TTDefense/",
+     "role": "scoped",
+     "name": "TTDefense Test b1e89c053a Scoped",
+     "gone": true
+    }
+   ],
+   "note": "all owned identities uninstalled in main flow"
+  },
+  "browsers": [
+   {
+    "label": "install-legacy",
+    "pid": 19316,
+    "closePath": "browser-close",
+    "cleanClose": true,
+    "normalShutdown": true,
+    "forcedKill": false,
+    "browserCloseOutcome": "acknowledged",
+    "browserCloseAcknowledged": true,
+    "exitedWithTransportOpen": true,
+    "transportRelease": null,
+    "exitedAfterTransportRelease": false,
+    "exited": true,
+    "exitCode": 0,
+    "exitSignal": null,
+    "normalExitCode": true,
+    "exitVia": "pid-probe",
+    "escalation": [],
+    "timingsMs": {
+     "closeReply": 1,
+     "stage1End": 940,
+     "exitObserved": 944
+    },
+    "browserCloseReply": true,
+    "eventsAfterCloseRequest": [
+     {
+      "t": 11,
+      "method": "Target.detachedFromTarget",
+      "session": true
+     },
+     {
+      "t": 12,
+      "method": "Target.detachedFromTarget"
+     }
+    ],
+    "pipeEndedByBrowserAtMs": 53,
+    "browserCloseSent": true,
+    "exitEventAtMs": 944,
+    "exitObservedAfterCloseReport": false
+   },
+   {
+    "label": "restart-observe",
+    "pid": 65128,
+    "closePath": "browser-close",
+    "cleanClose": true,
+    "normalShutdown": true,
+    "forcedKill": false,
+    "browserCloseOutcome": "acknowledged",
+    "browserCloseAcknowledged": true,
+    "exitedWithTransportOpen": true,
+    "transportRelease": null,
+    "exitedAfterTransportRelease": false,
+    "exited": true,
+    "exitCode": 0,
+    "exitSignal": null,
+    "normalExitCode": true,
+    "exitVia": "exit-event",
+    "escalation": [],
+    "timingsMs": {
+     "closeReply": 1,
+     "stage1End": 438,
+     "exitObserved": 438
+    },
+    "browserCloseReply": true,
+    "eventsAfterCloseRequest": [
+     {
+      "t": 14,
+      "method": "Target.detachedFromTarget",
+      "session": true
+     },
+     {
+      "t": 15,
+      "method": "Target.detachedFromTarget"
+     },
+     {
+      "t": 59,
+      "method": "Target.detachedFromTarget",
+      "session": true
+     },
+     {
+      "t": 60,
+      "method": "Target.detachedFromTarget"
+     }
+    ],
+    "pipeEndedByBrowserAtMs": 109,
+    "browserCloseSent": true,
+    "exitEventAtMs": 438,
+    "exitObservedAfterCloseReport": false
+   },
+   {
+    "label": "cold-offline",
+    "pid": 96408,
+    "closePath": "browser-close",
+    "cleanClose": true,
+    "normalShutdown": true,
+    "forcedKill": false,
+    "browserCloseOutcome": "acknowledged",
+    "browserCloseAcknowledged": true,
+    "exitedWithTransportOpen": true,
+    "transportRelease": null,
+    "exitedAfterTransportRelease": false,
+    "exited": true,
+    "exitCode": 0,
+    "exitSignal": null,
+    "normalExitCode": true,
+    "exitVia": "exit-event",
+    "escalation": [],
+    "timingsMs": {
+     "closeReply": 1,
+     "stage1End": 765,
+     "exitObserved": 765
+    },
+    "browserCloseReply": true,
+    "eventsAfterCloseRequest": [
+     {
+      "t": 6,
+      "method": "Inspector.detached",
+      "session": true
+     },
+     {
+      "t": 14,
+      "method": "Target.detachedFromTarget",
+      "session": true
+     },
+     {
+      "t": 14,
+      "method": "Target.detachedFromTarget"
+     }
+    ],
+    "pipeEndedByBrowserAtMs": 37,
+    "browserCloseSent": true,
+    "exitEventAtMs": 765,
+    "exitObservedAfterCloseReport": false
+   },
+   {
+    "label": "cold-offline-legacy",
+    "pid": 103632,
+    "closePath": "browser-close",
+    "cleanClose": true,
+    "normalShutdown": true,
+    "forcedKill": false,
+    "browserCloseOutcome": "acknowledged",
+    "browserCloseAcknowledged": true,
+    "exitedWithTransportOpen": true,
+    "transportRelease": null,
+    "exitedAfterTransportRelease": false,
+    "exited": true,
+    "exitCode": 0,
+    "exitSignal": null,
+    "normalExitCode": true,
+    "exitVia": "exit-event",
+    "escalation": [],
+    "timingsMs": {
+     "closeReply": 1,
+     "stage1End": 294,
+     "exitObserved": 294
+    },
+    "browserCloseReply": true,
+    "eventsAfterCloseRequest": [
+     {
+      "t": 7,
+      "method": "Inspector.detached",
+      "session": true
+     },
+     {
+      "t": 12,
+      "method": "Target.detachedFromTarget",
+      "session": true
+     },
+     {
+      "t": 13,
+      "method": "Target.detachedFromTarget"
+     }
+    ],
+    "pipeEndedByBrowserAtMs": 36,
+    "browserCloseSent": true,
+    "exitEventAtMs": 294,
+    "exitObservedAfterCloseReport": false
+   },
+   {
+    "label": "cold-offline-after-legacy-uninstall",
+    "pid": 55736,
+    "closePath": "browser-close",
+    "cleanClose": true,
+    "normalShutdown": true,
+    "forcedKill": false,
+    "browserCloseOutcome": "acknowledged",
+    "browserCloseAcknowledged": true,
+    "exitedWithTransportOpen": true,
+    "transportRelease": null,
+    "exitedAfterTransportRelease": false,
+    "exited": true,
+    "exitCode": 0,
+    "exitSignal": null,
+    "normalExitCode": true,
+    "exitVia": "exit-event",
+    "escalation": [],
+    "timingsMs": {
+     "closeReply": 0,
+     "stage1End": 744,
+     "exitObserved": 744
+    },
+    "browserCloseReply": true,
+    "eventsAfterCloseRequest": [
+     {
+      "t": 6,
+      "method": "Inspector.detached",
+      "session": true
+     },
+     {
+      "t": 12,
+      "method": "Target.detachedFromTarget",
+      "session": true
+     },
+     {
+      "t": 12,
+      "method": "Target.detachedFromTarget"
+     }
+    ],
+    "pipeEndedByBrowserAtMs": 32,
+    "browserCloseSent": true,
+    "exitEventAtMs": 744,
+    "exitObservedAfterCloseReport": false
+   }
+  ],
+  "allBrowsersExited": true,
+  "fixtureShutdownByThisRun": true,
+  "profileKept": "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205115315-b76055d2\\profile"
+ },
+ "limitations": [
+  "Real Windows Chrome PWA install writes OS shortcuts (Start menu/desktop) for the isolated profile; uninstall is expected to remove them. If cleanup.uninstall is not ok, remove the shortcut manually.",
+  "No real hardware touch, DPI, thermal, or public-CDN update behaviour is covered; fixture A is a synthetic local build served from loopback.",
+  "PWA.* CDP methods are experimental; an unsupported method yields BLOCKED, not PASS.",
+  "PWA commands use Chrome's inherited local debugging pipe. The loopback port only supplies protocol metadata. No normal-profile settings or user install dialog are exercised.",
+  "Network.responseReceived fromServiceWorker evidence depends on browser-level auto-attach pausing the launched app before navigation; navEvidence.kind says what was actually observed.",
+  "Browser shutdown is staged and recorded per close (closes[]): Browser.close with the pipe open (cleanClose), then, only if still running, release of our pipe handles (Chrome's own disconnect shutdown; closePath browser-close+transport-release), then a forced kill. normalShutdown accepts the first two only with exit code 0; a kill never counts."
+ ],
+ "closes": [
+  {
+   "label": "install-legacy",
+   "pid": 19316,
+   "closePath": "browser-close",
+   "browserCloseOutcome": "acknowledged",
+   "exitCode": 0,
+   "exitSignal": null,
+   "forcedKill": false,
+   "cleanClose": true,
+   "normalShutdown": true,
+   "transportReleaseAtMs": null,
+   "pipeEndedByBrowserAtMs": 53,
+   "exitObservedMs": 944
+  },
+  {
+   "label": "restart-observe",
+   "pid": 65128,
+   "closePath": "browser-close",
+   "browserCloseOutcome": "acknowledged",
+   "exitCode": 0,
+   "exitSignal": null,
+   "forcedKill": false,
+   "cleanClose": true,
+   "normalShutdown": true,
+   "transportReleaseAtMs": null,
+   "pipeEndedByBrowserAtMs": 109,
+   "exitObservedMs": 438
+  },
+  {
+   "label": "cold-offline",
+   "pid": 96408,
+   "closePath": "browser-close",
+   "browserCloseOutcome": "acknowledged",
+   "exitCode": 0,
+   "exitSignal": null,
+   "forcedKill": false,
+   "cleanClose": true,
+   "normalShutdown": true,
+   "transportReleaseAtMs": null,
+   "pipeEndedByBrowserAtMs": 37,
+   "exitObservedMs": 765
+  },
+  {
+   "label": "cold-offline-legacy",
+   "pid": 103632,
+   "closePath": "browser-close",
+   "browserCloseOutcome": "acknowledged",
+   "exitCode": 0,
+   "exitSignal": null,
+   "forcedKill": false,
+   "cleanClose": true,
+   "normalShutdown": true,
+   "transportReleaseAtMs": null,
+   "pipeEndedByBrowserAtMs": 36,
+   "exitObservedMs": 294
+  },
+  {
+   "label": "cold-offline-after-legacy-uninstall",
+   "pid": 55736,
+   "closePath": "browser-close",
+   "browserCloseOutcome": "acknowledged",
+   "exitCode": 0,
+   "exitSignal": null,
+   "forcedKill": false,
+   "cleanClose": true,
+   "normalShutdown": true,
+   "transportReleaseAtMs": null,
+   "pipeEndedByBrowserAtMs": 32,
+   "exitObservedMs": 744
+  }
+ ],
+ "identity": {
+  "kind": "SYNTHETIC identity-only transition (legacy manifest id \"./\" -> current no-id manifest, same game); NOT a real old released binary migration",
+  "stages": [
+   {
+    "name": "legacy-installed-and-launched",
+    "tMs": 3295,
+    "data": {
+     "legacyId": "http://127.0.0.1:4187/",
+     "name": "TTDefense Test b1e89c053a Legacy"
+    }
+   },
+   {
+    "name": "updated-to-B",
+    "tMs": 8039,
+    "data": {
+     "legacy": true,
+     "scoped": false
+    }
+   },
+   {
+    "name": "restart-observed",
+    "tMs": 11307,
+    "data": {
+     "legacy": true,
+     "scoped": false
+    }
+   },
+   {
+    "name": "scoped-installed",
+    "tMs": 12642,
+    "data": {
+     "legacy": true,
+     "scoped": true
+    }
+   },
+   {
+    "name": "legacy-uninstalled-scoped-ok",
+    "tMs": 20918
+   }
+  ],
+  "observations": {
+   "after-update-reload-same-browser": {
+    "legacy": {
+     "installed": true,
+     "state": {
+      "badgeCount": 0,
+      "fileHandlers": []
+     }
+    },
+    "scoped": {
+     "installed": false,
+     "unknownId": true,
+     "error": "PWA.getOsAppState: -32602 Unknown web-app manifest id http://127.0.0.1:4187/TTDefense/"
+    }
+   },
+   "after-browser-restart": {
+    "legacy": {
+     "installed": true,
+     "state": {
+      "badgeCount": 0,
+      "fileHandlers": []
+     }
+    },
+    "scoped": {
+     "installed": false,
+     "unknownId": true,
+     "error": "PWA.getOsAppState: -32602 Unknown web-app manifest id http://127.0.0.1:4187/TTDefense/"
+    }
+   },
+   "legacyLaunchAfterRestart": {
+    "href": "http://127.0.0.1:4187/TTDefense/",
+    "marker": "B",
+    "standalone": true,
+    "sentinelPreserved": true
+   },
+   "immediately-before-scoped-install": {
+    "legacy": {
+     "installed": true,
+     "state": {
+      "badgeCount": 0,
+      "fileHandlers": []
+     }
+    },
+    "scoped": {
+     "installed": false,
+     "unknownId": true,
+     "error": "PWA.getOsAppState: -32602 Unknown web-app manifest id http://127.0.0.1:4187/TTDefense/"
+    }
+   },
+   "scopedAutoAppearedBeforeInstall": false,
+   "scopedAutoAppearedAfterRestart": false,
+   "both-installed": {
+    "legacy": {
+     "installed": true,
+     "state": {
+      "badgeCount": 0,
+      "fileHandlers": []
+     }
+    },
+    "scoped": {
+     "installed": true,
+     "state": {
+      "badgeCount": 0,
+      "fileHandlers": []
+     }
+    }
+   },
+   "cold-offline-start": {
+    "legacy": {
+     "installed": true,
+     "state": {
+      "badgeCount": 0,
+      "fileHandlers": []
+     }
+    },
+    "scoped": {
+     "installed": true,
+     "state": {
+      "badgeCount": 0,
+      "fileHandlers": []
+     }
+    }
+   },
+   "after-legacy-uninstall": {
+    "legacy": {
+     "installed": false,
+     "unknownId": true,
+     "error": "PWA.getOsAppState: -32602 Unknown web-app manifest id http://127.0.0.1:4187/"
+    },
+    "scoped": {
+     "installed": true,
+     "state": {
+      "badgeCount": 0,
+      "fileHandlers": []
+     }
+    }
+   },
+   "final": {
+    "legacy": {
+     "installed": false,
+     "unknownId": true,
+     "error": "PWA.getOsAppState: -32602 Unknown web-app manifest id http://127.0.0.1:4187/"
+    },
+    "scoped": {
+     "installed": false,
+     "unknownId": true,
+     "error": "PWA.getOsAppState: -32602 Unknown web-app manifest id http://127.0.0.1:4187/TTDefense/"
+    }
+   }
+  },
+  "legacyId": "http://127.0.0.1:4187/",
+  "scopedId": "http://127.0.0.1:4187/TTDefense/",
+  "legacyName": "TTDefense Test b1e89c053a Legacy",
+  "scopedName": "TTDefense Test b1e89c053a Scoped",
+  "installedStates": {
+   "after-update-reload-same-browser": {
+    "legacy": true,
+    "scoped": false
+   },
+   "after-browser-restart": {
+    "legacy": true,
+    "scoped": false
+   },
+   "immediately-before-scoped-install": {
+    "legacy": true,
+    "scoped": false
+   },
+   "both-installed": {
+    "legacy": true,
+    "scoped": true
+   },
+   "cold-offline-start": {
+    "legacy": true,
+    "scoped": true
+   },
+   "after-legacy-uninstall": {
+    "legacy": false,
+    "scoped": true
+   },
+   "final": {
+    "legacy": false,
+    "scoped": false
+   }
+  },
+  "synthetic": "SYNTHETIC identity-only transition: A = current game + manifest id \"./\" (Legacy); B = current game + production manifest without id (Scoped). Not a real old released binary.",
+  "pageIdentity": {
+   "legacyPage": {
+    "manifestUrl": "http://127.0.0.1:4187/TTDefense/manifest.webmanifest",
+    "errors": [],
+    "name": "TTDefense Test b1e89c053a Legacy",
+    "hasIdMember": true,
+    "idMember": "./",
+    "startUrl": "./",
+    "appId": "http://127.0.0.1:4187/",
+    "recommendedId": "/TTDefense/"
+   },
+   "scopedPage": {
+    "manifestUrl": "http://127.0.0.1:4187/TTDefense/manifest.webmanifest",
+    "errors": [],
+    "name": "TTDefense Test b1e89c053a Scoped",
+    "hasIdMember": false,
+    "startUrl": "./",
+    "appId": "http://127.0.0.1:4187/TTDefense/",
+    "recommendedId": "/TTDefense/"
+   }
+  },
+  "coldOfflineScoped": {
+   "href": "http://127.0.0.1:4187/TTDefense/",
+   "standalone": true,
+   "nav": {
+    "browser": "cold-offline",
+    "sessionId": "8DCD9CE4536350B15921C9D4CCCB59F7",
+    "session": "auto:page",
+    "url": "http://127.0.0.1:4187/TTDefense/",
+    "status": 200,
+    "fromServiceWorker": true,
+    "fromDiskCache": true,
+    "serviceWorkerResponseSource": "cache-storage",
+    "cacheStorageCacheName": "ga-scope-app:%2FTTDefense%2F:b9af64b726e0a71e",
+    "protocol": "http/1.1"
+   },
+   "reg": {
+    "scope": "http://127.0.0.1:4187/TTDefense/",
+    "activeUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js",
+    "activeState": "activated",
+    "waiting": false,
+    "controllerUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js"
+   }
+  }
+ }
+}

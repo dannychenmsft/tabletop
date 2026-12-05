@@ -1,5 +1,18 @@
 # Desktop PWA verification
 
+## Follow-up on 2026-12-05
+
+The classic install/cold-offline/uninstall flow passed **36/36** again in Chrome
+158.0.8127.108 on game source `d3f267b` (before the three-player score fix), using
+30-file production fixtures. [Result](verification/2026-12-05-desktop-pwa-classic.json).
+The new synthetic legacy-to-scoped identity transition passed **59/59** with three
+separate cold offline launches. See [identity transition evidence and limits](PWA-IDENTITY-MIGRATION.md).
+All seven processes in the two successful runs exited normally after `Browser.close`;
+neither run needed forced termination or transport-release fallback.
+[Cleanup audit](verification/2026-12-05-pwa-shortcut-cleanup.json): zero matching
+shortcuts or owned Chrome processes across 11 test names and eight retained profiles,
+including the earlier failed attempts and recovery.
+
 ## Verified on 2026-11-22
 
 **36/36 checks passed** in Windows Chrome 158.0.8127.36 around 6:25 AM Pacific.
@@ -39,8 +52,9 @@ Four regression cases cover those deployment identities; all **47 focused PWA te
 (manifest 4, worker 21, controller 22). Fresh production fixture builds succeeded for all three bases.
 
 The root app keeps its identity. Existing subpath installs may retain the old root identity, and
-a corrected subpath app may be offered as a separate installation. Automatic migration and shortcut
-replacement are **unverified**. This local change does not remove existing user installations;
+a corrected subpath app may be offered as a separate installation. Synthetic manual replacement
+is now verified in the follow-up above; automatic migration of released installs is **unverified**.
+This local change does not remove existing user installations;
 verify a replacement opens the intended deployment before deciding to remove an old shortcut.
 
 ## Reproduce

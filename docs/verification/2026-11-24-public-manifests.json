@@ -1,0 +1,24 @@
+[
+  {
+    "url": "https://seajhawk.github.io/TTDefense/manifest.webmanifest",
+    "utc": "2026-11-24T07:06:39.544Z",
+    "status": 200,
+    "hasId": false,
+    "id": null,
+    "start_url": "./",
+    "scope": "./",
+    "etag": "W/\"6b05354b-2a6\"",
+    "sha256": "45cbb39d8247af394bc50e93df60e3be3956a3234b54f96b84f6e69f26c78a08"
+  },
+  {
+    "url": "https://seajhawk.github.io/tabletop/manifest.webmanifest",
+    "utc": "2026-11-24T07:06:39.523Z",
+    "status": 200,
+    "hasId": false,
+    "id": null,
+    "start_url": "./",
+    "scope": "./",
+    "etag": "W/\"6b0535cf-2a6\"",
+    "sha256": "45cbb39d8247af394bc50e93df60e3be3956a3234b54f96b84f6e69f26c78a08"
+  }
+]

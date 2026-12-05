@@ -1,0 +1,971 @@
+{
+ "schema": 1,
+ "tool": "pwa-desktop-smoke",
+ "status": "PASS",
+ "startedAt": "2026-12-05T11:54:59.029Z",
+ "durationMs": 8549,
+ "args": {
+  "browserExe": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "origin": "http://127.0.0.1:4187",
+  "base": "/TTDefense/",
+  "baseKey": "TTDefense"
+ },
+ "source": {
+  "head": "d3f267b21945bd022f2098647a29d7982a7f74de",
+  "dirtyEntries": 15
+ },
+ "browser": {
+  "exe": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "version": "Chrome/158.0.8127.108",
+  "product": "Chrome/158.0.8127.108",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "launches": [
+   {
+    "label": "install",
+    "pid": 23704,
+    "spawnedAt": "2026-12-05T11:54:59.297Z",
+    "transport": "local child-process pipe",
+    "automationFlags": [
+     "--remote-debugging-pipe"
+    ],
+    "debugPort": 54051,
+    "product": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+   },
+   {
+    "label": "cold-offline",
+    "pid": 66256,
+    "spawnedAt": "2026-12-05T11:55:05.307Z",
+    "transport": "local child-process pipe",
+    "automationFlags": [
+     "--remote-debugging-pipe"
+    ],
+    "debugPort": 58404,
+    "product": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+   }
+  ],
+  "protocolVersion": "1.3",
+  "versionMatchesExpected158": true
+ },
+ "profileDir": "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205115459-27a395e4\\profile",
+ "resultFile": "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205115459-27a395e4\\result.json",
+ "fixture": {
+  "origin": "http://127.0.0.1:4187",
+  "buildDir": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261205115400-cca72c83",
+  "base": "/TTDefense/",
+  "version": "A",
+  "fixtureVersion": "7ec61df8b65e45df",
+  "cacheName": "ga-scope-app:%2FTTDefense%2F:7ec61df8b65e45df",
+  "precacheCount": 30,
+  "shellUrl": "/TTDefense/index.html",
+  "manifestUrl": "/TTDefense/manifest.webmanifest",
+  "mainJsUrl": "/TTDefense/assets/index-UAYcMb-t.js",
+  "probeUrl": "/TTDefense/assets/pwa-smoke-A.txt",
+  "synthetic": "A/B differ by a synthetic meta marker and per-revision probe asset; they are NOT released app versions"
+ },
+ "protocol": {
+  "source": "http://127.0.0.1:54051/json/protocol",
+  "version": {
+   "major": "1",
+   "minor": "3"
+  },
+  "commands": {
+   "getOsAppState": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     }
+    ],
+    "returns": [
+     {
+      "name": "badgeCount",
+      "type": "integer"
+     },
+     {
+      "name": "fileHandlers",
+      "type": "array"
+     }
+    ]
+   },
+   "install": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     },
+     {
+      "name": "installUrlOrBundleUrl",
+      "type": "string",
+      "optional": true
+     }
+    ],
+    "returns": []
+   },
+   "uninstall": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     }
+    ],
+    "returns": []
+   },
+   "launch": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     },
+     {
+      "name": "url",
+      "type": "string",
+      "optional": true
+     }
+    ],
+    "returns": [
+     {
+      "name": "targetId",
+      "type": "Target.TargetID"
+     }
+    ]
+   },
+   "launchFilesInApp": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     },
+     {
+      "name": "files",
+      "type": "array",
+      "optional": false
+     }
+    ],
+    "returns": [
+     {
+      "name": "targetIds",
+      "type": "array"
+     }
+    ]
+   },
+   "openCurrentPageInApp": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     }
+    ],
+    "returns": []
+   },
+   "changeAppUserSettings": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     },
+     {
+      "name": "linkCapturing",
+      "type": "boolean",
+      "optional": true
+     },
+     {
+      "name": "displayMode",
+      "type": "DisplayMode",
+      "optional": true
+     }
+    ],
+    "returns": []
+   }
+  },
+  "types": {
+   "FileHandlerAccept": {
+    "type": "object"
+   },
+   "FileHandler": {
+    "type": "object"
+   },
+   "DisplayMode": {
+    "type": "string",
+    "enum": [
+     "standalone",
+     "browser"
+    ]
+   }
+  },
+  "official": "https://chromedevtools.github.io/devtools-protocol/tot/PWA/"
+ },
+ "manifest": {
+  "url": "http://127.0.0.1:4187/TTDefense/manifest.webmanifest",
+  "errors": [],
+  "parsed": {
+   "name": "TTDefense Test 623fd32e9c",
+   "short_name": "TTDefense Test 623fd32e9c",
+   "start_url": "./",
+   "scope": "./",
+   "display": "standalone",
+   "icons": 3
+  },
+  "getAppId": {
+   "appId": "http://127.0.0.1:4187/TTDefense/",
+   "recommendedId": "/TTDefense/"
+  }
+ },
+ "installability": [],
+ "install": {
+  "manifestId": "http://127.0.0.1:4187/TTDefense/",
+  "manifestIdSource": "Page.getAppId.appId (runtime)",
+  "expectedId": "http://127.0.0.1:4187/TTDefense/",
+  "computedId": "http://127.0.0.1:4187/TTDefense/",
+  "reportedId": "http://127.0.0.1:4187/TTDefense/",
+  "recommendedId": "/TTDefense/",
+  "recommendedResolved": "http://127.0.0.1:4187/TTDefense/",
+  "mismatch": false,
+  "osAppState": {
+   "badgeCount": 0,
+   "fileHandlers": []
+  },
+  "displayModeSet": "standalone",
+  "afterUninstall": {
+   "ok": true,
+   "rawError": "PWA.getOsAppState: -32602 Unknown web-app manifest id http://127.0.0.1:4187/TTDefense/",
+   "cdp": {
+    "code": -32602,
+    "message": "Unknown web-app manifest id http://127.0.0.1:4187/TTDefense/"
+   }
+  }
+ },
+ "window": {
+  "app1": {
+   "windowId": 673766411,
+   "bounds": {
+    "left": 10,
+    "top": 10,
+    "width": 1522,
+    "height": 1662,
+    "windowState": "normal"
+   }
+  },
+  "app2": {
+   "windowId": 673766476,
+   "bounds": {
+    "left": 1530,
+    "top": -1728,
+    "width": 1550,
+    "height": 871,
+    "windowState": "normal"
+   }
+  }
+ },
+ "app": {
+  "firstTargets": {
+   "sid": "EC5D10F55C23790ECBC73592AB21A854",
+   "pageTargetId": "63B1CF32D4B3BCA3394F7458B569C2C8",
+   "tabTargetId": "90FCAF7FD5D30AC55380F042FA6F2C24",
+   "tabSid": "50EC270245F9F2AFE38682D33844E7FF",
+   "targetType": "tab",
+   "childWasWaiting": false,
+   "tabWasWaiting": false,
+   "tabAutoAttached": false
+  },
+  "manifestInAppWindow": {
+   "url": "http://127.0.0.1:4187/TTDefense/manifest.webmanifest",
+   "errors": []
+  },
+  "first": {
+   "targetId": "90FCAF7FD5D30AC55380F042FA6F2C24",
+   "href": "http://127.0.0.1:4187/TTDefense/",
+   "standalone": true,
+   "sentinel": "ga-pwa-desktop-556babddf425",
+   "reg": {
+    "scope": "http://127.0.0.1:4187/TTDefense/",
+    "activeUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js",
+    "activeState": "activated",
+    "waiting": false,
+    "controllerUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js"
+   }
+  }
+ },
+ "coldOffline": {
+  "autoAttach": true,
+  "targets": {
+   "sid": "E840FE7005E8BF8179FC71A2B5B421A6",
+   "pageTargetId": "C0B2FEDE5884DBC8A3A755E28B049524",
+   "tabTargetId": "5EB0F8999D4376938E2ACE4542A06688",
+   "tabSid": "0B1C5D5A2F2BD026BD45B77FBFB064D6",
+   "targetType": "tab",
+   "childWasWaiting": false,
+   "tabWasWaiting": true,
+   "tabAutoAttached": true
+  },
+  "navEvidence": {
+   "kind": "Network.responseReceived fromServiceWorker=true",
+   "entry": {
+    "browser": "cold-offline",
+    "sessionId": "E840FE7005E8BF8179FC71A2B5B421A6",
+    "session": "app-2",
+    "url": "http://127.0.0.1:4187/TTDefense/",
+    "status": 200,
+    "fromServiceWorker": true,
+    "fromDiskCache": true,
+    "serviceWorkerResponseSource": "cache-storage",
+    "cacheStorageCacheName": "ga-scope-app:%2FTTDefense%2F:7ec61df8b65e45df",
+    "protocol": "http/1.1"
+   }
+  },
+  "second": {
+   "targetId": "5EB0F8999D4376938E2ACE4542A06688",
+   "href": "http://127.0.0.1:4187/TTDefense/",
+   "standalone": true,
+   "perfNav": {
+    "workerStart": 7.799999952316284,
+    "type": "navigate",
+    "deliveryType": "cache-storage",
+    "responseStart": 47.09999990463257,
+    "transferSize": 0
+   },
+   "sentinel": "ga-pwa-desktop-556babddf425",
+   "reg": {
+    "scope": "http://127.0.0.1:4187/TTDefense/",
+    "activeUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js",
+    "activeState": "activated",
+    "waiting": false,
+    "controllerUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js"
+   }
+  }
+ },
+ "checks": [
+  {
+   "name": "fixture meta is the expected local pwa-smoke fixture (origin matches, buildDir inside REPO/.tasks/pwa-smoke-*)",
+   "ok": true,
+   "detail": {
+    "origin": "http://127.0.0.1:4187",
+    "buildDir": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261205115400-cca72c83"
+   }
+  },
+  {
+   "name": "fixture has a unique desktop test app name",
+   "ok": true,
+   "detail": "TTDefense Test 623fd32e9c"
+  },
+  {
+   "name": "fixture base selected as version A",
+   "ok": true,
+   "detail": {
+    "/": "A",
+    "/tabletop/": "A",
+    "/TTDefense/": "A"
+   }
+  },
+  {
+   "name": "PWA.install present in this browser's protocol",
+   "ok": true,
+   "detail": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     },
+     {
+      "name": "installUrlOrBundleUrl",
+      "type": "string",
+      "optional": true
+     }
+    ],
+    "returns": []
+   }
+  },
+  {
+   "name": "PWA.launch present in this browser's protocol",
+   "ok": true,
+   "detail": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     },
+     {
+      "name": "url",
+      "type": "string",
+      "optional": true
+     }
+    ],
+    "returns": [
+     {
+      "name": "targetId",
+      "type": "Target.TargetID"
+     }
+    ]
+   }
+  },
+  {
+   "name": "PWA.uninstall present in this browser's protocol",
+   "ok": true,
+   "detail": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     }
+    ],
+    "returns": []
+   }
+  },
+  {
+   "name": "PWA.getOsAppState present in this browser's protocol",
+   "ok": true,
+   "detail": {
+    "experimental": false,
+    "params": [
+     {
+      "name": "manifestId",
+      "type": "string",
+      "optional": false
+     }
+    ],
+    "returns": [
+     {
+      "name": "badgeCount",
+      "type": "integer"
+     },
+     {
+      "name": "fileHandlers",
+      "type": "array"
+     }
+    ]
+   }
+  },
+  {
+   "name": "install tab: __ga game/pwa + canvas, worker activated for scope, full precache present",
+   "ok": true,
+   "detail": {
+    "href": "http://127.0.0.1:4187/TTDefense/",
+    "hasGa": true,
+    "canvas": true,
+    "controlled": true,
+    "reg": {
+     "scope": "http://127.0.0.1:4187/TTDefense/",
+     "activeUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js",
+     "activeState": "activated",
+     "waiting": false,
+     "controllerUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js"
+    },
+    "cache": {
+     "pick": "ga-scope-app:%2FTTDefense%2F:7ec61df8b65e45df",
+     "count": 30,
+     "hasShell": true,
+     "hasManifest": true,
+     "mainJsBytes": null,
+     "probeBodyMatches": false
+    }
+   }
+  },
+  {
+   "name": "Page.getAppManifest returned the fixture manifest with no manifest errors",
+   "ok": true,
+   "detail": {
+    "url": "http://127.0.0.1:4187/TTDefense/manifest.webmanifest",
+    "errors": [],
+    "parsed": {
+     "name": "TTDefense Test 623fd32e9c",
+     "short_name": "TTDefense Test 623fd32e9c",
+     "start_url": "./",
+     "scope": "./",
+     "display": "standalone",
+     "icons": 3
+    }
+   }
+  },
+  {
+   "name": "Page.getInstallabilityErrors reports no errors",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "Page.getAppId.appId equals origin+base (identity is this app, not the origin root)",
+   "ok": true,
+   "detail": {
+    "appId": "http://127.0.0.1:4187/TTDefense/",
+    "expectedId": "http://127.0.0.1:4187/TTDefense/"
+   }
+  },
+  {
+   "name": "Page.getAppId.recommendedId (when reported) resolves to origin+base",
+   "ok": true,
+   "detail": {
+    "recommendedId": "/TTDefense/",
+    "recommendedResolved": "http://127.0.0.1:4187/TTDefense/",
+    "expectedId": "http://127.0.0.1:4187/TTDefense/"
+   }
+  },
+  {
+   "name": "PWA.install accepted and PWA.getOsAppState succeeds for the same manifestId",
+   "ok": true,
+   "detail": {
+    "badgeCount": 0,
+    "fileHandlers": []
+   }
+  },
+  {
+   "name": "PWA.changeAppUserSettings displayMode=standalone accepted",
+   "ok": true
+  },
+  {
+   "name": "PWA.launch returned a targetId",
+   "ok": true,
+   "detail": {
+    "targetId": "90FCAF7FD5D30AC55380F042FA6F2C24"
+   }
+  },
+  {
+   "name": "app window URL is exactly the expected start URL",
+   "ok": true,
+   "detail": "http://127.0.0.1:4187/TTDefense/"
+  },
+  {
+   "name": "app window matchMedia(display-mode: standalone) is true",
+   "ok": true,
+   "detail": {
+    "standalone": true,
+    "displayModes": [
+     "standalone"
+    ],
+    "chrome": {
+     "menubar": true,
+     "toolbar": true,
+     "locationbar": true
+    }
+   }
+  },
+  {
+   "name": "app window: game booted (__ga.game/pwa + canvas), worker activated, full cache",
+   "ok": true,
+   "detail": {
+    "href": "http://127.0.0.1:4187/TTDefense/",
+    "hasGa": true,
+    "canvas": true,
+    "controlled": true,
+    "reg": {
+     "scope": "http://127.0.0.1:4187/TTDefense/",
+     "activeUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js",
+     "activeState": "activated",
+     "waiting": false,
+     "controllerUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js"
+    },
+    "cache": {
+     "pick": "ga-scope-app:%2FTTDefense%2F:7ec61df8b65e45df",
+     "count": 30,
+     "hasShell": true,
+     "hasManifest": true,
+     "mainJsBytes": null,
+     "probeBodyMatches": false
+    }
+   }
+  },
+  {
+   "name": "fixture accepted POST shutdown (explicitly authorized)",
+   "ok": true,
+   "detail": 200
+  },
+  {
+   "name": "origin HTTP is unreachable from Node (fixture gone)",
+   "ok": true
+  },
+  {
+   "name": "first owned browser shut down normally after Browser.close (exit code 0, not killed; path: browser-close)",
+   "ok": true,
+   "detail": {
+    "label": "install",
+    "pid": 23704,
+    "closePath": "browser-close",
+    "cleanClose": true,
+    "normalShutdown": true,
+    "forcedKill": false,
+    "browserCloseOutcome": "acknowledged",
+    "browserCloseAcknowledged": true,
+    "exitedWithTransportOpen": true,
+    "transportRelease": null,
+    "exitedAfterTransportRelease": false,
+    "exited": true,
+    "exitCode": 0,
+    "exitSignal": null,
+    "normalExitCode": true,
+    "exitVia": "pid-probe",
+    "escalation": [],
+    "timingsMs": {
+     "closeReply": 1,
+     "stage1End": 1569,
+     "exitObserved": 1603
+    },
+    "browserCloseReply": true,
+    "eventsAfterCloseRequest": [
+     {
+      "t": 17,
+      "method": "Target.detachedFromTarget",
+      "session": true
+     },
+     {
+      "t": 17,
+      "method": "Target.detachedFromTarget"
+     }
+    ],
+    "pipeEndedByBrowserAtMs": 94,
+    "browserCloseSent": true,
+    "exitEventAtMs": 1603
+   }
+  },
+  {
+   "name": "second launch has a distinct PID and fresh debug endpoint",
+   "ok": true,
+   "detail": {
+    "pid1": 23704,
+    "pid2": 66256,
+    "port2": 58404
+   }
+  },
+  {
+   "name": "two distinct owned browser PIDs",
+   "ok": true
+  },
+  {
+   "name": "install persisted: PWA.getOsAppState succeeds after browser restart (server still down)",
+   "ok": true,
+   "detail": {
+    "badgeCount": 0,
+    "fileHandlers": []
+   }
+  },
+  {
+   "name": "origin still unreachable before offline launch",
+   "ok": true
+  },
+  {
+   "name": "PWA.launch (no server) returned a targetId",
+   "ok": true,
+   "detail": {
+    "targetId": "5EB0F8999D4376938E2ACE4542A06688"
+   }
+  },
+  {
+   "name": "cold offline: URL exactly matches expected start URL",
+   "ok": true,
+   "detail": "http://127.0.0.1:4187/TTDefense/"
+  },
+  {
+   "name": "cold offline: matchMedia(display-mode: standalone) is true",
+   "ok": true,
+   "detail": {
+    "standalone": true,
+    "displayModes": [
+     "standalone"
+    ],
+    "chrome": {
+     "menubar": true,
+     "toolbar": true,
+     "locationbar": true
+    }
+   }
+  },
+  {
+   "name": "cold offline: game booted, worker activated, full cache (probe asset + main JS bodies actually cached)",
+   "ok": true,
+   "detail": {
+    "href": "http://127.0.0.1:4187/TTDefense/",
+    "hasGa": true,
+    "canvas": true,
+    "controlled": true,
+    "reg": {
+     "scope": "http://127.0.0.1:4187/TTDefense/",
+     "activeUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js",
+     "activeState": "activated",
+     "waiting": false,
+     "controllerUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js"
+    },
+    "cache": {
+     "pick": "ga-scope-app:%2FTTDefense%2F:7ec61df8b65e45df",
+     "count": 30,
+     "hasShell": true,
+     "hasManifest": true,
+     "mainJsBytes": 757466,
+     "probeBodyMatches": true
+    }
+   }
+  },
+  {
+   "name": "cold offline: page controlled by the activated worker",
+   "ok": true,
+   "detail": {
+    "scope": "http://127.0.0.1:4187/TTDefense/",
+    "activeUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js",
+    "activeState": "activated",
+    "waiting": false,
+    "controllerUrl": "http://127.0.0.1:4187/TTDefense/ga-sw.js"
+   }
+  },
+  {
+   "name": "cold offline: storage sentinel restored from the persistent profile",
+   "ok": true,
+   "detail": {
+    "expected": "ga-pwa-desktop-556babddf425",
+    "got": "ga-pwa-desktop-556babddf425"
+   }
+  },
+  {
+   "name": "origin HTTP still unreachable after offline launch",
+   "ok": true
+  },
+  {
+   "name": "cold offline navigation response came fromServiceWorker (Network.responseReceived)",
+   "ok": true,
+   "detail": {
+    "browser": "cold-offline",
+    "sessionId": "E840FE7005E8BF8179FC71A2B5B421A6",
+    "session": "app-2",
+    "url": "http://127.0.0.1:4187/TTDefense/",
+    "status": 200,
+    "fromServiceWorker": true,
+    "fromDiskCache": true,
+    "serviceWorkerResponseSource": "cache-storage",
+    "cacheStorageCacheName": "ga-scope-app:%2FTTDefense%2F:7ec61df8b65e45df",
+    "protocol": "http/1.1"
+   }
+  },
+  {
+   "name": "page exceptions during the run: none (console/log/network errors are recorded in pageIssues, not failed on)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "after PWA.uninstall, PWA.getOsAppState reports the exact owned manifest ID is unknown",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "rawError": "PWA.getOsAppState: -32602 Unknown web-app manifest id http://127.0.0.1:4187/TTDefense/",
+    "cdp": {
+     "code": -32602,
+     "message": "Unknown web-app manifest id http://127.0.0.1:4187/TTDefense/"
+    }
+   }
+  },
+  {
+   "name": "second owned browser shut down normally after Browser.close (exit code 0, not killed; path: browser-close)",
+   "ok": true,
+   "detail": {
+    "label": "cold-offline",
+    "pid": 66256,
+    "closePath": "browser-close",
+    "cleanClose": true,
+    "normalShutdown": true,
+    "forcedKill": false,
+    "browserCloseOutcome": "acknowledged",
+    "browserCloseAcknowledged": true,
+    "exitedWithTransportOpen": true,
+    "transportRelease": null,
+    "exitedAfterTransportRelease": false,
+    "exited": true,
+    "exitCode": 0,
+    "exitSignal": null,
+    "normalExitCode": true,
+    "exitVia": "exit-event",
+    "escalation": [],
+    "timingsMs": {
+     "closeReply": 0,
+     "stage1End": 458,
+     "exitObserved": 458
+    },
+    "browserCloseReply": true,
+    "eventsAfterCloseRequest": [
+     {
+      "t": 4,
+      "method": "Inspector.detached",
+      "session": true
+     },
+     {
+      "t": 9,
+      "method": "Target.detachedFromTarget",
+      "session": true
+     },
+     {
+      "t": 9,
+      "method": "Target.detachedFromTarget"
+     }
+    ],
+    "pipeEndedByBrowserAtMs": 36,
+    "browserCloseSent": true,
+    "exitEventAtMs": 458
+   }
+  }
+ ],
+ "errors": [],
+ "pageIssues": [],
+ "navEvidence": [
+  {
+   "browser": "cold-offline",
+   "sessionId": "E840FE7005E8BF8179FC71A2B5B421A6",
+   "session": "app-2",
+   "url": "http://127.0.0.1:4187/TTDefense/",
+   "status": 200,
+   "fromServiceWorker": true,
+   "fromDiskCache": true,
+   "serviceWorkerResponseSource": "cache-storage",
+   "cacheStorageCacheName": "ga-scope-app:%2FTTDefense%2F:7ec61df8b65e45df",
+   "protocol": "http/1.1"
+  }
+ ],
+ "cleanup": {
+  "uninstall": {
+   "ok": true,
+   "note": "uninstalled in main flow"
+  },
+  "browsers": [
+   {
+    "label": "install",
+    "pid": 23704,
+    "closePath": "browser-close",
+    "cleanClose": true,
+    "normalShutdown": true,
+    "forcedKill": false,
+    "browserCloseOutcome": "acknowledged",
+    "browserCloseAcknowledged": true,
+    "exitedWithTransportOpen": true,
+    "transportRelease": null,
+    "exitedAfterTransportRelease": false,
+    "exited": true,
+    "exitCode": 0,
+    "exitSignal": null,
+    "normalExitCode": true,
+    "exitVia": "pid-probe",
+    "escalation": [],
+    "timingsMs": {
+     "closeReply": 1,
+     "stage1End": 1569,
+     "exitObserved": 1603
+    },
+    "browserCloseReply": true,
+    "eventsAfterCloseRequest": [
+     {
+      "t": 17,
+      "method": "Target.detachedFromTarget",
+      "session": true
+     },
+     {
+      "t": 17,
+      "method": "Target.detachedFromTarget"
+     }
+    ],
+    "pipeEndedByBrowserAtMs": 94,
+    "browserCloseSent": true,
+    "exitEventAtMs": 1603,
+    "exitObservedAfterCloseReport": false
+   },
+   {
+    "label": "cold-offline",
+    "pid": 66256,
+    "closePath": "browser-close",
+    "cleanClose": true,
+    "normalShutdown": true,
+    "forcedKill": false,
+    "browserCloseOutcome": "acknowledged",
+    "browserCloseAcknowledged": true,
+    "exitedWithTransportOpen": true,
+    "transportRelease": null,
+    "exitedAfterTransportRelease": false,
+    "exited": true,
+    "exitCode": 0,
+    "exitSignal": null,
+    "normalExitCode": true,
+    "exitVia": "exit-event",
+    "escalation": [],
+    "timingsMs": {
+     "closeReply": 0,
+     "stage1End": 458,
+     "exitObserved": 458
+    },
+    "browserCloseReply": true,
+    "eventsAfterCloseRequest": [
+     {
+      "t": 4,
+      "method": "Inspector.detached",
+      "session": true
+     },
+     {
+      "t": 9,
+      "method": "Target.detachedFromTarget",
+      "session": true
+     },
+     {
+      "t": 9,
+      "method": "Target.detachedFromTarget"
+     }
+    ],
+    "pipeEndedByBrowserAtMs": 36,
+    "browserCloseSent": true,
+    "exitEventAtMs": 458,
+    "exitObservedAfterCloseReport": false
+   }
+  ],
+  "allBrowsersExited": true,
+  "fixtureShutdownByThisRun": true,
+  "profileKept": "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261205115459-27a395e4\\profile"
+ },
+ "limitations": [
+  "Real Windows Chrome PWA install writes OS shortcuts (Start menu/desktop) for the isolated profile; uninstall is expected to remove them. If cleanup.uninstall is not ok, remove the shortcut manually.",
+  "No real hardware touch, DPI, thermal, or public-CDN update behaviour is covered; fixture A is a synthetic local build served from loopback.",
+  "PWA.* CDP methods are experimental; an unsupported method yields BLOCKED, not PASS.",
+  "PWA commands use Chrome's inherited local debugging pipe. The loopback port only supplies protocol metadata. No normal-profile settings or user install dialog are exercised.",
+  "Network.responseReceived fromServiceWorker evidence depends on browser-level auto-attach pausing the launched app before navigation; navEvidence.kind says what was actually observed.",
+  "Browser shutdown is staged and recorded per close (closes[]): Browser.close with the pipe open (cleanClose), then, only if still running, release of our pipe handles (Chrome's own disconnect shutdown; closePath browser-close+transport-release), then a forced kill. normalShutdown accepts the first two only with exit code 0; a kill never counts."
+ ],
+ "closes": [
+  {
+   "label": "install",
+   "pid": 23704,
+   "closePath": "browser-close",
+   "browserCloseOutcome": "acknowledged",
+   "exitCode": 0,
+   "exitSignal": null,
+   "forcedKill": false,
+   "cleanClose": true,
+   "normalShutdown": true,
+   "transportReleaseAtMs": null,
+   "pipeEndedByBrowserAtMs": 94,
+   "exitObservedMs": 1603
+  },
+  {
+   "label": "cold-offline",
+   "pid": 66256,
+   "closePath": "browser-close",
+   "browserCloseOutcome": "acknowledged",
+   "exitCode": 0,
+   "exitSignal": null,
+   "forcedKill": false,
+   "cleanClose": true,
+   "normalShutdown": true,
+   "transportReleaseAtMs": null,
+   "pipeEndedByBrowserAtMs": 36,
+   "exitObservedMs": 458
+  }
+ ],
+ "installTestName": "TTDefense Test 623fd32e9c"
+}
