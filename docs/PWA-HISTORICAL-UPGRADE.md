@@ -70,10 +70,54 @@ normal browser profile are unchanged. See [Node HTTP/2](https://nodejs.org/api/h
 and [Chromium's SPKI verifier](https://chromium.googlesource.com/chromium/src/+/HEAD/services/network/ignore_errors_cert_verifier.h).
 
 The old installer collects unconsumed responses before writing any cache. The current
-installer already drains bodies; neither was changed for these tests. A useful next
-diagnostic is a bounded worker-network trace, or a compatible previously installed
-test profile. Do not patch the historical worker or prefill its cache and call the
-result a historical-install pass.
+installer already drains bodies; neither was changed for these tests. Do not patch
+the historical worker or prefill its cache and call the result a historical-install pass.
+
+## Worker trace — December 5 evening
+
+An opt-in CDP observer (`--trace-historical-worker`) located the stalled request in
+one fresh HTTP/2 attempt. The full run failed after **25.917 seconds**, with 19
+preliminary checks passing. The worker was running and installing, with no cache or
+controller. [Raw trace](verification/2026-12-05-historical-worker-trace.json) and
+[fixture provenance](verification/2026-12-05-historical-worker-trace-fixture.json).
+
+| Old precache position | Asset | Last worker network evidence |
+| --- | --- | --- |
+| 1 | BitmapFont JS | HTTP200/h2; 12,770 bytes observed; no `loadingFinished` |
+| 2 | CanvasRenderer JS | HTTP200/h2; 17,915 bytes observed; no `loadingFinished` |
+| 3 | Filter JS | HTTP200/h2; 904 bytes observed; no `loadingFinished` |
+| 4 | RenderTargetSystem JS | Request sent; no response headers or bytes for 24.53s |
+
+For the first three assets, observed bytes matched their declared and on-disk sizes.
+That does not establish consumption of the response bodies by the worker. An additional
+unmatched `loadingFinished` event had no URL; it is not a completed precache asset.
+The stalled fourth fetch is now directly observed, rather than inferred from server
+request order. The underlying browser scheduling or body-consumption cause remains
+unproven, and no historical upgrade took place.
+
+The observer did not pause execution, evaluate code in the worker, read response
+bodies, change cache modes, or modify source. Network/Runtime/Log observation was
+limited to the exact fixture worker. Detach, worker-event disable, and discovery
+disable all succeeded; Chrome acknowledged close and exited0, with no installation.
+[Cleanup audit](verification/2026-12-05-worker-trace-cleanup.json) found no owned
+shortcuts or processes across this trace and the two subsequent regression runs.
+DevTools observation can affect lifecycle/timing; this run did not measure those
+effects. [Chrome's development guidance](https://developer.chrome.com/docs/workbox/improving-development-experience)
+also distinguishes debugging configurations from ordinary lifecycle behavior.
+
+The trace investigation is complete for this browser and fixture. Further validation
+needs a materially different condition, such as a compatible previously installed
+test profile or another browser version. Repeating the same failed setup adds little
+evidence. Keep historical upgrade coverage explicitly unverified in the release packet.
+
+After adding the observer, ordinary synthetic identity checks passed **59/59** in
+16.599 seconds and classic install/offline checks passed **36/36** in 4.830 seconds.
+The observer flag was absent in both. All seven browsers acknowledged close and
+exited0; three synthetic cold launches retained direct B-cache navigation evidence.
+[Regression summary and raw-log hashes](verification/2026-12-05-worker-trace-regressions.json).
+Game sources are unchanged from the previously tested candidate; the helper's syntax
+and both new invalid-flag guards also passed. Review corrected late-attachment teardown
+and ensures domain-disable commands are attempted even after an enable reply times out.
 
 ## Reproduce locally
 
@@ -96,6 +140,9 @@ Restore that process's previous environment value afterward. An early readiness
 failure closes owned Chrome but leaves the fixture running until its ten-minute
 limit or explicit `POST /__pwa_fixture__/shutdown`; the recorded attempts used
 explicit shutdown. The original workers and full precache stay unchanged.
+Add `--trace-historical-worker` only to a historical runner when worker diagnostics
+are needed. It observes the initial legacy readiness wait only and does not relax
+that wait or any later upgrade checks.
 
 ## Intended checks
 

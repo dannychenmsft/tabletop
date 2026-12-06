@@ -23,6 +23,17 @@
 // Same staged flow as --identity-migration, but A = fresh build of old commit e6966cf (own worker 'ga-app-<ver>' cache family, id "./")
 // and B = fresh build of current HEAD (scoped cache family, no id). A real legacy score payload + sentinel is seeded in the initial A tab
 // BEFORE install; the legacy app must read it (window.__ga.scores.bestFor), and so must B after the update and on every cold launch.
+//
+// OPT-IN --trace-historical-worker (requires --historical-migration): DIAGNOSTIC observer for the old A worker install stall.
+// Only during the initial A tab readiness wait: browser-level Target.setDiscoverTargets (service_worker filter) -> manual
+// Target.attachToTarget of the ONE worker whose script URL is exactly origin+base+'ga-sw.js' -> Network/Runtime/Log.enable on that
+// worker session, plus ServiceWorker.enable on the legacy tab session. Never pauses/resumes, never reads bodies, never intercepts or
+// alters requests/cache modes, never evaluates code in the worker. Detaches + disables when that wait ends (pass or the same 25 s
+// timeout) and writes result.historicalWorkerTrace (request states, pending URLs, SW version status, GA_PRECACHE-order correlation
+// from a read-only literal read of the fixture A ga-sw.js file). Trace problems are recorded there only; they never pass a check.
+// Observer effects: DevTools attachment and Network observation may affect worker lifecycle/timing; those effects are not measured here.
+// Requests issued before the worker attach + Network.enable completes may not be seen.
+// If install starts succeeding only while tracing, that is an observer-effect lead, not a proven baseline diagnosis.
 import path from 'node:path';
 import fs from 'node:fs';
 import { spawn, execFile, execFileSync } from 'node:child_process';
@@ -48,7 +59,7 @@ const log = (...a) => console.error('[pwa-desktop]', ...a);
 function usage(msg) {
   console.error(`${msg}\nusage: node scripts/pwa-desktop-smoke.mjs --shutdown-fixture-for-offline [--base root|tabletop|TTDefense] ` +
     '[--origin http://127.0.0.1:4187] [--browser-exe <chrome.exe>] [--identity-migration (TTDefense only; fixture server needs --desktop-smoke --identity-migration) | ' +
-    '--historical-migration (tabletop only; fixture server needs --desktop-smoke --historical-migration)]');
+    '--historical-migration (tabletop only; fixture server needs --desktop-smoke --historical-migration) [--historical-h2-cert <cert.pem>] [--trace-historical-worker]]');
   process.exit(2);
 }
 function parseArgs(argv) {
@@ -65,9 +76,11 @@ function parseArgs(argv) {
     else if (a === '--identity-migration') { if (v !== null) usage('--identity-migration takes no value'); o.identity = true; }
     else if (a === '--historical-migration') { if (v !== null) usage('--historical-migration takes no value'); o.historical = true; }
     else if (a === '--historical-h2-cert') o.h2cert = val();
+    else if (a === '--trace-historical-worker') { if (v !== null) usage('--trace-historical-worker takes no value'); o.traceWorker = true; }
     else usage(`unknown argument: ${a}`);
   }
   if (o.h2cert && !o.historical) usage('--historical-h2-cert requires --historical-migration');
+  if (o.traceWorker && !o.historical) usage('--trace-historical-worker requires --historical-migration');
   if (o.identity && o.historical) usage('--identity-migration and --historical-migration are mutually exclusive');
   if (o.historical && !o.baseGiven) o.baseKey = 'tabletop'; // the reconstruction fixture only serves /tabletop/
   if (!o.shutdown) usage('--shutdown-fixture-for-offline is REQUIRED: this run POSTs /shutdown to the fixture server to prove offline launch');
@@ -122,7 +135,8 @@ fs.mkdirSync(PROFILE);
 const result = {
   schema: 1, tool: 'pwa-desktop-smoke', status: 'FAIL', startedAt: new Date(T0).toISOString(), durationMs: null,
   args: { browserExe: opts.exe, origin, base, baseKey: opts.baseKey, mode: opts.historical ? 'historical-migration' : opts.identity ? 'identity-migration' : 'classic',
-    ...(opts.h2 ? { historicalH2: { certPath: opts.h2.certPath, spkiSha256Base64: opts.h2.spkiSha256Base64 } } : {}) },
+    ...(opts.h2 ? { historicalH2: { certPath: opts.h2.certPath, spkiSha256Base64: opts.h2.spkiSha256Base64 } } : {}),
+    ...(opts.traceWorker ? { traceHistoricalWorker: true } : {}) },
   source: null, browser: { exe: opts.exe, version: null, product: null, userAgent: null, launches: [] },
   profileDir: PROFILE, resultFile: RESULT_FILE, fixture: null, protocol: null, manifest: null, installability: null,
   install: null, window: {}, app: {}, coldOffline: {}, checks: [], errors: [], pageIssues: [], navEvidence: [], cleanup: {},
@@ -138,6 +152,7 @@ const result = {
 };
 if (opts.h2) result.limitations.push('HTTP/2 diagnostic: https loopback with an ephemeral self-signed cert; Chrome (owned, fresh profile) uses --ignore-certificate-errors-spki-list scoped to SPKI ' + opts.h2.spkiSha256Base64 +
   ' only; Node control fetches trust it via process-only NODE_EXTRA_CA_CERTS. No system/normal-profile trust changed. Transport is a hypothesis test, not proof of the HTTP/1 stall cause; OS shortcuts/install-origin semantics for an https self-signed origin may differ from production.');
+if (opts.traceWorker) result.limitations.push('--trace-historical-worker: CDP observer attached to the old A worker during the initial tab readiness wait only. DevTools attachment and Network observation may affect worker lifecycle/timing; those effects are not measured here. Requests before attach+Network.enable may not be observed. A different outcome while tracing is an observer-effect lead, not a causal baseline diagnosis.');
 const checks = result.checks;
 const check = (name, ok, detail) => { checks.push({ name, ok: !!ok, ...(detail === undefined ? {} : { detail }) }); if (!ok) log(`CHECK FAILED: ${name}`); return !!ok; };
 const trunc = (s, n = 300) => String(s).length > n ? String(s).slice(0, n) + '...' : String(s);
@@ -460,6 +475,7 @@ function issue(b, sid, kind, text) {
 }
 function onEvent(b, m) {
   const p = m.params || {}, sid = m.sessionId;
+  if (sid && b.traceSessions && b.traceSessions.has(sid)) return; // opt-in worker-trace sessions: seen only by the trace handler (never pageIssues/navEvidence)
   switch (m.method) {
     case 'Target.attachedToTarget': {
       // `sid` (m.sessionId) is the PARENT session that auto-attached this target (undefined at browser level).
@@ -629,6 +645,188 @@ function gitInfo() {
   const run = args => execFileSync('git', args, { cwd: REPO, encoding: 'utf8', windowsHide: true, timeout: 4000 }).trim();
   try { return { head: run(['rev-parse', 'HEAD']), dirtyEntries: run(['status', '--porcelain']).split('\n').filter(Boolean).length }; }
   catch (e) { return { head: null, error: trunc(e.message, 120) }; }
+}
+
+// ---- --trace-historical-worker (opt-in observer; see header) -----------------------------------------------------------
+const WT_MAX_EVENTS = 400, WT_MAX_REQ = 150, WT_MAX_ATTACH = 4, WT_MAX_SW = 60, WT_MAX_TARGETS = 40, WT_MAX_ERR = 30;
+// Read-only literal read of the fixture A worker's GA_PRECACHE (never fetched from the server, never evaluated).
+function readOldPrecache(buildDir, fxA) {
+  const out = { source: 'GA_PRECACHE JSON literal read from fixture A ga-sw.js on disk (read-only; not fetched, not evaluated)', path: null, sha256: null, version: null, versionMatchesFixtureA: null, urls: null, error: null };
+  try {
+    const file = path.join(buildDir, base.replace(/^\/+|\/+$/g, ''), 'A', 'ga-sw.js');
+    if (!file.startsWith(buildDir + path.sep)) throw new Error('worker path escapes buildDir');
+    const fst = fs.lstatSync(file);
+    if (!fst.isFile() || fst.size > (1 << 20)) throw new Error('not a regular file <= 1 MiB');
+    const bytes = fs.readFileSync(file), text = bytes.toString('utf8');
+    out.path = file; out.sha256 = createHash('sha256').update(bytes).digest('hex');
+    const vm = /const GA_VERSION = '([^']*)';/.exec(text);
+    out.version = vm ? vm[1] : null; out.versionMatchesFixtureA = !!vm && vm[1] === fxA.version;
+    const m = /const GA_PRECACHE = (\[[\s\S]*?\]);/.exec(text);
+    if (!m) throw new Error('GA_PRECACHE literal not found');
+    const urls = JSON.parse(m[1]);
+    if (!Array.isArray(urls) || !urls.every(u => typeof u === 'string')) throw new Error('GA_PRECACHE is not a string array');
+    out.urls = urls;
+  } catch (e) { out.error = errText(e); }
+  return out;
+}
+// Starts browser-level discovery (service_worker only) and manually attaches the exact fixture worker script. Resolves after discovery is on.
+async function startWorkerTrace(b, scriptUrl, precache) {
+  const t0 = Date.now(), rel = () => Date.now() - t0;
+  const tr = { scriptUrl, b, t0, rel, precache, stopped: false, discovery: null, attaching: new Set(), attachments: [], swSid: null, swDomain: null,
+    swVersions: new Map(), swHistory: [], swRegistrations: [], swErrors: [], targets: [], events: [], eventsDropped: 0, errors: [], requests: new Map(), requestsDropped: 0 };
+  b.traceSessions = new Map(); // sessionId -> worker targetId; onEvent ignores these sessions
+  const ev = o => { if (tr.events.length < WT_MAX_EVENTS) tr.events.push({ t: rel(), ...o }); else tr.eventsDropped++; };
+  tr.terr = (where, e) => { if (tr.errors.length < WT_MAX_ERR) tr.errors.push({ where, t: rel(), message: errText(e), ...(e && e.cdp ? { cdpCode: e.cdp.code } : {}) }); };
+  const attach = async ti => {
+    if (tr.stopped || tr.attaching.has(ti.targetId) || tr.attachments.length >= WT_MAX_ATTACH) return;
+    tr.attaching.add(ti.targetId);
+    const a = { targetId: ti.targetId, url: ti.url, requestedAt: rel(), sessionId: null, attachedAt: null, enabled: {}, error: null };
+    tr.attachments.push(a);
+    try {
+      // Manual attach: no waitForDebuggerOnStart, so the worker is never paused; existing tab/page auto-attach state is untouched.
+      const r = await b.cdp.send('Target.attachToTarget', { targetId: ti.targetId, flatten: true }, undefined, 5000);
+      a.sessionId = r.sessionId; a.attachedAt = rel(); b.traceSessions.set(r.sessionId, ti.targetId);
+      if (tr.stopped) {
+        try { await b.cdp.send('Target.detachFromTarget', { sessionId: r.sessionId }, undefined, 3000); a.lateDetach = 'ok'; }
+        catch (e) { a.lateDetach = errText(e); tr.terr('detach late worker attachment', e); }
+        return;
+      }
+      await Promise.all(['Network', 'Runtime', 'Log'].map(d => b.cdp.send(`${d}.enable`, {}, r.sessionId, 5000)
+        .then(() => { a.enabled[d] = rel(); }, e => { a.enabled[d] = `error: ${errText(e)}`; tr.terr(`${d}.enable(worker)`, e); })));
+    } catch (e) { a.error = errText(e); tr.terr('Target.attachToTarget', e); }
+  };
+  const getReq = (id, firstSeenAs, url) => {
+    let r = tr.requests.get(id);
+    if (!r) {
+      if (tr.requests.size >= WT_MAX_REQ) { tr.requestsDropped++; return null; }
+      r = { requestId: id, url: url ? trunc(url, 200) : null, firstSeenAs, state: 'sent', sentAt: null, bytes: 0, encodedBytes: 0, dataEvents: 0 };
+      tr.requests.set(id, r);
+    }
+    return r;
+  };
+  const hdr = (h, k) => { if (!h) return undefined; const key = Object.keys(h).find(x => x.toLowerCase() === k); return key === undefined ? undefined : trunc(h[key], 80); };
+  tr.handler = m => {
+    try {
+      if (tr.stopped) return;
+      const p = m.params || {}, sid = m.sessionId;
+      if (!sid) {
+        const ti = p.targetInfo || {};
+        if ((m.method === 'Target.targetCreated' || m.method === 'Target.targetInfoChanged') && ti.type === 'service_worker') {
+          const match = ti.url === scriptUrl;
+          if (tr.targets.length < WT_MAX_TARGETS) tr.targets.push({ t: rel(), event: m.method.slice(7), targetId: ti.targetId, url: trunc(ti.url, 200), attached: ti.attached, match });
+          if (match) attach(ti);
+        } else if (m.method === 'Target.targetDestroyed' && tr.attaching.has(p.targetId)) ev({ kind: 'worker-target-destroyed', targetId: p.targetId });
+        else if (m.method === 'Target.attachedToTarget' && ti.type === 'service_worker' && tr.attaching.has(ti.targetId)) b.traceSessions.set(p.sessionId, ti.targetId);
+        else if (m.method === 'Target.detachedFromTarget' && b.traceSessions.has(p.sessionId)) ev({ kind: 'worker-detached', targetId: b.traceSessions.get(p.sessionId) });
+        else if (m.method === 'Target.targetCrashed' && tr.attaching.has(p.targetId)) ev({ kind: 'worker-crashed', status: p.status, errorCode: p.errorCode });
+        return;
+      }
+      if (sid === tr.swSid) { // ServiceWorker domain on the legacy tab session (other tab events are handled normally by onEvent)
+        if (m.method === 'ServiceWorker.workerVersionUpdated') {
+          for (const v of p.versions || []) {
+            if (v.scriptURL !== scriptUrl) continue;
+            const s = { versionId: v.versionId, registrationId: v.registrationId, status: v.status, runningStatus: v.runningStatus, targetId: v.targetId || null, controlledClients: (v.controlledClients || []).length };
+            const prev = tr.swVersions.get(v.versionId);
+            if (!prev || prev.status !== s.status || prev.runningStatus !== s.runningStatus) {
+              tr.swVersions.set(v.versionId, { ...s, t: rel() });
+              if (tr.swHistory.length < WT_MAX_SW) tr.swHistory.push({ t: rel(), ...s });
+            }
+          }
+        } else if (m.method === 'ServiceWorker.workerRegistrationUpdated') {
+          for (const r of p.registrations || []) if (r.scopeURL === origin + base && tr.swRegistrations.length < WT_MAX_SW) tr.swRegistrations.push({ t: rel(), registrationId: r.registrationId, isDeleted: r.isDeleted });
+        } else if (m.method === 'ServiceWorker.workerErrorReported') {
+          const e = p.errorMessage || {};
+          if (tr.swErrors.length < WT_MAX_SW) tr.swErrors.push({ t: rel(), message: trunc(e.errorMessage), versionId: e.versionId, sourceURL: trunc(e.sourceURL || '', 200), line: e.lineNumber, column: e.columnNumber });
+        }
+        return;
+      }
+      if (!b.traceSessions.has(sid)) return;
+      switch (m.method) {
+        case 'Network.requestWillBeSent': {
+          const r = getReq(p.requestId, 'requestWillBeSent', p.request && p.request.url); if (!r) break;
+          if (p.redirectResponse) r.redirects = (r.redirects || 0) + 1;
+          r.url = trunc(p.request && p.request.url, 200); r.method = p.request && p.request.method; r.type = p.type; r.initiator = p.initiator && p.initiator.type; r.sentAt = rel();
+          ev({ kind: 'request', url: r.url }); break;
+        }
+        case 'Network.requestServedFromCache': { const r = getReq(p.requestId, 'requestServedFromCache'); if (r) r.servedFromCache = true; break; }
+        case 'Network.responseReceived': {
+          const x = p.response || {}, r = getReq(p.requestId, 'responseReceived', x.url); if (!r) break;
+          Object.assign(r, { state: 'headers', headersAt: rel(), status: x.status, protocol: x.protocol, mimeType: x.mimeType, fromDiskCache: !!x.fromDiskCache, fromServiceWorker: !!x.fromServiceWorker,
+            fromPrefetchCache: !!x.fromPrefetchCache, connectionId: x.connectionId, connectionReused: x.connectionReused, encodedAtHeaders: x.encodedDataLength,
+            headers: { contentLength: hdr(x.headers, 'content-length'), contentType: hdr(x.headers, 'content-type'), cacheControl: hdr(x.headers, 'cache-control'), contentEncoding: hdr(x.headers, 'content-encoding') } });
+          ev({ kind: 'response', url: r.url, status: x.status, protocol: x.protocol }); break;
+        }
+        case 'Network.dataReceived': { const r = getReq(p.requestId, 'dataReceived'); if (r) { r.bytes += p.dataLength || 0; r.encodedBytes += p.encodedDataLength || 0; r.dataEvents++; r.lastDataAt = rel(); } break; }
+        case 'Network.loadingFinished': { const r = getReq(p.requestId, 'loadingFinished'); if (r) { r.state = 'finished'; r.finishedAt = rel(); r.encodedDataLength = p.encodedDataLength; ev({ kind: 'finished', url: r.url, encoded: p.encodedDataLength }); } break; }
+        case 'Network.loadingFailed': { const r = getReq(p.requestId, 'loadingFailed'); if (r) { Object.assign(r, { state: 'failed', failedAt: rel(), errorText: p.errorText, canceled: !!p.canceled, blockedReason: p.blockedReason }); ev({ kind: 'failed', url: r.url, errorText: p.errorText, canceled: !!p.canceled }); } break; }
+        case 'Runtime.exceptionThrown': ev({ kind: 'exception', text: trunc((p.exceptionDetails && (p.exceptionDetails.exception && p.exceptionDetails.exception.description || p.exceptionDetails.text)) || 'exception') }); break;
+        case 'Runtime.consoleAPICalled': ev({ kind: `console.${p.type}`, text: trunc((p.args || []).map(a => a.value !== undefined ? a.value : a.description || a.type).join(' ')) }); break;
+        case 'Log.entryAdded': if (p.entry) ev({ kind: `log.${p.entry.level}`, source: p.entry.source, text: trunc(p.entry.text), url: p.entry.url ? trunc(p.entry.url, 200) : undefined }); break;
+        case 'Inspector.detached': ev({ kind: 'inspector-detached', reason: p.reason }); break;
+        case 'Inspector.targetCrashed': ev({ kind: 'worker-crashed' }); break;
+        default:
+      }
+    } catch (e) { tr.terr('handler', e); } // never reaches result.errors
+  };
+  b.cdp.handlers.add(tr.handler);
+  result.historicalWorkerTrace = { status: 'started', scriptUrl, browser: b.label, startedRunMs: t0 - T0 };
+  try { await b.cdp.send('Target.setDiscoverTargets', { discover: true, filter: [{ type: 'service_worker' }, { exclude: true }] }, undefined, 5000); tr.discovery = { ok: true, filter: 'service_worker only', at: rel() }; }
+  catch (e) { tr.discovery = { ok: false, error: errText(e) }; tr.terr('Target.setDiscoverTargets', e); }
+  return tr;
+}
+async function traceSwDomain(tr, sid) {
+  tr.swSid = sid;
+  try { await tr.b.cdp.send('ServiceWorker.enable', {}, sid, 5000); tr.swDomain = { ok: true, session: 'legacy-tab', enabledAt: tr.rel() }; }
+  catch (e) { tr.swDomain = { ok: false, error: errText(e) }; tr.terr('ServiceWorker.enable', e); }
+}
+function summarizeWorkerTrace(tr, reason, serverMetrics) {
+  const now = tr.rel(), done = s => s === 'finished' || s === 'failed';
+  const reqs = [...tr.requests.values()];
+  const states = {}; for (const r of reqs) states[r.state] = (states[r.state] || 0) + 1;
+  const pending = reqs.filter(r => !done(r.state)).map(r => ({ url: r.url, state: r.state, firstSeenAs: r.firstSeenAs, sentAt: r.sentAt, headersAt: r.headersAt, status: r.status, protocol: r.protocol,
+    contentLength: r.headers && r.headers.contentLength, bytes: r.bytes, encodedBytes: r.encodedBytes, dataEvents: r.dataEvents, lastDataAt: r.lastDataAt, ageMs: r.sentAt === null ? null : now - r.sentAt }));
+  let precache = { ...tr.precache, urls: undefined, count: tr.precache.urls ? tr.precache.urls.length : null };
+  if (tr.precache.urls) {
+    const byPath = new Map();
+    for (const r of reqs) { try { const u = new URL(r.url); if (u.origin === origin) { if (!byPath.has(u.pathname)) byPath.set(u.pathname, []); byPath.get(u.pathname).push(r); } } catch { /* null/odd url */ } }
+    const sm = serverMetrics && serverMetrics.byPath ? serverMetrics.byPath : null;
+    const corr = tr.precache.urls.map((u, i) => { const rs = byPath.get(u) || [], last = rs[rs.length - 1];
+      return { i, url: u, worker: last ? last.state : 'not-seen', ...(rs.length > 1 ? { workerCount: rs.length } : {}), ...(last && last.status !== undefined ? { status: last.status } : {}), ...(sm ? { serverCount: sm[u] || 0 } : {}) }; });
+    const firstNot = pred => { const c = corr.find(pred); return c ? { i: c.i, url: c.url, worker: c.worker } : null; };
+    precache = { ...precache, correlation: corr, firstNotFinished: firstNot(c => c.worker !== 'finished'), firstNotSeen: firstNot(c => c.worker === 'not-seen'),
+      note: 'worker = last state seen on the attached worker session (not-seen may mean issued before Network.enable). serverCount = fixture server total for that path (page + worker combined).' };
+  }
+  const versions = [...tr.swVersions.values()].sort((a, c) => a.t - c.t);
+  const firstNetworkEnable = tr.attachments.map(a => a.enabled.Network).find(x => typeof x === 'number');
+  return {
+    status: 'stopped', reason, scriptUrl: tr.scriptUrl, browser: tr.b.label, startedRunMs: tr.t0 - T0, summaryAtTraceMs: now, summaryAtRunMs: Date.now() - T0,
+    discovery: tr.discovery, attachments: tr.attachments, workerNetworkEnabledAtTraceMs: firstNetworkEnable === undefined ? null : firstNetworkEnable,
+    serviceWorkerDomain: tr.swDomain, lastServiceWorkerStatus: versions.length ? versions[versions.length - 1] : null, swHistory: tr.swHistory, swRegistrations: tr.swRegistrations, swErrors: tr.swErrors,
+    targets: tr.targets, requestsTotal: reqs.length, requestsDropped: tr.requestsDropped, requestStates: states, pending,
+    requests: reqs.slice(0, 60).map(r => ({ url: r.url, state: r.state, firstSeenAs: r.firstSeenAs, sentAt: r.sentAt, headersAt: r.headersAt, finishedAt: r.finishedAt, failedAt: r.failedAt, status: r.status, protocol: r.protocol,
+      fromDiskCache: r.fromDiskCache, servedFromCache: r.servedFromCache, connectionId: r.connectionId, bytes: r.bytes, encodedDataLength: r.encodedDataLength, errorText: r.errorText })),
+    precache, events: tr.events, eventsDropped: tr.eventsDropped, errors: tr.errors,
+    notes: ['Observer only: no pause/resume, body reads, interception, cache-mode or worker-source changes.',
+      'DevTools attachment and Network observation may affect worker lifecycle/timing; those effects are not measured here. Early requests before workerNetworkEnabledAtTraceMs may not be observed.',
+      'Correlation is not causation; a different outcome while tracing is an observer-effect lead only.'],
+  };
+}
+// Snapshot first, then detach/disable everything the trace turned on. Never throws; trace sessions stay ignored by onEvent afterwards.
+async function stopWorkerTrace(tr, reason, serverMetrics) {
+  if (!tr || tr.stopped) return null;
+  let summary;
+  try { summary = summarizeWorkerTrace(tr, reason, serverMetrics); } catch (e) { summary = { status: 'summary-failed', reason, error: errText(e) }; }
+  tr.stopped = true;
+  const b = tr.b, steps = [];
+  try { b.cdp.handlers.delete(tr.handler); } catch { /* ignore */ }
+  const step = async (label, fn) => { try { await fn(); steps.push(`${label}: ok`); } catch (e) { steps.push(`${label}: ${errText(e)}`); } };
+  for (const sid of b.traceSessions.keys()) await step(`detach ${sid}`, () => b.cdp.send('Target.detachFromTarget', { sessionId: sid }, undefined, 3000));
+  // Enable commands can have taken effect even if their replies timed out.
+  if (tr.swDomain) await step('ServiceWorker.disable', () => b.cdp.send('ServiceWorker.disable', {}, tr.swSid, 3000));
+  if (tr.discovery) await step('setDiscoverTargets(false)', () => b.cdp.send('Target.setDiscoverTargets', { discover: false }, undefined, 3000));
+  summary.stop = { atRunMs: Date.now() - T0, steps };
+  result.historicalWorkerTrace = summary;
+  return summary;
 }
 
 // ---- main flow --------------------------------------------------------------------------------------------------------
@@ -1012,9 +1210,22 @@ async function runIdentity() {
 
   // ---- stage 1: legacy A install, standalone launch, sentinel + score baseline
   phase = 'legacy-install';
-  const { targetId: tabId } = await b1.cdp.send('Target.createTarget', { url: origin + base });
-  const tab = await openSession(b1, tabId, 'legacy-tab');
-  await waitReady(b1, tab, fxA, 'A', false, 'legacy A boot + worker + full cache');
+  // Opt-in observer only (--trace-historical-worker): armed BEFORE the initial A navigation, stopped when this one readiness wait ends.
+  // The wait itself (same predicate, same 25 s) is unchanged; the trace never decides or relaxes any check.
+  const wtr = hist && opts.traceWorker ? await startWorkerTrace(b1, origin + base + 'ga-sw.js', readOldPrecache(buildDir, fxA)) : null;
+  let tabId, tab;
+  try {
+    ({ targetId: tabId } = await b1.cdp.send('Target.createTarget', { url: origin + base }));
+    tab = await openSession(b1, tabId, 'legacy-tab');
+    if (wtr) await traceSwDomain(wtr, tab);
+    await waitReady(b1, tab, fxA, 'A', false, 'legacy A boot + worker + full cache');
+  } finally {
+    if (wtr) {
+      const rf = idn.readinessFailure;
+      const sum = await stopWorkerTrace(wtr, rf ? 'legacy-tab-readiness-failed' : 'legacy-tab-ready-or-other-exit', rf && rf.serverMetrics);
+      if (rf && sum) rf.workerTrace = { see: 'result.historicalWorkerTrace', lastServiceWorkerStatus: sum.lastServiceWorkerStatus, requestStates: sum.requestStates, pending: sum.pending, firstNotFinished: sum.precache && sum.precache.firstNotFinished };
+    }
+  }
   const idL = await pageIdentity(b1, tab);
   if (hist) {
     // Seed a REAL score payload + sentinel in the initial A tab BEFORE install/first app launch, so the freshly launched legacy app

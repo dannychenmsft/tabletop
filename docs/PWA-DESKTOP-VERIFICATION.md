@@ -1,5 +1,10 @@
 # Desktop PWA verification
 
+The December 5 evening helper follow-up again passed **36/36 classic +59/59 synthetic**,
+without enabling the new worker observer. [Regression summary](verification/2026-12-05-worker-trace-regressions.json).
+The [historical worker trace](PWA-HISTORICAL-UPGRADE.md#worker-trace--december-5-evening)
+located a pending fourth fetch but did not establish a historical upgrade.
+
 ## Candidate regression — December 5 afternoon
 
 The classic flow passed **36/36** in 9.489 seconds on candidate `b49e8fa`, which

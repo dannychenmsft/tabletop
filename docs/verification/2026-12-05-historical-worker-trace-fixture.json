@@ -1,0 +1,129 @@
+{
+  "origin": "https://127.0.0.1:4187",
+  "buildDir": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261206025631-2d533cf9",
+  "startedAt": 1796525801447,
+  "expiresAt": 1796526401447,
+  "selected": {
+    "/tabletop/": "A"
+  },
+  "installTestName": null,
+  "identityMigration": false,
+  "historicalMigration": true,
+  "legacyName": "TTDefense Test a47182c61f Legacy",
+  "scopedName": "TTDefense Test a47182c61f Scoped",
+  "synthetic": "RECONSTRUCTED-SOURCE test, NOT the original deployed binary: A = fresh build of git commit e6966cf44eefc41adff1335d8ce5ac9849fa0bdf (own worker/generator, manifest id \"./\"); B = fresh build of current HEAD (own worker/generator, no manifest id). Fixture-only edits: unique names, HTML marker, distinct probe asset.",
+  "provenance": {
+    "label": "RECONSTRUCTED-SOURCE test, NOT the original deployed binary: A = fresh build of git commit e6966cf44eefc41adff1335d8ce5ac9849fa0bdf (own worker/generator, manifest id \"./\"); B = fresh build of current HEAD (own worker/generator, no manifest id). Fixture-only edits: unique names, HTML marker, distinct probe asset.",
+    "node": "v26.12.1",
+    "vite": "6.4.6",
+    "archiveMode": "git -c core.autocrlf=false archive; regular blobs only",
+    "configLoader": "runner",
+    "productionWorkingTreeClean": true,
+    "dependencyReuse": {
+      "allowed": true,
+      "nodeModules": "D:\\git\\tabletop\\ga\\proto-web\\node_modules",
+      "lockSha256": "977354a03985c23c31365c9697f5021891e147bc4ef43a4f38e4c26c16cbe884",
+      "packageJsonSha256": "96911d41abf55432fa206380f732cf6d091c4f9969753c313d5c6e01e550598f"
+    },
+    "workingTree": {
+      "head": "77ea1e7ad85ac30ed1e31c76de244aaa8ddb16a0",
+      "hashNormalization": "CRLF to LF for JSON dependency comparison",
+      "packageJsonSha256": "96911d41abf55432fa206380f732cf6d091c4f9969753c313d5c6e01e550598f",
+      "lockSha256": "977354a03985c23c31365c9697f5021891e147bc4ef43a4f38e4c26c16cbe884",
+      "physicalPackageJsonSha256": "96911d41abf55432fa206380f732cf6d091c4f9969753c313d5c6e01e550598f",
+      "physicalLockSha256": "977354a03985c23c31365c9697f5021891e147bc4ef43a4f38e4c26c16cbe884"
+    },
+    "legacy": {
+      "commit": "e6966cf44eefc41adff1335d8ce5ac9849fa0bdf",
+      "tree": "f8f315bb5a762c0b7a1c2deb946e393727c660b5",
+      "protoWebTree": "16e216f98da8151424d6681fe0fbe3fba82ca0dd",
+      "sharedDataTree": "695f0683cf232437b1b5ea8f32fbeeb16118a7f3",
+      "archive": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261206025631-2d533cf9\\legacy.zip",
+      "archiveSha256": "5ff4b89903f06ef4198f021f95d1f988146ece673d84bdda5c229921ff754485",
+      "archiveEntries": 69,
+      "sourceDir": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261206025631-2d533cf9\\src-legacy",
+      "workerTemplateSha256": "c200d4ffbe636eb901b69269354cbf0e55053709fac7ef88184c441d92b5b551",
+      "swLibSha256": "db7330040d82246751fd889f99bf50b6951a1d3ffb6eba22b8a3dc758dfa933e",
+      "manifestSha256": "b9d0e3e1aeb53449b0e287ff010c87491e3ab6097a3f8f4a210eb50590043102",
+      "viteConfigSha256": "a3aa3aa88f2582843fbdb1f448a5ff75805ed3902c17b5786cef61e6b3023fb3",
+      "packageJsonSha256": "96911d41abf55432fa206380f732cf6d091c4f9969753c313d5c6e01e550598f",
+      "lockSha256": "977354a03985c23c31365c9697f5021891e147bc4ef43a4f38e4c26c16cbe884",
+      "cachePrefix": "ga-app-"
+    },
+    "current": {
+      "commit": "77ea1e7ad85ac30ed1e31c76de244aaa8ddb16a0",
+      "tree": "b2bc1e9bdd65e0a8e2b9b424ae459749d06a1e38",
+      "protoWebTree": "dfbe5f0c7743b7df2735a0b178eaf1c85f227e47",
+      "sharedDataTree": "1f7d051527d656cc21ae84be0ca77a640f678e24",
+      "archive": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261206025631-2d533cf9\\current.zip",
+      "archiveSha256": "1c8aaf78d43dfb81644168669187ed47694d56ce63797baee70dddb0a84d88ec",
+      "archiveEntries": 74,
+      "sourceDir": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261206025631-2d533cf9\\src-current",
+      "workerTemplateSha256": "7fe5239fa85362711798146f7066787d0da8d1d1d41e62064691b31b95d3649e",
+      "swLibSha256": "db7330040d82246751fd889f99bf50b6951a1d3ffb6eba22b8a3dc758dfa933e",
+      "manifestSha256": "45cbb39d8247af394bc50e93df60e3be3956a3234b54f96b84f6e69f26c78a08",
+      "viteConfigSha256": "a3aa3aa88f2582843fbdb1f448a5ff75805ed3902c17b5786cef61e6b3023fb3",
+      "packageJsonSha256": "96911d41abf55432fa206380f732cf6d091c4f9969753c313d5c6e01e550598f",
+      "lockSha256": "977354a03985c23c31365c9697f5021891e147bc4ef43a4f38e4c26c16cbe884",
+      "cachePrefix": "ga-scope-app:%2Ftabletop%2F:"
+    }
+  },
+  "transport": {
+    "kind": "h2",
+    "allowHTTP1": true,
+    "origin": "https://127.0.0.1:4187",
+    "certPath": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261206025631-2d533cf9\\tls\\cert.pem",
+    "spkiSha256Base64": "ynR9zyO1tHVCwsKNB+PmxlTwuAnMSaHQEma6J5uzYKU=",
+    "certValidTo": "Dec  7 02:56:41 2026 GMT",
+    "certSubject": "CN=127.0.0.1"
+  },
+  "metrics": {
+    "requests": 0,
+    "byHttpVersion": {},
+    "ok200ByHttpVersion": {},
+    "byAlpn": {},
+    "byPath": {},
+    "openConnections": 1,
+    "maxOpenConnections": 1,
+    "totalConnections": 1,
+    "inFlight": 0,
+    "maxInFlight": 0,
+    "recent": []
+  },
+  "bases": {
+    "/tabletop/": {
+      "A": {
+        "version": "f3a28295c5590bb1",
+        "precacheCount": 26,
+        "cachePrefix": "ga-app-",
+        "cacheName": "ga-app-f3a28295c5590bb1",
+        "shellUrl": "/tabletop/index.html",
+        "manifestUrl": "/tabletop/manifest.webmanifest",
+        "mainJsUrl": "/tabletop/assets/index-JD5QTsdJ.js",
+        "probeUrl": "/tabletop/assets/pwa-smoke-A.txt",
+        "probeBody": "ga-pwa-smoke probe for revision A (f65cc7bbfb68)\n",
+        "testName": "TTDefense Test a47182c61f Legacy",
+        "manifestIdMember": "./",
+        "sourceCommit": "e6966cf44eefc41adff1335d8ce5ac9849fa0bdf",
+        "workerTemplateSha256": "c200d4ffbe636eb901b69269354cbf0e55053709fac7ef88184c441d92b5b551",
+        "cacheFamily": "legacy-literal"
+      },
+      "B": {
+        "version": "1612ca42a07caf15",
+        "precacheCount": 30,
+        "cachePrefix": "ga-scope-app:%2Ftabletop%2F:",
+        "cacheName": "ga-scope-app:%2Ftabletop%2F:1612ca42a07caf15",
+        "shellUrl": "/tabletop/index.html",
+        "manifestUrl": "/tabletop/manifest.webmanifest",
+        "mainJsUrl": "/tabletop/assets/index-DXCBgTF4.js",
+        "probeUrl": "/tabletop/assets/pwa-smoke-B.txt",
+        "probeBody": "ga-pwa-smoke probe for revision B (9f1e30f573dd)\n",
+        "testName": "TTDefense Test a47182c61f Scoped",
+        "manifestIdMember": null,
+        "sourceCommit": "77ea1e7ad85ac30ed1e31c76de244aaa8ddb16a0",
+        "workerTemplateSha256": "7fe5239fa85362711798146f7066787d0da8d1d1d41e62064691b31b95d3649e",
+        "cacheFamily": "scoped"
+      }
+    }
+  }
+}

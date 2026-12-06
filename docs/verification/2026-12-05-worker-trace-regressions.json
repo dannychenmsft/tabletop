@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-12-06T03:02:31.688Z",
+  "helperAtRegressionSha256": "6dee6d2f8421b89c40bb07872ad01420b6a2240c52cf0b42c0287c67ff31648a",
+  "syntax": "PASS",
+  "newFlagGuards": {
+    "requiresHistorical": true,
+    "rejectsValue": true
+  },
+  "runs": {
+    "identity": {
+      "sourceHead": "77ea1e7ad85ac30ed1e31c76de244aaa8ddb16a0",
+      "status": "PASS",
+      "startedAt": "2026-12-06T03:00:30.982Z",
+      "durationMs": 16599,
+      "checksPassed": 59,
+      "checksFailed": [],
+      "errors": [],
+      "pageIssues": [],
+      "browserVersion": "Chrome/158.0.8127.108",
+      "closes": [
+        {
+          "label": "install-legacy",
+          "pid": 19544,
+          "closePath": "browser-close",
+          "browserCloseOutcome": "acknowledged",
+          "exitCode": 0,
+          "exitSignal": null,
+          "forcedKill": false,
+          "cleanClose": true,
+          "normalShutdown": true,
+          "transportReleaseAtMs": null,
+          "pipeEndedByBrowserAtMs": 76,
+          "exitObservedMs": 343
+        },
+        {
+          "label": "restart-observe",
+          "pid": 42396,
+          "closePath": "browser-close",
+          "browserCloseOutcome": "acknowledged",
+          "exitCode": 0,
+          "exitSignal": null,
+          "forcedKill": false,
+          "cleanClose": true,
+          "normalShutdown": true,
+          "transportReleaseAtMs": null,
+          "pipeEndedByBrowserAtMs": 102,
+          "exitObservedMs": 1484
+        },
+        {
+          "label": "cold-offline",
+          "pid": 46280,
+          "closePath": "browser-close",
+          "browserCloseOutcome": "acknowledged",
+          "exitCode": 0,
+          "exitSignal": null,
+          "forcedKill": false,
+          "cleanClose": true,
+          "normalShutdown": true,
+          "transportReleaseAtMs": null,
+          "pipeEndedByBrowserAtMs": 37,
+          "exitObservedMs": 205
+        },
+        {
+          "label": "cold-offline-legacy",
+          "pid": 36236,
+          "closePath": "browser-close",
+          "browserCloseOutcome": "acknowledged",
+          "exitCode": 0,
+          "exitSignal": null,
+          "forcedKill": false,
+          "cleanClose": true,
+          "normalShutdown": true,
+          "transportReleaseAtMs": null,
+          "pipeEndedByBrowserAtMs": 33,
+          "exitObservedMs": 226
+        },
+        {
+          "label": "cold-offline-after-legacy-uninstall",
+          "pid": 85632,
+          "closePath": "browser-close",
+          "browserCloseOutcome": "acknowledged",
+          "exitCode": 0,
+          "exitSignal": null,
+          "forcedKill": false,
+          "cleanClose": true,
+          "normalShutdown": true,
+          "transportReleaseAtMs": null,
+          "pipeEndedByBrowserAtMs": 46,
+          "exitObservedMs": 318
+        }
+      ],
+      "cleanup": {
+        "allBrowsersExited": true,
+        "uninstall": {
+          "ok": true,
+          "ids": [
+            {
+              "id": "http://127.0.0.1:4187/",
+              "role": "legacy",
+              "name": "TTDefense Test d396c2aa1a Legacy",
+              "gone": true
+            },
+            {
+              "id": "http://127.0.0.1:4187/TTDefense/",
+              "role": "scoped",
+              "name": "TTDefense Test d396c2aa1a Scoped",
+              "gone": true
+            }
+          ],
+          "note": "all owned identities uninstalled in main flow"
+        },
+        "fixtureShutdown": true
+      },
+      "coldLaunchProofs": [
+        {
+          "name": "scoped-cold-offline: launch navigation HTTP 200 fromServiceWorker via cache-storage",
+          "ok": true,
+          "detail": {
+            "browser": "cold-offline",
+            "sessionId": "9014760C87DAE8E496E18EB51979F712",
+            "session": "auto:page",
+            "url": "http://127.0.0.1:4187/TTDefense/",
+            "status": 200,
+            "fromServiceWorker": true,
+            "fromDiskCache": true,
+            "serviceWorkerResponseSource": "cache-storage",
+            "cacheStorageCacheName": "ga-scope-app:%2FTTDefense%2F:37ae23a9fbdf8e1b",
+            "protocol": "http/1.1"
+          }
+        },
+        {
+          "name": "legacy-cold-offline: launch navigation HTTP 200 fromServiceWorker via cache-storage",
+          "ok": true,
+          "detail": {
+            "browser": "cold-offline-legacy",
+            "sessionId": "7E4F620ADDA6DDB7DD5F850080AD7F0A",
+            "session": "legacy-cold-offline",
+            "url": "http://127.0.0.1:4187/TTDefense/",
+            "status": 200,
+            "fromServiceWorker": true,
+            "fromDiskCache": true,
+            "serviceWorkerResponseSource": "cache-storage",
+            "cacheStorageCacheName": "ga-scope-app:%2FTTDefense%2F:37ae23a9fbdf8e1b",
+            "protocol": "http/1.1"
+          }
+        },
+        {
+          "name": "scoped-after-legacy-uninstall: launch navigation HTTP 200 fromServiceWorker via cache-storage",
+          "ok": true,
+          "detail": {
+            "browser": "cold-offline-after-legacy-uninstall",
+            "sessionId": "26F3155CB3F599DB5443D55A4A72C7A5",
+            "session": "scoped-after-legacy-uninstall",
+            "url": "http://127.0.0.1:4187/TTDefense/",
+            "status": 200,
+            "fromServiceWorker": true,
+            "fromDiskCache": true,
+            "serviceWorkerResponseSource": "cache-storage",
+            "cacheStorageCacheName": "ga-scope-app:%2FTTDefense%2F:37ae23a9fbdf8e1b",
+            "protocol": "http/1.1"
+          }
+        }
+      ],
+      "rawFile": ".tasks/pwa-desktop-20261206030030-efbe0912/result.json",
+      "rawSha256": "b6784465b4eac6f2e04e18e015fbf370d9283be428b29ae824cfe0a236ae2096"
+    },
+    "classic": {
+      "sourceHead": "77ea1e7ad85ac30ed1e31c76de244aaa8ddb16a0",
+      "status": "PASS",
+      "startedAt": "2026-12-06T03:01:51.156Z",
+      "durationMs": 4830,
+      "checksPassed": 36,
+      "checksFailed": [],
+      "errors": [],
+      "pageIssues": [],
+      "browserVersion": "Chrome/158.0.8127.108",
+      "closes": [
+        {
+          "label": "install",
+          "pid": 20272,
+          "closePath": "browser-close",
+          "browserCloseOutcome": "acknowledged",
+          "exitCode": 0,
+          "exitSignal": null,
+          "forcedKill": false,
+          "cleanClose": true,
+          "normalShutdown": true,
+          "transportReleaseAtMs": null,
+          "pipeEndedByBrowserAtMs": 94,
+          "exitObservedMs": 310
+        },
+        {
+          "label": "cold-offline",
+          "pid": 15868,
+          "closePath": "browser-close",
+          "browserCloseOutcome": "acknowledged",
+          "exitCode": 0,
+          "exitSignal": null,
+          "forcedKill": false,
+          "cleanClose": true,
+          "normalShutdown": true,
+          "transportReleaseAtMs": null,
+          "pipeEndedByBrowserAtMs": 47,
+          "exitObservedMs": 270
+        }
+      ],
+      "cleanup": {
+        "allBrowsersExited": true,
+        "uninstall": {
+          "ok": true,
+          "note": "uninstalled in main flow"
+        },
+        "fixtureShutdown": true
+      },
+      "coldLaunchProofs": [
+        {
+          "name": "cold offline navigation response came fromServiceWorker (Network.responseReceived)",
+          "ok": true,
+          "detail": {
+            "browser": "cold-offline",
+            "sessionId": "65E39D3756F506325387DE763053A062",
+            "session": "auto:page",
+            "url": "http://127.0.0.1:4187/TTDefense/",
+            "status": 200,
+            "fromServiceWorker": true,
+            "fromDiskCache": true,
+            "serviceWorkerResponseSource": "cache-storage",
+            "cacheStorageCacheName": "ga-scope-app:%2FTTDefense%2F:2be7c2d4eb350874",
+            "protocol": "http/1.1"
+          }
+        }
+      ],
+      "rawFile": ".tasks/pwa-desktop-20261206030151-4e310b52/result.json",
+      "rawSha256": "059f734b9f19de2f4bb648ccd5a2c0588700b92ac8d6c313a33adca3bdfb6f82"
+    }
+  }
+}

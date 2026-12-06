@@ -1,11 +1,12 @@
 # Coordination handoff
 
-Updated: 2026-12-05 ~2:10 PM Pacific. Historical-source attempts diagnosed;
+Updated: 2026-12-05 ~7:03 PM Pacific. Historical worker trace complete;
 current candidate regression passes. No publication by this coordinator.
 
 ## Restart rule
 Heartbeat `continue-galactic-alliance` ACTIVE, relative five-hour interval.
-Rearmed FIRST at this restart (~1:51 PM Pacific Dec5; next ~6:51 PM Dec5).
+Last rearmed FIRST after quota restart ~1:51 PM Pacific Dec5. This ~6:51 PM
+scheduled check-in was not a quota restart; cadence retained, next ~11:51 PM Dec5.
 After a quota/usage stall, update SAME timer five hours from restart BEFORE reading
 handoff or implementing. Never fixed daily; ordinary messages do not reset it.
 App automation updates require `destination: "thread"`.
@@ -24,17 +25,20 @@ App automation updates require `destination: "thread"`.
   Remote main last checked Dec5~8:58AM=d3f267b; no current-CDN claim from old snapshots.
 
 ## Current PWA verification
-- Candidate b49e8fa: synthetic identity59/59 PASS (25.401s), classic36/36 PASS (9.489s).
+- Latest helper regression on77ea1e7 (game unchanged from b49e8fa): synthetic59/59
+  PASS (16.599s), classic36/36 PASS (4.830s), observer flag absent in both.
   Chrome158.0.8127.108; all7 browser exits0 with acknowledged Browser.close, no force.
 - Synthetic old-id→omitted-id transition uses SAME current game, not old released code.
   Three fresh-process offline launches have exact200/fromServiceWorker/cache-storage/Bcache.
   Legacy remains installed; scoped requires explicit install; scoped survives legacy removal.
   Sentinel + unknown-map score bytes retained; no real score-UI claim from this scenario.
 - Both identities uninstalled and exact unknown-ID errors observed. Final cleanup:
-  7 names/5 profiles, zero matching shortcuts or owned Chrome processes; profiles retained.
-  Raw `docs/verification/2026-12-05-candidate-*.json`; guides `docs/PWA-IDENTITY-MIGRATION.md`
+  Latest5 names/3 profiles: zero matching shortcuts or owned Chrome processes.
+  `docs/verification/2026-12-05-worker-trace-{regressions,cleanup}.json`; prior raw
+  `2026-12-05-candidate-*.json`; guides `docs/PWA-IDENTITY-MIGRATION.md`
   and `docs/PWA-DESKTOP-VERIFICATION.md`. Earlier passes/failures retained separately.
-- Helpers syntax +7 invalid-mode guards PASS. PWA core tests included in510 suite.
+- Helpers syntax +7 prior invalid-mode guards +2 new trace-flag guards PASS.
+  PWA core tests included in510 suite; no production change requiring another full run.
   Browser scenarios130 remain Nov22 evidence. Production worker already drains bodies.
 
 ## Historical-source attempt (UNVERIFIED upgrade)
@@ -53,6 +57,11 @@ App automation updates require `destination: "thread"`.
   Keys/profiles/logs stay ignored `.tasks/`; no system trust or worker/cache modifications.
 - One synthetic regression caught an overbroad transport guard before any browser launch;
   restricted to historical mode, then59/59 PASS. Failed helper run stays in `.tasks/`.
+- New opt-in `--trace-historical-worker` run FAILED at25s; total25.917s,19prechecks.
+  First3 asset requests got200/h2 and declared bytes but no loadingFinished; fourth
+  RenderTargetSystem request stayed sent/noheaders for24.53s. Cause not proven.
+  Trace detach/disable PASS, Chrome exit0, noinstall; fixture stopped. Raw
+  `docs/verification/2026-12-05-historical-worker-trace*.json`. Do not repeat same setup.
 
 ## Other evidence and limits
 - Nov23 benchmark samples predate current game: e6966cf + local PWA fixes.
@@ -62,9 +71,9 @@ App automation updates require `destination: "thread"`.
   physical multi-touch/DPI/thermal behavior and native packaging. No paid Foundry calls.
 
 ## Workers and next actions
-- No running worker, Chrome or fixture server. Sonnet exec77109/84492 completed two helpers;
-  logs `.tasks/claude-historical-implementation.log`, `.tasks/claude-historical-h2.log`.
-1. If pursuing historical upgrade: bounded worker-network trace or compatible previously
-   installed test profile; never patch old worker/prefill cache to manufacture a pass.
-2. Target-device playtest: real multi-touch, DPI comfort and sustained thermal performance.
-3. Review local release packet including3P scores; publish only with explicit authorization.
+- No running workers, Chrome or fixture servers. Opus exec90037 completed trace helper;
+  `.tasks/claude-historical-worker-trace.log`; independent code/evidence reviews passed.
+1. Target-device playtest: real multi-touch, DPI comfort and sustained thermal performance.
+2. Review local release packet including3P scores; publish only with explicit authorization.
+3. Historical validation only with new evidence: compatible previously installed test
+   profile or different browser version. Never patch old worker/prefill cache for a pass.

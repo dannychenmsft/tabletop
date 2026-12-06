@@ -1,0 +1,24 @@
+{
+  "utc": "2026-12-06T03:02:32.1918601Z",
+  "names": [
+    "TTDefense Test a47182c61f Legacy",
+    "TTDefense Test a47182c61f Scoped",
+    "TTDefense Test d396c2aa1a Legacy",
+    "TTDefense Test d396c2aa1a Scoped",
+    "TTDefense Test 0a77e0ba91"
+  ],
+  "profiles": [
+    "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261206025848-ec27defb\\profile",
+    "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261206030030-efbe0912\\profile",
+    "D:\\git\\tabletop\\ga\\.tasks\\pwa-desktop-20261206030151-4e310b52\\profile"
+  ],
+  "roots": [
+    "C:\\Users\\chris\\OneDrive\\Desktop",
+    "C:\\Users\\Public\\Desktop",
+    "C:\\Users\\chris\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu",
+    "C:\\ProgramData\\Microsoft\\Windows\\Start Menu"
+  ],
+  "remainingShortcuts": [],
+  "remainingOwnedProcesses": [],
+  "clean": true
+}
