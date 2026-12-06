@@ -1,11 +1,12 @@
 # Coordination handoff
 
-Updated: 2026-12-06 ~4:55 AM Pacific. Browser multi-touch regression complete;
-physical-device playtest is next. No publication by this coordinator.
+Checked: 2026-12-06 ~9:53 AM Pacific. Touch work saved in6a7afd9; tree clean,
+Chrome unchanged. Physical-device playtest is next; no new verification run needed.
 
 ## Restart rule
 Heartbeat `continue-galactic-alliance` ACTIVE, relative five-hour interval.
-Rearmed FIRST at this restart ~4:55 AM Pacific Dec6; next ~9:55 AM Dec6.
+Last rearmed FIRST after quota restart ~4:55 AM Pacific Dec6. Normal scheduled
+check-ins retain the existing five-hour cadence; use the app for its current due time.
 After a quota/usage stall, update SAME timer five hours from restart BEFORE reading
 handoff or implementing. Never fixed daily; ordinary messages do not reset it.
 App automation updates require `destination: "thread"`.
@@ -67,3 +68,4 @@ App automation updates require `destination: "thread"`.
    sustained20-minute game. Device connection/capability was not inspected.
 2. Review release packet including3P scores; publish only with explicit authorization.
 3. Pursue historical validation only with new conditions; keep its unverified scope clear.
+   With unchanged code/browser and no new hardware results, keep routine check-ins quiet.
