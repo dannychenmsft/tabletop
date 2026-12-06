@@ -1,0 +1,112 @@
+{
+  "recordedAt": "2026-12-06T08:07:51.267Z",
+  "sourceHead": "a1db70964ec91543b307b7a75d83f0e242ed2159",
+  "productionDirty": "",
+  "protoWebTree": "dfbe5f0c7743b7df2735a0b178eaf1c85f227e47",
+  "sharedDataTree": "1f7d051527d656cc21ae84be0ca77a640f678e24",
+  "helperSha256": "6c046e5c2e388717aa493fc3813d008e37f4631f7544e46077af4705ea28f761",
+  "fixture": {
+    "origin": "http://127.0.0.1:4187",
+    "buildDir": "D:\\git\\tabletop\\ga\\.tasks\\pwa-smoke-20261206075825-f46214af",
+    "startedAt": 1796543916260,
+    "expiresAt": 1796544516260,
+    "selected": {
+      "/": "A",
+      "/tabletop/": "A",
+      "/TTDefense/": "A"
+    },
+    "installTestName": null,
+    "identityMigration": false,
+    "historicalMigration": false,
+    "legacyName": null,
+    "scopedName": null,
+    "synthetic": "A/B differ by a synthetic meta marker and per-revision probe asset; they are NOT released app versions",
+    "bases": {
+      "/": {
+        "A": {
+          "version": "316c50f01021a030",
+          "precacheCount": 30,
+          "cachePrefix": "ga-scope-app:%2F:",
+          "cacheName": "ga-scope-app:%2F:316c50f01021a030",
+          "shellUrl": "/index.html",
+          "manifestUrl": "/manifest.webmanifest",
+          "mainJsUrl": "/assets/index-CYiniHjl.js",
+          "probeUrl": "/assets/pwa-smoke-A.txt",
+          "probeBody": "ga-pwa-smoke probe for revision A (e73ae0cf7177)\n"
+        },
+        "B": {
+          "version": "355d9a48c8d63fdd",
+          "precacheCount": 30,
+          "cachePrefix": "ga-scope-app:%2F:",
+          "cacheName": "ga-scope-app:%2F:355d9a48c8d63fdd",
+          "shellUrl": "/index.html",
+          "manifestUrl": "/manifest.webmanifest",
+          "mainJsUrl": "/assets/index-CYiniHjl.js",
+          "probeUrl": "/assets/pwa-smoke-B.txt",
+          "probeBody": "ga-pwa-smoke probe for revision B (0486f5429ff2)\n"
+        }
+      },
+      "/tabletop/": {
+        "A": {
+          "version": "06ad148fa2447738",
+          "precacheCount": 30,
+          "cachePrefix": "ga-scope-app:%2Ftabletop%2F:",
+          "cacheName": "ga-scope-app:%2Ftabletop%2F:06ad148fa2447738",
+          "shellUrl": "/tabletop/index.html",
+          "manifestUrl": "/tabletop/manifest.webmanifest",
+          "mainJsUrl": "/tabletop/assets/index-BTOFuDVH.js",
+          "probeUrl": "/tabletop/assets/pwa-smoke-A.txt",
+          "probeBody": "ga-pwa-smoke probe for revision A (1587ad503b3c)\n"
+        },
+        "B": {
+          "version": "a85b5639666c7350",
+          "precacheCount": 30,
+          "cachePrefix": "ga-scope-app:%2Ftabletop%2F:",
+          "cacheName": "ga-scope-app:%2Ftabletop%2F:a85b5639666c7350",
+          "shellUrl": "/tabletop/index.html",
+          "manifestUrl": "/tabletop/manifest.webmanifest",
+          "mainJsUrl": "/tabletop/assets/index-BTOFuDVH.js",
+          "probeUrl": "/tabletop/assets/pwa-smoke-B.txt",
+          "probeBody": "ga-pwa-smoke probe for revision B (3ae3d37ede27)\n"
+        }
+      },
+      "/TTDefense/": {
+        "A": {
+          "version": "af28399ce457e494",
+          "precacheCount": 30,
+          "cachePrefix": "ga-scope-app:%2FTTDefense%2F:",
+          "cacheName": "ga-scope-app:%2FTTDefense%2F:af28399ce457e494",
+          "shellUrl": "/TTDefense/index.html",
+          "manifestUrl": "/TTDefense/manifest.webmanifest",
+          "mainJsUrl": "/TTDefense/assets/index-ChTyLFKe.js",
+          "probeUrl": "/TTDefense/assets/pwa-smoke-A.txt",
+          "probeBody": "ga-pwa-smoke probe for revision A (77c9d1f2a6c0)\n"
+        },
+        "B": {
+          "version": "a8a358a65c76b5ef",
+          "precacheCount": 30,
+          "cachePrefix": "ga-scope-app:%2FTTDefense%2F:",
+          "cacheName": "ga-scope-app:%2FTTDefense%2F:a8a358a65c76b5ef",
+          "shellUrl": "/TTDefense/index.html",
+          "manifestUrl": "/TTDefense/manifest.webmanifest",
+          "mainJsUrl": "/TTDefense/assets/index-ChTyLFKe.js",
+          "probeUrl": "/TTDefense/assets/pwa-smoke-B.txt",
+          "probeBody": "ga-pwa-smoke probe for revision B (bc68ee3c501f)\n"
+        }
+      }
+    }
+  },
+  "results": {
+    "landscape": {
+      "file": "2026-12-06-touch-landscape-attempt1.json",
+      "sha256": "e3e97cf0272dc61cd9940ea3a2d9b81ab2b89ef58d240b9a51a29b77a9ad2b81"
+    },
+    "portrait": {
+      "file": "2026-12-06-touch-portrait-attempt1.json",
+      "sha256": "6762a1000ea5b12f392ccbc4080508b40c74c35a24a23bac864a0b6890b359c1"
+    }
+  },
+  "fixtureShutdown": {
+    "status": 200
+  }
+}

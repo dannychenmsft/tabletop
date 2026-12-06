@@ -1,0 +1,62 @@
+{
+  "rows": [
+    {
+      "options": {
+        "url": "https://example.com/"
+      },
+      "invalid": true,
+      "ok": true
+    },
+    {
+      "options": {
+        "url": "http://127.0.0.1/"
+      },
+      "invalid": true,
+      "ok": true
+    },
+    {
+      "options": {
+        "deviceScaleFactor": 0
+      },
+      "invalid": true,
+      "ok": true
+    },
+    {
+      "options": {
+        "viewport": {
+          "width": 0,
+          "height": 800
+        }
+      },
+      "invalid": true,
+      "ok": true
+    },
+    {
+      "options": {
+        "layouts": [
+          "no-such-layout"
+        ]
+      },
+      "invalid": true,
+      "ok": true
+    },
+    {
+      "options": {
+        "cases": [
+          "no-such-case"
+        ]
+      },
+      "invalid": true,
+      "ok": true
+    },
+    {
+      "options": {
+        "unexpected": true
+      },
+      "invalid": true,
+      "ok": true
+    }
+  ],
+  "invalidOptionsBrowserAccesses": 0,
+  "pass": true
+}

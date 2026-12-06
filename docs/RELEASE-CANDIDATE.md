@@ -30,6 +30,10 @@ git diff d3f267b b49e8fa -- proto-web shared-data .github
   not directly exercise a three-player match. [Evidence and scope](PWA-IDENTITY-MIGRATION.md).
 - [Historical-source upgrade](PWA-HISTORICAL-UPGRADE.md) remains unverified: both
   HTTP/1 and HTTP/2 attempts stalled before the old worker finished installing.
+- [Browser touch regression](TOUCH-PLAYTEST.md): 43 cases passed across all nine
+  layouts at 1280×800/DPR1; 19 passed across four layouts at 390×844/DPR2.
+  Three inapplicable one-player funds cases were explicitly skipped. This uses
+  emulated touch, synthetic blur, and setup callbacks; physical comfort is unverified.
 
 ## Release constraints
 

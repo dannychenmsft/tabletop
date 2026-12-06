@@ -1,5 +1,10 @@
 # Stack comparison worksheet
 
+December 6 web follow-up: [browser touch verification](TOUCH-PLAYTEST.md) now covers
+all nine current web layouts, plus a portrait subset. It passed 62 cases with three
+explicit skips. This extends the original comparison's emulated-input evidence;
+physical hardware and a fresh Godot comparison remain unverified.
+
 Do not select a winner from screenshots or a developer workstation FPS reading.
 Run both prototypes on the same target device with the same map, player layout,
 window size and test duration. First choose between stacks; then finish the roadmap.

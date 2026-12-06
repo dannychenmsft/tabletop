@@ -90,6 +90,7 @@ see its [reference README](proto-godot/README.md) and the
 - [Offline and update verification](docs/PWA-VERIFICATION.md): real-browser lifecycle and sibling-cache regression checks.
 - [Historical-source upgrade](docs/PWA-HISTORICAL-UPGRADE.md): provenance, failed installation comparisons, and limits.
 - [Three-player release candidate](docs/RELEASE-CANDIDATE.md): local change and current checks.
+- [Touch verification and playtest](docs/TOUCH-PLAYTEST.md): browser input results and the physical-device checklist.
 - [Agent instructions](AGENTS.md): common policy for every coordinator.
 
 Claude, Gemini, and Copilot entry files point to the same policy. Claude handles

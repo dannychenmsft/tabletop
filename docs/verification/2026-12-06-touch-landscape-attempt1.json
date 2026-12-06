@@ -1,0 +1,1968 @@
+{
+  "timestamp": "2026-12-06T08:05:08.719Z",
+  "kind": "ga-emulated-touch-browser-smoke",
+  "ok": true,
+  "invalid": false,
+  "config": {
+    "url": "http://127.0.0.1:4187/",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "deviceScaleFactor": 1,
+    "isMobile": false,
+    "layouts": [
+      "2p-opposing",
+      "2p-phone",
+      "1p-base",
+      "1p-phone",
+      "3p-edges",
+      "3p-2v1",
+      "4p-edges",
+      "4p-2x2",
+      "4p-corners"
+    ],
+    "cases": [
+      "multi",
+      "samecell",
+      "cancel",
+      "focus",
+      "funds"
+    ],
+    "deadlineMs": 90000
+  },
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "maxTouchPoints": 1,
+    "pointerCoarse": true,
+    "hoverNone": true,
+    "dpr": 1.0000000149011612,
+    "inner": [
+      1280,
+      800
+    ],
+    "touchActive": "none",
+    "browserVersion": "158.0.8127.108"
+  },
+  "build": {
+    "href": "http://127.0.0.1:4187/",
+    "swVersion": "316c50f01021a030",
+    "swError": null,
+    "devServer": false,
+    "mainScript": "http://127.0.0.1:4187/assets/index-CYiniHjl.js",
+    "marker": "A"
+  },
+  "counts": {
+    "checks": 1494,
+    "passed": 1494,
+    "failed": 0
+  },
+  "failures": [],
+  "warnings": [],
+  "setupBypass": {
+    "layoutSwitchCalls": 9,
+    "resetCalls": 47,
+    "note": "layout switch + match reset use __ga.input.hooks.button (same callback as settings UI); NOT a layout-button UI test"
+  },
+  "releaseStrategy": {
+    "chosen": "S1",
+    "description": "touchEnd carrying only the released finger",
+    "probes": [
+      {
+        "how": "S2",
+        "pointerups": [],
+        "expectedReleased": 2,
+        "expectedRetained": 3,
+        "pointersLeft": [
+          2,
+          3
+        ],
+        "commandError": null,
+        "ok": false
+      },
+      {
+        "how": "S1",
+        "pointerups": [
+          4
+        ],
+        "expectedReleased": 4,
+        "expectedRetained": 5,
+        "pointersLeft": [
+          5
+        ],
+        "commandError": null,
+        "ok": true
+      }
+    ]
+  },
+  "layouts": [
+    {
+      "id": "2p-opposing",
+      "observedLayoutId": "2p-opposing",
+      "playerCount": 2,
+      "ok": true,
+      "geometry": {
+        "stage": [
+          1280,
+          800
+        ],
+        "fitScale": 1,
+        "canvasCss": [
+          1280,
+          800
+        ],
+        "canvasPx": [
+          1280,
+          800
+        ],
+        "dpr": 1.0000000149011612,
+        "cellCssPx": 36,
+        "touchLiftCssPx": 60,
+        "touchLiftCells": 1.67,
+        "dockScales": [
+          0.88,
+          0.88
+        ],
+        "slotCssPx": {
+          "w": 75.7,
+          "h": 73.9
+        },
+        "boardRotated": false,
+        "map": {
+          "index": 0,
+          "id": "orbital-crossing",
+          "name": "Orbital Crossing",
+          "mechanic": null
+        }
+      },
+      "cases": {
+        "multi": {
+          "status": "pass",
+          "checks": 40,
+          "failed": [],
+          "evidence": {
+            "fingers": [
+              {
+                "owner": 0,
+                "cdpFingerId": 101,
+                "browserPointerId": 6,
+                "turret": "pulse",
+                "start": {
+                  "x": 478.1,
+                  "y": 754.6
+                },
+                "fingerEnd": {
+                  "x": 622,
+                  "y": 442
+                },
+                "cell": {
+                  "x": 13,
+                  "y": 7
+                },
+                "observedCell": {
+                  "x": 13,
+                  "y": 7
+                }
+              },
+              {
+                "owner": 1,
+                "cdpFingerId": 102,
+                "browserPointerId": 7,
+                "turret": "plasma",
+                "start": {
+                  "x": 721,
+                  "y": 45.4
+                },
+                "fingerEnd": {
+                  "x": 730,
+                  "y": 322
+                },
+                "cell": {
+                  "x": 16,
+                  "y": 7
+                },
+                "observedCell": {
+                  "x": 16,
+                  "y": 7
+                }
+              }
+            ],
+            "crossingLegPairs": 0,
+            "note": null,
+            "liftWorldPx": 60,
+            "liftCssPx": 60,
+            "cellCssPx": 36,
+            "releaseOrderBrowserPointerIds": [
+              7,
+              6
+            ],
+            "captureAtDown": [
+              true,
+              true
+            ]
+          }
+        },
+        "samecell": {
+          "status": "pass",
+          "checks": 26,
+          "failed": [],
+          "evidence": {
+            "cell": {
+              "x": 13,
+              "y": 7
+            },
+            "owners": [
+              0,
+              1
+            ],
+            "releaseDispatchMs": 28,
+            "releaseOrderBrowserPointerIds": [
+              8,
+              9
+            ],
+            "releaseOrderOwners": [
+              0,
+              1
+            ],
+            "releaseGapMs": 0
+          }
+        },
+        "cancel": {
+          "status": "pass",
+          "checks": 32,
+          "failed": [],
+          "evidence": {
+            "pointercancelCount": 2,
+            "pointercancelIds": [
+              10,
+              11
+            ],
+            "lostCaptureCount": 2,
+            "fresh": true
+          }
+        },
+        "focus": {
+          "status": "pass",
+          "checks": 32,
+          "failed": [],
+          "evidence": {
+            "synthetic": "window blur dispatched as a DOM Event; NOT OS alt-tab / real focus loss",
+            "blurEvents": 1
+          }
+        },
+        "funds": {
+          "status": "pass",
+          "checks": 21,
+          "failed": [],
+          "evidence": {
+            "credits0": 185,
+            "turrets": [
+              "railgun",
+              "railgun"
+            ],
+            "costs": [
+              105,
+              105
+            ],
+            "cells": [
+              {
+                "x": 13,
+                "y": 7
+              },
+              {
+                "x": 16,
+                "y": 7
+              }
+            ]
+          }
+        }
+      },
+      "setup": {
+        "checks": 2,
+        "failed": []
+      },
+      "errors": 0
+    },
+    {
+      "id": "2p-phone",
+      "observedLayoutId": "2p-phone",
+      "playerCount": 2,
+      "ok": true,
+      "geometry": {
+        "stage": [
+          857,
+          1260
+        ],
+        "fitScale": 0.6349,
+        "canvasCss": [
+          1280,
+          800
+        ],
+        "canvasPx": [
+          1280,
+          800
+        ],
+        "dpr": 1.0000000149011612,
+        "cellCssPx": 20.95,
+        "touchLiftCssPx": 38.1,
+        "touchLiftCells": 1.82,
+        "dockScales": [
+          1.1,
+          1.1
+        ],
+        "slotCssPx": {
+          "w": 60.1,
+          "h": 58.7
+        },
+        "boardRotated": true,
+        "map": {
+          "index": 0,
+          "id": "orbital-crossing",
+          "name": "Orbital Crossing",
+          "mechanic": null
+        }
+      },
+      "cases": {
+        "multi": {
+          "status": "pass",
+          "checks": 40,
+          "failed": [],
+          "evidence": {
+            "fingers": [
+              {
+                "owner": 0,
+                "cdpFingerId": 101,
+                "browserPointerId": 18,
+                "turret": "pulse",
+                "start": {
+                  "x": 511.5,
+                  "y": 764.6
+                },
+                "fingerEnd": {
+                  "x": 650.8,
+                  "y": 446.7
+                },
+                "cell": {
+                  "x": 13,
+                  "y": 7
+                },
+                "observedCell": {
+                  "x": 13,
+                  "y": 7
+                }
+              },
+              {
+                "owner": 1,
+                "cdpFingerId": 102,
+                "browserPointerId": 19,
+                "turret": "plasma",
+                "start": {
+                  "x": 704.3,
+                  "y": 37.3
+                },
+                "fingerEnd": {
+                  "x": 650.8,
+                  "y": 433.3
+                },
+                "cell": {
+                  "x": 16,
+                  "y": 7
+                },
+                "observedCell": {
+                  "x": 16,
+                  "y": 7
+                }
+              }
+            ],
+            "crossingLegPairs": 0,
+            "note": null,
+            "liftWorldPx": 60,
+            "liftCssPx": 38.1,
+            "cellCssPx": 20.95,
+            "releaseOrderBrowserPointerIds": [
+              19,
+              18
+            ],
+            "captureAtDown": [
+              true,
+              true
+            ]
+          }
+        },
+        "samecell": {
+          "status": "pass",
+          "checks": 26,
+          "failed": [],
+          "evidence": {
+            "cell": {
+              "x": 13,
+              "y": 7
+            },
+            "owners": [
+              0,
+              1
+            ],
+            "releaseDispatchMs": 27,
+            "releaseOrderBrowserPointerIds": [
+              20,
+              21
+            ],
+            "releaseOrderOwners": [
+              0,
+              1
+            ],
+            "releaseGapMs": 0
+          }
+        },
+        "cancel": {
+          "status": "pass",
+          "checks": 32,
+          "failed": [],
+          "evidence": {
+            "pointercancelCount": 2,
+            "pointercancelIds": [
+              22,
+              23
+            ],
+            "lostCaptureCount": 2,
+            "fresh": true
+          }
+        },
+        "focus": {
+          "status": "pass",
+          "checks": 32,
+          "failed": [],
+          "evidence": {
+            "synthetic": "window blur dispatched as a DOM Event; NOT OS alt-tab / real focus loss",
+            "blurEvents": 2
+          }
+        },
+        "funds": {
+          "status": "pass",
+          "checks": 21,
+          "failed": [],
+          "evidence": {
+            "credits0": 185,
+            "turrets": [
+              "railgun",
+              "railgun"
+            ],
+            "costs": [
+              105,
+              105
+            ],
+            "cells": [
+              {
+                "x": 13,
+                "y": 7
+              },
+              {
+                "x": 16,
+                "y": 7
+              }
+            ]
+          }
+        }
+      },
+      "setup": {
+        "checks": 2,
+        "failed": []
+      },
+      "errors": 0
+    },
+    {
+      "id": "1p-base",
+      "observedLayoutId": "1p-base",
+      "playerCount": 1,
+      "ok": true,
+      "geometry": {
+        "stage": [
+          1280,
+          800
+        ],
+        "fitScale": 1,
+        "canvasCss": [
+          1280,
+          800
+        ],
+        "canvasPx": [
+          1280,
+          800
+        ],
+        "dpr": 1.0000000149011612,
+        "cellCssPx": 39,
+        "touchLiftCssPx": 60,
+        "touchLiftCells": 1.54,
+        "dockScales": [
+          1.24
+        ],
+        "slotCssPx": {
+          "w": 106.6,
+          "h": 104.2
+        },
+        "boardRotated": false,
+        "map": {
+          "index": 0,
+          "id": "orbital-crossing",
+          "name": "Orbital Crossing",
+          "mechanic": null
+        }
+      },
+      "cases": {
+        "multi": {
+          "status": "pass",
+          "checks": 27,
+          "failed": [],
+          "evidence": {
+            "fingers": [
+              {
+                "owner": 0,
+                "cdpFingerId": 101,
+                "browserPointerId": 30,
+                "turret": "pulse",
+                "start": {
+                  "x": 1208.9,
+                  "y": 628.2
+                },
+                "fingerEnd": {
+                  "x": 600.5,
+                  "y": 432.5
+                },
+                "cell": {
+                  "x": 13,
+                  "y": 7
+                },
+                "observedCell": {
+                  "x": 13,
+                  "y": 7
+                }
+              }
+            ],
+            "crossingLegPairs": 0,
+            "note": "single-player layout: ownership independence not exercised (see samecell/funds)",
+            "liftWorldPx": 60,
+            "liftCssPx": 60,
+            "cellCssPx": 39,
+            "releaseOrderBrowserPointerIds": [
+              30
+            ],
+            "captureAtDown": [
+              true
+            ]
+          }
+        },
+        "samecell": {
+          "status": "pass",
+          "checks": 26,
+          "failed": [],
+          "evidence": {
+            "cell": {
+              "x": 13,
+              "y": 7
+            },
+            "owners": [
+              0,
+              0
+            ],
+            "releaseDispatchMs": 19,
+            "releaseOrderBrowserPointerIds": [
+              31,
+              32
+            ],
+            "releaseOrderOwners": [
+              0,
+              0
+            ],
+            "releaseGapMs": 0
+          }
+        },
+        "cancel": {
+          "status": "pass",
+          "checks": 26,
+          "failed": [],
+          "evidence": {
+            "pointercancelCount": 1,
+            "pointercancelIds": [
+              33
+            ],
+            "lostCaptureCount": 1,
+            "fresh": true
+          }
+        },
+        "focus": {
+          "status": "pass",
+          "checks": 26,
+          "failed": [],
+          "evidence": {
+            "synthetic": "window blur dispatched as a DOM Event; NOT OS alt-tab / real focus loss",
+            "blurEvents": 3
+          }
+        },
+        "funds": {
+          "status": "skipped",
+          "checks": 1,
+          "failed": [],
+          "evidence": {
+            "skipped": true,
+            "reason": "default wallet has no pair of turrets that are each affordable but jointly over budget",
+            "credits0": 287,
+            "costs": [
+              38,
+              75,
+              60,
+              105,
+              85
+            ],
+            "order": [
+              "pulse",
+              "plasma",
+              "stasis",
+              "railgun",
+              "swarm"
+            ]
+          }
+        }
+      },
+      "setup": {
+        "checks": 2,
+        "failed": []
+      },
+      "errors": 0
+    },
+    {
+      "id": "1p-phone",
+      "observedLayoutId": "1p-phone",
+      "playerCount": 1,
+      "ok": true,
+      "geometry": {
+        "stage": [
+          775,
+          1140
+        ],
+        "fitScale": 0.7018,
+        "canvasCss": [
+          1280,
+          800
+        ],
+        "canvasPx": [
+          1280,
+          800
+        ],
+        "dpr": 1.0000000149011612,
+        "cellCssPx": 23.16,
+        "touchLiftCssPx": 42.11,
+        "touchLiftCells": 1.82,
+        "dockScales": [
+          1.12
+        ],
+        "slotCssPx": {
+          "w": 67.6,
+          "h": 66
+        },
+        "boardRotated": true,
+        "map": {
+          "index": 0,
+          "id": "orbital-crossing",
+          "name": "Orbital Crossing",
+          "mechanic": null
+        }
+      },
+      "cases": {
+        "multi": {
+          "status": "pass",
+          "checks": 27,
+          "failed": [],
+          "evidence": {
+            "fingers": [
+              {
+                "owner": 0,
+                "cdpFingerId": 101,
+                "browserPointerId": 37,
+                "turret": "pulse",
+                "start": {
+                  "x": 495.4,
+                  "y": 758.2
+                },
+                "fingerEnd": {
+                  "x": 651.9,
+                  "y": 403.9
+                },
+                "cell": {
+                  "x": 13,
+                  "y": 7
+                },
+                "observedCell": {
+                  "x": 13,
+                  "y": 7
+                }
+              }
+            ],
+            "crossingLegPairs": 0,
+            "note": "single-player layout: ownership independence not exercised (see samecell/funds)",
+            "liftWorldPx": 60,
+            "liftCssPx": 42.11,
+            "cellCssPx": 23.16,
+            "releaseOrderBrowserPointerIds": [
+              37
+            ],
+            "captureAtDown": [
+              true
+            ]
+          }
+        },
+        "samecell": {
+          "status": "pass",
+          "checks": 26,
+          "failed": [],
+          "evidence": {
+            "cell": {
+              "x": 13,
+              "y": 7
+            },
+            "owners": [
+              0,
+              0
+            ],
+            "releaseDispatchMs": 20,
+            "releaseOrderBrowserPointerIds": [
+              38,
+              39
+            ],
+            "releaseOrderOwners": [
+              0,
+              0
+            ],
+            "releaseGapMs": 0
+          }
+        },
+        "cancel": {
+          "status": "pass",
+          "checks": 26,
+          "failed": [],
+          "evidence": {
+            "pointercancelCount": 1,
+            "pointercancelIds": [
+              40
+            ],
+            "lostCaptureCount": 1,
+            "fresh": true
+          }
+        },
+        "focus": {
+          "status": "pass",
+          "checks": 26,
+          "failed": [],
+          "evidence": {
+            "synthetic": "window blur dispatched as a DOM Event; NOT OS alt-tab / real focus loss",
+            "blurEvents": 4
+          }
+        },
+        "funds": {
+          "status": "skipped",
+          "checks": 1,
+          "failed": [],
+          "evidence": {
+            "skipped": true,
+            "reason": "default wallet has no pair of turrets that are each affordable but jointly over budget",
+            "credits0": 287,
+            "costs": [
+              38,
+              75,
+              60,
+              105,
+              85
+            ],
+            "order": [
+              "pulse",
+              "plasma",
+              "stasis",
+              "railgun",
+              "swarm"
+            ]
+          }
+        }
+      },
+      "setup": {
+        "checks": 2,
+        "failed": []
+      },
+      "errors": 0
+    },
+    {
+      "id": "3p-edges",
+      "observedLayoutId": "3p-edges",
+      "playerCount": 3,
+      "ok": true,
+      "geometry": {
+        "stage": [
+          1280,
+          800
+        ],
+        "fitScale": 1,
+        "canvasCss": [
+          1280,
+          800
+        ],
+        "canvasPx": [
+          1280,
+          800
+        ],
+        "dpr": 1.0000000149011612,
+        "cellCssPx": 34,
+        "touchLiftCssPx": 60,
+        "touchLiftCells": 1.76,
+        "dockScales": [
+          1,
+          1,
+          1
+        ],
+        "slotCssPx": {
+          "w": 86,
+          "h": 84
+        },
+        "boardRotated": false,
+        "map": {
+          "index": 0,
+          "id": "orbital-crossing",
+          "name": "Orbital Crossing",
+          "mechanic": null
+        }
+      },
+      "cases": {
+        "multi": {
+          "status": "pass",
+          "checks": 53,
+          "failed": [],
+          "evidence": {
+            "fingers": [
+              {
+                "owner": 0,
+                "cdpFingerId": 101,
+                "browserPointerId": 44,
+                "turret": "pulse",
+                "start": {
+                  "x": 440,
+                  "y": 748
+                },
+                "fingerEnd": {
+                  "x": 607,
+                  "y": 443
+                },
+                "cell": {
+                  "x": 13,
+                  "y": 7
+                },
+                "observedCell": {
+                  "x": 13,
+                  "y": 7
+                }
+              },
+              {
+                "owner": 1,
+                "cdpFingerId": 102,
+                "browserPointerId": 45,
+                "turret": "plasma",
+                "start": {
+                  "x": 716,
+                  "y": 52
+                },
+                "fingerEnd": {
+                  "x": 709,
+                  "y": 323
+                },
+                "cell": {
+                  "x": 16,
+                  "y": 7
+                },
+                "observedCell": {
+                  "x": 16,
+                  "y": 7
+                }
+              },
+              {
+                "owner": 2,
+                "cdpFingerId": 103,
+                "browserPointerId": 46,
+                "turret": "stasis",
+                "start": {
+                  "x": 1208,
+                  "y": 400
+                },
+                "fingerEnd": {
+                  "x": 667,
+                  "y": 485
+                },
+                "cell": {
+                  "x": 13,
+                  "y": 10
+                },
+                "observedCell": {
+                  "x": 13,
+                  "y": 10
+                }
+              }
+            ],
+            "crossingLegPairs": 0,
+            "note": null,
+            "liftWorldPx": 60,
+            "liftCssPx": 60,
+            "cellCssPx": 34,
+            "releaseOrderBrowserPointerIds": [
+              46,
+              45,
+              44
+            ],
+            "captureAtDown": [
+              true,
+              true,
+              true
+            ]
+          }
+        },
+        "samecell": {
+          "status": "pass",
+          "checks": 26,
+          "failed": [],
+          "evidence": {
+            "cell": {
+              "x": 13,
+              "y": 7
+            },
+            "owners": [
+              0,
+              1
+            ],
+            "releaseDispatchMs": 24,
+            "releaseOrderBrowserPointerIds": [
+              47,
+              48
+            ],
+            "releaseOrderOwners": [
+              0,
+              1
+            ],
+            "releaseGapMs": 0.1
+          }
+        },
+        "cancel": {
+          "status": "pass",
+          "checks": 38,
+          "failed": [],
+          "evidence": {
+            "pointercancelCount": 3,
+            "pointercancelIds": [
+              49,
+              50,
+              51
+            ],
+            "lostCaptureCount": 3,
+            "fresh": true
+          }
+        },
+        "focus": {
+          "status": "pass",
+          "checks": 38,
+          "failed": [],
+          "evidence": {
+            "synthetic": "window blur dispatched as a DOM Event; NOT OS alt-tab / real focus loss",
+            "blurEvents": 5
+          }
+        },
+        "funds": {
+          "status": "pass",
+          "checks": 21,
+          "failed": [],
+          "evidence": {
+            "credits0": 185,
+            "turrets": [
+              "railgun",
+              "railgun"
+            ],
+            "costs": [
+              105,
+              105
+            ],
+            "cells": [
+              {
+                "x": 13,
+                "y": 7
+              },
+              {
+                "x": 16,
+                "y": 7
+              }
+            ]
+          }
+        }
+      },
+      "setup": {
+        "checks": 2,
+        "failed": []
+      },
+      "errors": 0
+    },
+    {
+      "id": "3p-2v1",
+      "observedLayoutId": "3p-2v1",
+      "playerCount": 3,
+      "ok": true,
+      "geometry": {
+        "stage": [
+          1280,
+          800
+        ],
+        "fitScale": 1,
+        "canvasCss": [
+          1280,
+          800
+        ],
+        "canvasPx": [
+          1280,
+          800
+        ],
+        "dpr": 1.0000000149011612,
+        "cellCssPx": 34,
+        "touchLiftCssPx": 60,
+        "touchLiftCells": 1.76,
+        "dockScales": [
+          0.96,
+          0.96,
+          0.96
+        ],
+        "slotCssPx": {
+          "w": 82.6,
+          "h": 80.6
+        },
+        "boardRotated": false,
+        "map": {
+          "index": 0,
+          "id": "orbital-crossing",
+          "name": "Orbital Crossing",
+          "mechanic": null
+        }
+      },
+      "cases": {
+        "multi": {
+          "status": "pass",
+          "checks": 53,
+          "failed": [],
+          "evidence": {
+            "fingers": [
+              {
+                "owner": 0,
+                "cdpFingerId": 101,
+                "browserPointerId": 59,
+                "turret": "pulse",
+                "start": {
+                  "x": 223.4,
+                  "y": 749.5
+                },
+                "fingerEnd": {
+                  "x": 623,
+                  "y": 443
+                },
+                "cell": {
+                  "x": 13,
+                  "y": 7
+                },
+                "observedCell": {
+                  "x": 13,
+                  "y": 7
+                }
+              },
+              {
+                "owner": 1,
+                "cdpFingerId": 102,
+                "browserPointerId": 60,
+                "turret": "plasma",
+                "start": {
+                  "x": 728.3,
+                  "y": 50.5
+                },
+                "fingerEnd": {
+                  "x": 725,
+                  "y": 323
+                },
+                "cell": {
+                  "x": 16,
+                  "y": 7
+                },
+                "observedCell": {
+                  "x": 16,
+                  "y": 7
+                }
+              },
+              {
+                "owner": 2,
+                "cdpFingerId": 103,
+                "browserPointerId": 61,
+                "turret": "stasis",
+                "start": {
+                  "x": 880,
+                  "y": 749.5
+                },
+                "fingerEnd": {
+                  "x": 623,
+                  "y": 545
+                },
+                "cell": {
+                  "x": 13,
+                  "y": 10
+                },
+                "observedCell": {
+                  "x": 13,
+                  "y": 10
+                }
+              }
+            ],
+            "crossingLegPairs": 1,
+            "note": null,
+            "liftWorldPx": 60,
+            "liftCssPx": 60,
+            "cellCssPx": 34,
+            "releaseOrderBrowserPointerIds": [
+              61,
+              60,
+              59
+            ],
+            "captureAtDown": [
+              true,
+              true,
+              true
+            ]
+          }
+        },
+        "samecell": {
+          "status": "pass",
+          "checks": 26,
+          "failed": [],
+          "evidence": {
+            "cell": {
+              "x": 13,
+              "y": 7
+            },
+            "owners": [
+              0,
+              1
+            ],
+            "releaseDispatchMs": 27,
+            "releaseOrderBrowserPointerIds": [
+              62,
+              63
+            ],
+            "releaseOrderOwners": [
+              0,
+              1
+            ],
+            "releaseGapMs": 0
+          }
+        },
+        "cancel": {
+          "status": "pass",
+          "checks": 38,
+          "failed": [],
+          "evidence": {
+            "pointercancelCount": 3,
+            "pointercancelIds": [
+              64,
+              65,
+              66
+            ],
+            "lostCaptureCount": 3,
+            "fresh": true
+          }
+        },
+        "focus": {
+          "status": "pass",
+          "checks": 38,
+          "failed": [],
+          "evidence": {
+            "synthetic": "window blur dispatched as a DOM Event; NOT OS alt-tab / real focus loss",
+            "blurEvents": 6
+          }
+        },
+        "funds": {
+          "status": "pass",
+          "checks": 21,
+          "failed": [],
+          "evidence": {
+            "credits0": 185,
+            "turrets": [
+              "railgun",
+              "railgun"
+            ],
+            "costs": [
+              105,
+              105
+            ],
+            "cells": [
+              {
+                "x": 13,
+                "y": 7
+              },
+              {
+                "x": 16,
+                "y": 7
+              }
+            ]
+          }
+        }
+      },
+      "setup": {
+        "checks": 2,
+        "failed": []
+      },
+      "errors": 0
+    },
+    {
+      "id": "4p-edges",
+      "observedLayoutId": "4p-edges",
+      "playerCount": 4,
+      "ok": true,
+      "geometry": {
+        "stage": [
+          1280,
+          800
+        ],
+        "fitScale": 1,
+        "canvasCss": [
+          1280,
+          800
+        ],
+        "canvasPx": [
+          1280,
+          800
+        ],
+        "dpr": 1.0000000149011612,
+        "cellCssPx": 34,
+        "touchLiftCssPx": 60,
+        "touchLiftCells": 1.76,
+        "dockScales": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "slotCssPx": {
+          "w": 86,
+          "h": 84
+        },
+        "boardRotated": false,
+        "map": {
+          "index": 0,
+          "id": "orbital-crossing",
+          "name": "Orbital Crossing",
+          "mechanic": null
+        }
+      },
+      "cases": {
+        "multi": {
+          "status": "pass",
+          "checks": 66,
+          "failed": [],
+          "evidence": {
+            "fingers": [
+              {
+                "owner": 0,
+                "cdpFingerId": 101,
+                "browserPointerId": 74,
+                "turret": "pulse",
+                "start": {
+                  "x": 456,
+                  "y": 748
+                },
+                "fingerEnd": {
+                  "x": 623,
+                  "y": 443
+                },
+                "cell": {
+                  "x": 13,
+                  "y": 7
+                },
+                "observedCell": {
+                  "x": 13,
+                  "y": 7
+                }
+              },
+              {
+                "owner": 1,
+                "cdpFingerId": 102,
+                "browserPointerId": 75,
+                "turret": "plasma",
+                "start": {
+                  "x": 732,
+                  "y": 52
+                },
+                "fingerEnd": {
+                  "x": 725,
+                  "y": 323
+                },
+                "cell": {
+                  "x": 16,
+                  "y": 7
+                },
+                "observedCell": {
+                  "x": 16,
+                  "y": 7
+                }
+              },
+              {
+                "owner": 2,
+                "cdpFingerId": 103,
+                "browserPointerId": 76,
+                "turret": "stasis",
+                "start": {
+                  "x": 52,
+                  "y": 400
+                },
+                "fingerEnd": {
+                  "x": 563,
+                  "y": 485
+                },
+                "cell": {
+                  "x": 13,
+                  "y": 10
+                },
+                "observedCell": {
+                  "x": 13,
+                  "y": 10
+                }
+              },
+              {
+                "owner": 3,
+                "cdpFingerId": 104,
+                "browserPointerId": 77,
+                "turret": "pulse",
+                "start": {
+                  "x": 1228,
+                  "y": 584
+                },
+                "fingerEnd": {
+                  "x": 683,
+                  "y": 281
+                },
+                "cell": {
+                  "x": 13,
+                  "y": 4
+                },
+                "observedCell": {
+                  "x": 13,
+                  "y": 4
+                }
+              }
+            ],
+            "crossingLegPairs": 0,
+            "note": null,
+            "liftWorldPx": 60,
+            "liftCssPx": 60,
+            "cellCssPx": 34,
+            "releaseOrderBrowserPointerIds": [
+              77,
+              76,
+              75,
+              74
+            ],
+            "captureAtDown": [
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        },
+        "samecell": {
+          "status": "pass",
+          "checks": 26,
+          "failed": [],
+          "evidence": {
+            "cell": {
+              "x": 13,
+              "y": 7
+            },
+            "owners": [
+              0,
+              1
+            ],
+            "releaseDispatchMs": 21,
+            "releaseOrderBrowserPointerIds": [
+              78,
+              79
+            ],
+            "releaseOrderOwners": [
+              0,
+              1
+            ],
+            "releaseGapMs": 0
+          }
+        },
+        "cancel": {
+          "status": "pass",
+          "checks": 44,
+          "failed": [],
+          "evidence": {
+            "pointercancelCount": 4,
+            "pointercancelIds": [
+              80,
+              81,
+              82,
+              83
+            ],
+            "lostCaptureCount": 4,
+            "fresh": true
+          }
+        },
+        "focus": {
+          "status": "pass",
+          "checks": 44,
+          "failed": [],
+          "evidence": {
+            "synthetic": "window blur dispatched as a DOM Event; NOT OS alt-tab / real focus loss",
+            "blurEvents": 7
+          }
+        },
+        "funds": {
+          "status": "pass",
+          "checks": 21,
+          "failed": [],
+          "evidence": {
+            "credits0": 185,
+            "turrets": [
+              "railgun",
+              "railgun"
+            ],
+            "costs": [
+              105,
+              105
+            ],
+            "cells": [
+              {
+                "x": 13,
+                "y": 7
+              },
+              {
+                "x": 16,
+                "y": 7
+              }
+            ]
+          }
+        }
+      },
+      "setup": {
+        "checks": 2,
+        "failed": []
+      },
+      "errors": 0
+    },
+    {
+      "id": "4p-2x2",
+      "observedLayoutId": "4p-2x2",
+      "playerCount": 4,
+      "ok": true,
+      "geometry": {
+        "stage": [
+          1280,
+          800
+        ],
+        "fitScale": 1,
+        "canvasCss": [
+          1280,
+          800
+        ],
+        "canvasPx": [
+          1280,
+          800
+        ],
+        "dpr": 1.0000000149011612,
+        "cellCssPx": 34,
+        "touchLiftCssPx": 60,
+        "touchLiftCells": 1.76,
+        "dockScales": [
+          0.96,
+          0.96,
+          0.96,
+          0.96
+        ],
+        "slotCssPx": {
+          "w": 82.6,
+          "h": 80.6
+        },
+        "boardRotated": false,
+        "map": {
+          "index": 0,
+          "id": "orbital-crossing",
+          "name": "Orbital Crossing",
+          "mechanic": null
+        }
+      },
+      "cases": {
+        "multi": {
+          "status": "pass",
+          "checks": 66,
+          "failed": [],
+          "evidence": {
+            "fingers": [
+              {
+                "owner": 0,
+                "cdpFingerId": 101,
+                "browserPointerId": 92,
+                "turret": "pulse",
+                "start": {
+                  "x": 263.4,
+                  "y": 749.5
+                },
+                "fingerEnd": {
+                  "x": 623,
+                  "y": 443
+                },
+                "cell": {
+                  "x": 13,
+                  "y": 7
+                },
+                "observedCell": {
+                  "x": 13,
+                  "y": 7
+                }
+              },
+              {
+                "owner": 1,
+                "cdpFingerId": 102,
+                "browserPointerId": 93,
+                "turret": "plasma",
+                "start": {
+                  "x": 1008.3,
+                  "y": 50.5
+                },
+                "fingerEnd": {
+                  "x": 725,
+                  "y": 323
+                },
+                "cell": {
+                  "x": 16,
+                  "y": 7
+                },
+                "observedCell": {
+                  "x": 16,
+                  "y": 7
+                }
+              },
+              {
+                "owner": 2,
+                "cdpFingerId": 103,
+                "browserPointerId": 94,
+                "turret": "stasis",
+                "start": {
+                  "x": 920,
+                  "y": 749.5
+                },
+                "fingerEnd": {
+                  "x": 623,
+                  "y": 545
+                },
+                "cell": {
+                  "x": 13,
+                  "y": 10
+                },
+                "observedCell": {
+                  "x": 13,
+                  "y": 10
+                }
+              },
+              {
+                "owner": 3,
+                "cdpFingerId": 104,
+                "browserPointerId": 95,
+                "turret": "pulse",
+                "start": {
+                  "x": 616.6,
+                  "y": 50.5
+                },
+                "fingerEnd": {
+                  "x": 623,
+                  "y": 221
+                },
+                "cell": {
+                  "x": 13,
+                  "y": 4
+                },
+                "observedCell": {
+                  "x": 13,
+                  "y": 4
+                }
+              }
+            ],
+            "crossingLegPairs": 2,
+            "note": null,
+            "liftWorldPx": 60,
+            "liftCssPx": 60,
+            "cellCssPx": 34,
+            "releaseOrderBrowserPointerIds": [
+              95,
+              94,
+              93,
+              92
+            ],
+            "captureAtDown": [
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        },
+        "samecell": {
+          "status": "pass",
+          "checks": 26,
+          "failed": [],
+          "evidence": {
+            "cell": {
+              "x": 13,
+              "y": 7
+            },
+            "owners": [
+              0,
+              1
+            ],
+            "releaseDispatchMs": 29,
+            "releaseOrderBrowserPointerIds": [
+              96,
+              97
+            ],
+            "releaseOrderOwners": [
+              0,
+              1
+            ],
+            "releaseGapMs": 0
+          }
+        },
+        "cancel": {
+          "status": "pass",
+          "checks": 44,
+          "failed": [],
+          "evidence": {
+            "pointercancelCount": 4,
+            "pointercancelIds": [
+              98,
+              99,
+              100,
+              101
+            ],
+            "lostCaptureCount": 4,
+            "fresh": true
+          }
+        },
+        "focus": {
+          "status": "pass",
+          "checks": 44,
+          "failed": [],
+          "evidence": {
+            "synthetic": "window blur dispatched as a DOM Event; NOT OS alt-tab / real focus loss",
+            "blurEvents": 8
+          }
+        },
+        "funds": {
+          "status": "pass",
+          "checks": 21,
+          "failed": [],
+          "evidence": {
+            "credits0": 185,
+            "turrets": [
+              "railgun",
+              "railgun"
+            ],
+            "costs": [
+              105,
+              105
+            ],
+            "cells": [
+              {
+                "x": 13,
+                "y": 7
+              },
+              {
+                "x": 16,
+                "y": 7
+              }
+            ]
+          }
+        }
+      },
+      "setup": {
+        "checks": 2,
+        "failed": []
+      },
+      "errors": 0
+    },
+    {
+      "id": "4p-corners",
+      "observedLayoutId": "4p-corners",
+      "playerCount": 4,
+      "ok": true,
+      "geometry": {
+        "stage": [
+          1280,
+          800
+        ],
+        "fitScale": 1,
+        "canvasCss": [
+          1280,
+          800
+        ],
+        "canvasPx": [
+          1280,
+          800
+        ],
+        "dpr": 1.0000000149011612,
+        "cellCssPx": 32.5,
+        "touchLiftCssPx": 60,
+        "touchLiftCells": 1.85,
+        "dockScales": [
+          0.61,
+          0.61,
+          0.61,
+          0.61
+        ],
+        "slotCssPx": {
+          "w": 52.5,
+          "h": 51.2
+        },
+        "boardRotated": false,
+        "map": {
+          "index": 0,
+          "id": "orbital-crossing",
+          "name": "Orbital Crossing",
+          "mechanic": null
+        }
+      },
+      "cases": {
+        "multi": {
+          "status": "pass",
+          "checks": 66,
+          "failed": [],
+          "evidence": {
+            "fingers": [
+              {
+                "owner": 0,
+                "cdpFingerId": 101,
+                "browserPointerId": 110,
+                "turret": "pulse",
+                "start": {
+                  "x": 45.5,
+                  "y": 595.8
+                },
+                "fingerEnd": {
+                  "x": 581.3,
+                  "y": 426.2
+                },
+                "cell": {
+                  "x": 13,
+                  "y": 7
+                },
+                "observedCell": {
+                  "x": 13,
+                  "y": 7
+                }
+              },
+              {
+                "owner": 1,
+                "cdpFingerId": 102,
+                "browserPointerId": 111,
+                "turret": "plasma",
+                "start": {
+                  "x": 1194.9,
+                  "y": 164.5
+                },
+                "fingerEnd": {
+                  "x": 763.7,
+                  "y": 341.3
+                },
+                "cell": {
+                  "x": 16,
+                  "y": 7
+                },
+                "observedCell": {
+                  "x": 16,
+                  "y": 7
+                }
+              },
+              {
+                "owner": 2,
+                "cdpFingerId": 103,
+                "browserPointerId": 112,
+                "turret": "stasis",
+                "start": {
+                  "x": 1155.2,
+                  "y": 675.2
+                },
+                "fingerEnd": {
+                  "x": 666.2,
+                  "y": 523.7
+                },
+                "cell": {
+                  "x": 13,
+                  "y": 10
+                },
+                "observedCell": {
+                  "x": 13,
+                  "y": 10
+                }
+              },
+              {
+                "owner": 3,
+                "cdpFingerId": 104,
+                "browserPointerId": 113,
+                "turret": "pulse",
+                "start": {
+                  "x": 204.2,
+                  "y": 45.5
+                },
+                "fingerEnd": {
+                  "x": 581.3,
+                  "y": 243.8
+                },
+                "cell": {
+                  "x": 13,
+                  "y": 4
+                },
+                "observedCell": {
+                  "x": 13,
+                  "y": 4
+                }
+              }
+            ],
+            "crossingLegPairs": 1,
+            "note": null,
+            "liftWorldPx": 60.00000000000001,
+            "liftCssPx": 60,
+            "cellCssPx": 32.5,
+            "releaseOrderBrowserPointerIds": [
+              113,
+              112,
+              111,
+              110
+            ],
+            "captureAtDown": [
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        },
+        "samecell": {
+          "status": "pass",
+          "checks": 26,
+          "failed": [],
+          "evidence": {
+            "cell": {
+              "x": 13,
+              "y": 7
+            },
+            "owners": [
+              0,
+              1
+            ],
+            "releaseDispatchMs": 22,
+            "releaseOrderBrowserPointerIds": [
+              114,
+              115
+            ],
+            "releaseOrderOwners": [
+              0,
+              1
+            ],
+            "releaseGapMs": 0
+          }
+        },
+        "cancel": {
+          "status": "pass",
+          "checks": 44,
+          "failed": [],
+          "evidence": {
+            "pointercancelCount": 4,
+            "pointercancelIds": [
+              116,
+              117,
+              118,
+              119
+            ],
+            "lostCaptureCount": 4,
+            "fresh": true
+          }
+        },
+        "focus": {
+          "status": "pass",
+          "checks": 44,
+          "failed": [],
+          "evidence": {
+            "synthetic": "window blur dispatched as a DOM Event; NOT OS alt-tab / real focus loss",
+            "blurEvents": 9
+          }
+        },
+        "funds": {
+          "status": "pass",
+          "checks": 21,
+          "failed": [],
+          "evidence": {
+            "credits0": 185,
+            "turrets": [
+              "railgun",
+              "railgun"
+            ],
+            "costs": [
+              105,
+              105
+            ],
+            "cells": [
+              {
+                "x": 13,
+                "y": 7
+              },
+              {
+                "x": 16,
+                "y": 7
+              }
+            ]
+          }
+        }
+      },
+      "setup": {
+        "checks": 2,
+        "failed": []
+      },
+      "errors": 0
+    }
+  ],
+  "pageErrors": [],
+  "console": {
+    "errors": 0,
+    "samples": []
+  },
+  "network": {
+    "blocked": [],
+    "unexpected": []
+  },
+  "cleanup": {
+    "cdpDetached": true,
+    "contextClosed": true,
+    "errors": [],
+    "ms": 21
+  },
+  "durationMs": 36649,
+  "limits": [
+    "Emulated touch via Chromium CDP on this machine: no physical multi-touch, digitiser, palm rejection, OS gestures, DPI comfort, thermal or performance claims.",
+    "'focus' case dispatches a synthetic window blur (explicit DOM lifecycle subcase); it is not OS alt-tab/focus-loss proof.",
+    "Layout switching and match reset use the settings callback via debug input (setup bypass), not clicks on the settings panel.",
+    "Placement/overspend evidence is for default wallets and the first map only; walling stress paths are covered by unit tests, not here."
+  ],
+  "summary": {
+    "layoutsRequested": 9,
+    "layoutsRun": 9,
+    "layoutsOk": 9,
+    "casesPerLayout": 5,
+    "caseStatus": {
+      "pass": 43,
+      "fail": 0,
+      "skipped": 2
+    }
+  }
+}
