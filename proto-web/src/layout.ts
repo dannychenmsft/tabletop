@@ -499,6 +499,31 @@ export function adaptLayout(base: LayoutDef, screenW: number, screenH: number, s
     }
 
     // Bottom or Top side
+    if (soloSide === 'bottom') {
+      const topMargin = 12;
+      const minBotBand = 120;
+      const maxCellW = (stageW - 24) / GRID_W;
+      const maxCellH = (stageH - minBotBand - topMargin - 4) / GRID_H;
+      const cell = Math.max(32, Math.floor(Math.min(maxCellW, maxCellH) * 2) / 2);
+      const bw = GRID_W * cell;
+      const bh = GRID_H * cell;
+      const bx = Math.round((stageW - bw) / 2);
+      const by = topMargin;
+      const botBand = stageH - (by + bh);
+      const maxDockWForHud = (stageW / 2 - 196) * 2;
+      const dockScale = Math.max(0.88, Math.min(1.38, (botBand - 12) / DOCK_H, maxDockWForHud / DOCK_W));
+      const botCy = Math.round(by + bh + botBand / 2);
+      const hudY = Math.max(by + bh + 6, Math.min(stageH - 88, Math.round(by + bh + (botBand - 84) / 2)));
+      return {
+        ...base,
+        stageW,
+        stageH,
+        board: { x: bx, y: by, w: bw, h: bh },
+        docks: [makeDock(0, stageW / 2, botCy, 0, dockScale)],
+        hudButtons: cornerHud(12, hudY),
+        statsOrigin: { x: stageW - 174, y: hudY },
+      };
+    }
     const minBand = 114;
     const maxCellW = (stageW - 24) / GRID_W;
     const maxCellH = (stageH - minBand - 104) / GRID_H;
@@ -506,22 +531,6 @@ export function adaptLayout(base: LayoutDef, screenW: number, screenH: number, s
     const bw = GRID_W * cell;
     const bh = GRID_H * cell;
     const bx = Math.round((stageW - bw) / 2);
-    if (soloSide === 'bottom') {
-      const topBand = 102;
-      const botSpace = stageH - topBand - bh;
-      const dockScale = Math.max(0.88, Math.min(1.38, (botSpace - 12) / DOCK_H, (stageW - 40) / DOCK_W));
-      const by = Math.round(topBand + Math.max(0, (botSpace - DOCK_H * dockScale - 14) / 2));
-      const botCy = Math.round(by + bh + (stageH - (by + bh)) / 2);
-      return {
-        ...base,
-        stageW,
-        stageH,
-        board: { x: bx, y: by, w: bw, h: bh },
-        docks: [makeDock(0, stageW / 2, botCy, 0, dockScale)],
-        hudButtons: cornerHud(12, 10),
-        statsOrigin: { x: stageW - 174, y: 10 },
-      };
-    }
     // Top side
     const maxDockWForHud = (stageW / 2 - 196) * 2;
     const topSpace = stageH - bh - 16;

@@ -2548,26 +2548,33 @@ export class Renderer {
 
     // Sandbox Breach: Barrier Link Pylon walls, Capture-the-Flag Model Weights Flag, Exploit Beacons, and Message Board Sync Links
     if (gm.currentMap.mechanic === 'containment-breach') {
-      // 1. Barrier Link Pylon solid laser walls between linked pylons (<= 5 cells apart)
-      for (const link of gm.barrierLinks) {
-        const x1 = link.x1 * CELL, y1 = link.y1 * CELL;
-        const x2 = link.x2 * CELL, y2 = link.y2 * CELL;
-        if (link.downTimer > 0) {
-          // Temporarily breached wall: dim dashed/flickering amber-red line + recharge ring at midpoint
-          const frac = 1 - Math.min(1, link.downTimer / Math.max(0.1, link.maxDown));
-          drawDashedLine(g, x1, y1, x2, y2, 0xf59e0b, 0.45);
-          const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-          g.circle(mx, my, 8).fill({ color: 0x1a0e0a, alpha: 0.78 }).stroke({ width: 1.4, color: 0xf59e0b, alpha: 0.75 });
-          if (frac > 0.01) {
-            g.moveTo(mx, my - 8).arc(mx, my, 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac).stroke({ width: 2.2, color: 0x2dd4bf, alpha: 0.95 });
-          }
-        } else {
-          const pulse = 0.68 + 0.28 * Math.sin(gm.time * 9 + link.aId + link.bId);
-          const col = link.tier >= 2 ? 0x67e8f9 : 0x2dd4bf;
-          glow.moveTo(x1, y1).lineTo(x2, y2).stroke({ width: 12 + link.tier * 2, color: col, alpha: 0.34 * pulse });
-          g.moveTo(x1, y1).lineTo(x2, y2).stroke({ width: 4.2 + link.tier * 0.7, color: col, alpha: 0.96 });
-          g.moveTo(x1, y1).lineTo(x2, y2).stroke({ width: 1.6, color: 0xffffff, alpha: 0.90 * pulse });
+      // 1. Zero-Day Jammer charge-up tethers (pausing attacker -> target defense) & Jammed defense overlays
+      for (const e of gm.enemies) {
+        if (e.dead || e.inSandbox || !(e.jamChargeT && e.jamChargeT > 0)) continue;
+        const target = gm.towerById(e.jamTargetId ?? 0);
+        if (!target) continue;
+        const prog = 1 - Math.min(1, e.jamChargeT / Math.max(0.1, e.jamMaxT ?? 0.8));
+        const ex = (e.x + e.ox) * CELL, ey = (e.y + e.oy) * CELL;
+        const tx = (target.x + 0.5) * CELL, ty = (target.y + 0.5) * CELL;
+        glow.moveTo(ex, ey).lineTo(tx, ty).stroke({ width: 5 + prog * 4, color: 0xc084fc, alpha: 0.35 + prog * 0.35 });
+        g.moveTo(ex, ey).lineTo(tx, ty).stroke({ width: 1.8 + prog * 1.2, color: 0xf59e0b, alpha: 0.92 });
+        const r = 10 + prog * 14;
+        g.circle(ex, ey, r).stroke({ width: 1.8, color: 0xf59e0b, alpha: 0.85 });
+      }
+      for (const t of gm.towers) {
+        if (!((t.jammedT ?? 0) > 0)) continue;
+        const tx = (t.x + 0.5) * CELL, ty = (t.y + 0.5) * CELL;
+        const frac = Math.min(1, (t.jammedT ?? 0) / 5.0);
+        const pulse = 0.6 + 0.35 * Math.sin(gm.time * 12 + t.id);
+        glow.circle(tx, ty, 17).fill({ color: 0xc084fc, alpha: 0.16 * pulse });
+        g.circle(tx, ty, 15).stroke({ width: 1.5, color: 0x4c1d95, alpha: 0.85 });
+        if (frac > 0.01) {
+          g.moveTo(tx, ty - 15).arc(tx, ty, 15, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac).stroke({ width: 2.6, color: 0xc084fc, alpha: 0.96 });
         }
+        // Small X jam cross over jammed tower
+        g.moveTo(tx - 6, ty - 6).lineTo(tx + 6, ty + 6)
+          .moveTo(tx + 6, ty - 6).lineTo(tx - 6, ty + 6)
+          .stroke({ width: 2.0, color: 0xf59e0b, alpha: 0.9 * pulse });
       }
 
       // 2. Capture-the-Flag: Model Weights Flag (at Hub, carried by enemy, dropped on floor, or carried by Patch Bot)

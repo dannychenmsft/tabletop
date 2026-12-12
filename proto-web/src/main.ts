@@ -26,8 +26,11 @@ async function main(): Promise<void> {
   app.canvas.style.touchAction = 'none';
 
   const phoneIdx = LAYOUTS.findIndex(l => l.id === '2p-phone');
-  let layoutIdx = (phoneIdx >= 0 && window.innerHeight > window.innerWidth * 1.15) ? phoneIdx : 0;
-  let soloDockSide: SoloDockSide = 'right';
+  const soloIdx = LAYOUTS.findIndex(l => l.id === '1p-base');
+  let layoutIdx = (phoneIdx >= 0 && window.innerHeight > window.innerWidth * 1.15)
+    ? phoneIdx
+    : (soloIdx >= 0 ? soloIdx : 0);
+  let soloDockSide: SoloDockSide = 'bottom';
   let showStats = false;
   let adaptedScreenW = app.screen.width;
   let adaptedScreenH = app.screen.height;

@@ -804,16 +804,15 @@ const CONTAINMENT_THEME: TheaterTheme = {
   victoryTitle: 'SWARM CONTAINED',
   defeatTitle: 'HUB COMPROMISED',
   helpText:
-    'CAPTURE THE FLAG! Rogue agents bounce inside their 3 Sandboxes (untargetable until they breach a random side!), ' +
-    'race to steal the Model Weights Flag from the Model Hub, and carry it back to a Sandbox! ' +
-    'Place 2+ Barrier Pylons (up to 5 squares apart) to project slowing laser walls between them. ' +
-    'Up to 4 Patch Bots per game repair defenses AND recover dropped flags!',
+    'CAPTURE THE FLAG! No base HP — attackers only win by returning the Flag to a Sandbox! ' +
+    'Agents bounce untargetable inside Sandboxes, breach a random side, and chase the Flag whenever it leaves the Hub. ' +
+    'Martyr agents pause ~0.8s and self-sacrifice to ZERO-DAY JAM any nearby defense for 5s — up to 4 Patch Bots reboot jammed defenses & recover dropped flags!',
   obstacleLabel: 'Server Rack',
   boostLabel: '+AUDIT',
   roleTags: {
     pulse: 'WAF',
     plasma: 'PURGE',
-    stasis: 'WALL',
+    stasis: 'SLOW',
     railgun: 'KILL',
     swarm: 'EDR',
     healer: 'PATCH',
@@ -821,7 +820,7 @@ const CONTAINMENT_THEME: TheaterTheme = {
   turrets: {
     pulse: { shortName: 'Guardrail', fullName: 'Policy Guardrail', upgrades: ['Dual Filter', 'Zero-Trust Gate'], color: 0x38bdf8 },
     plasma: { shortName: 'Purge Pod', fullName: 'Cache Purge Mortar', upgrades: ['Token Wipe', 'Cluster Reset'], color: 0xf59e0b },
-    stasis: { shortName: 'Link Pylon', fullName: 'Barrier Link Pylon', upgrades: ['Heavy Beam', 'Shield Stripper'], color: 0x2dd4bf },
+    stasis: { shortName: 'Rate Limit', fullName: 'Token Rate Limiter', upgrades: ['Throttle Burst', 'Shield Drain'], color: 0x2dd4bf },
     railgun: { shortName: 'Killswitch', fullName: 'Hard Killswitch', upgrades: ['Root Revoke', 'Hardware Cut'], color: 0xf43f5e },
     swarm: { shortName: 'EDR Hunter', fullName: 'SecOps EDR Swarm', upgrades: ['SOC Squad', 'Threat Response'], color: 0xa78bfa },
     healer: { shortName: 'Patch Bot', fullName: 'SecOps Patch Bay', upgrades: ['Hotfix Speed', 'Auto-Hardening'], color: 0x34d399 },

@@ -84,6 +84,7 @@ export interface Tower {
   hp: number;
   maxHp: number;
   stableMaxCd?: number;
+  jammedT?: number;
 }
 
 export interface Meteor {
@@ -167,6 +168,9 @@ export interface Enemy {
   sandboxVx?: number;
   sandboxVy?: number;
   carryingFlag?: boolean;
+  jamChargeT?: number;
+  jamMaxT?: number;
+  jamTargetId?: number;
 }
 
 export interface SeaMine {
@@ -740,41 +744,8 @@ export class Game {
   }
 
   private rebuildBarrierLinks(): void {
-    const prevDown = new Map<string, { downTimer: number; maxDown: number }>();
-    for (const l of this.barrierLinks) {
-      if (l.downTimer > 0) prevDown.set(`${l.aId}-${l.bId}`, { downTimer: l.downTimer, maxDown: l.maxDown });
-    }
+    // Option 3: Pylons act as standard radial Rate Limiters (no solid off-grid link walls).
     this.barrierLinks = [];
-    if (this.currentMap.mechanic !== 'containment-breach') return;
-    const pylons = this.towers.filter(t => t.def.id === 'stasis' && t.hp > 0);
-    if (pylons.length < 2) return;
-    for (let i = 0; i < pylons.length; i++) {
-      for (let j = i + 1; j < pylons.length; j++) {
-        const a = pylons[i];
-        const b = pylons[j];
-        const dist = Math.hypot(a.x - b.x, a.y - b.y);
-        if (dist <= 5.05) {
-          const sa = this.towerStats(a);
-          const sb = this.towerStats(b);
-          const tier = Math.max(a.tier, b.tier);
-          const saved = prevDown.get(`${a.id}-${b.id}`) ?? prevDown.get(`${b.id}-${a.id}`);
-          this.barrierLinks.push({
-            aId: a.id,
-            bId: b.id,
-            x1: a.x + 0.5,
-            y1: a.y + 0.5,
-            x2: b.x + 0.5,
-            y2: b.y + 0.5,
-            slowFactor: Math.min(sa.slowFactor, sb.slowFactor, 0.48),
-            dps: 14 + tier * 10,
-            tier,
-            owner: a.owner,
-            downTimer: saved?.downTimer ?? 0,
-            maxDown: saved?.maxDown ?? 4.5,
-          });
-        }
-      }
-    }
   }
 
   private findBlockingBarrier(x1: number, y1: number, x2: number, y2: number, clearance = 0.24): BarrierLink | null {
@@ -1638,16 +1609,34 @@ export class Game {
     e.nx = e.cx;
     e.ny = e.cy;
     if (d <= 0) return;
+    // Strategic return: among equal-shortest BFS steps back to a Sandbox, pick the cell
+    // with the fewest nearby active defenses so carriers flank around defender lines!
+    let bestNx = e.cx;
+    let bestNy = e.cy;
+    let bestDanger = Infinity;
     for (const [dx, dy] of DIRS) {
       const nx = e.cx + dx;
       const ny = e.cy + dy;
       if (nx < 0 || ny < 0 || nx >= this.w || ny >= this.h) continue;
-      if (this.returnDist[this.idx(nx, ny)] === d - 1) {
-        e.nx = nx;
-        e.ny = ny;
-        e.ang = Math.atan2(dy, dx);
-        return;
+      if (this.returnDist[this.idx(nx, ny)] !== d - 1) continue;
+      let danger = 0;
+      const cx = nx + 0.5;
+      const cy = ny + 0.5;
+      for (const t of this.towers) {
+        if (t.hp <= 0 || (t.jammedT ?? 0) > 0 || t.def.id === 'healer') continue;
+        const dist = Math.hypot(t.x + 0.5 - cx, t.y + 0.5 - cy);
+        if (dist <= 3.0) danger += 3.5 - dist;
       }
+      if (danger < bestDanger) {
+        bestDanger = danger;
+        bestNx = nx;
+        bestNy = ny;
+      }
+    }
+    if (bestNx !== e.cx || bestNy !== e.cy) {
+      e.nx = bestNx;
+      e.ny = bestNy;
+      e.ang = Math.atan2(bestNy - e.cy, bestNx - e.cx);
     }
   }
 
@@ -1908,6 +1897,79 @@ export class Game {
         if (e.slowT <= 0) { e.slowT = 0; e.slowF = 1; }
       }
 
+      // Sandbox Breach Option 3: Universal "Zero-Day Jammer" pause-and-sacrifice!
+      // Exploiter/Martyr agents can pause ~0.8s and self-sacrifice to jam whichever nearby defense is suppressing their squad for 5s.
+      if (this.currentMap.mechanic === 'containment-breach' && !e.carryingFlag) {
+        if ((e.jamChargeT ?? 0) > 0) {
+          const target = this.towerById(e.jamTargetId ?? 0);
+          if (!target || target.hp <= 0 || (target.jammedT ?? 0) > 0) {
+            e.jamChargeT = 0;
+            e.jamTargetId = 0;
+          } else {
+            e.vx = 0;
+            e.vy = 0;
+            e.ang = turnToward(e.ang, Math.atan2(target.y + 0.5 - e.y, target.x + 0.5 - e.x), 14 * dt);
+            e.jamChargeT = Math.max(0, (e.jamChargeT ?? 0) - dt);
+            if (e.jamChargeT <= 0) {
+              // Execute Zero-Day Jammer Sacrifice!
+              e.hp = 0;
+              e.dead = true;
+              target.jammedT = 5.0;
+              this.towerVersion++;
+              const beacon = acquire<ExploitBeacon>(this.exploitBeacons, () => ({
+                active: false, x: 0, y: 0, radius: 2.3, ttl: 0, max: 3.6,
+              }));
+              Object.assign(beacon, { active: true, x: e.x, y: e.y, radius: 2.3, ttl: 3.6, max: 3.6 });
+              const ring = acquire(this.rings, () => ({ active: false, x: 0, y: 0, r: 0, ttl: 0, max: 0, color: 0 }));
+              Object.assign(ring, { active: true, x: target.x + 0.5, y: target.y + 0.5, r: 1.9, ttl: 0.45, max: 0.45, color: 0xc084fc });
+              this.spawnParticles(e.x, e.y, 8, 0xf59e0b, 2.8, 2.6);
+              this.spawnParticles(target.x + 0.5, target.y + 0.5, 10, 0xc084fc, 2.6, 2.6);
+              this.spawnPopup(target.x + 0.5, target.y + 0.15, 'ZERO-DAY JAM! (5s)', 0xc084fc, 1.35, -0.75);
+              this.emitSound('boss-phase');
+            }
+            continue;
+          }
+        } else if ((e.def.id === 'scout' || e.def.id === 'cruiser') && (e.id % 3 === 0 || e.slowT > 0)) {
+          // Only one martyr charges within 3.0 tiles so the rest of the squad keeps advancing
+          let nearbyCharger = false;
+          let nearbyAlly = false;
+          for (let oi = 0; oi < enemyCount; oi++) {
+            const o = this.enemies[oi];
+            if (o.dead || o.inSandbox || o.id === e.id) continue;
+            const d = Math.hypot(o.x - e.x, o.y - e.y);
+            if ((o.jamChargeT ?? 0) > 0 && d <= 3.2) { nearbyCharger = true; break; }
+            if (d <= 4.5) nearbyAlly = true;
+          }
+          if (!nearbyCharger && (nearbyAlly || e.slowT > 0)) {
+            let bestT: Tower | null = null;
+            let bestScore = Infinity;
+            for (const t of this.towers) {
+              if (t.hp <= 0 || (t.jammedT ?? 0) > 0 || t.def.id === 'healer') continue;
+              const d = Math.hypot(t.x + 0.5 - e.x, t.y + 0.5 - e.y);
+              if (d > 2.35) continue;
+              let alreadyTargeted = false;
+              for (let oi = 0; oi < enemyCount; oi++) {
+                const o = this.enemies[oi];
+                if (!o.dead && (o.jamChargeT ?? 0) > 0 && o.jamTargetId === t.id) { alreadyTargeted = true; break; }
+              }
+              if (alreadyTargeted) continue;
+              // Prioritize a Rate Limit Pylon if currently slowed, otherwise nearest active defense
+              const score = d - (e.slowT > 0 && t.def.id === 'stasis' ? 1.2 : 0);
+              if (score < bestScore) { bestScore = score; bestT = t; }
+            }
+            if (bestT) {
+              e.jamChargeT = 0.8;
+              e.jamMaxT = 0.8;
+              e.jamTargetId = bestT.id;
+              e.vx = 0;
+              e.vy = 0;
+              this.spawnPopup(e.x, e.y - 0.35, 'JAMMING...', 0xf59e0b, 0.75, -0.5);
+              continue;
+            }
+          }
+        }
+      }
+
       const chasingFlag =
         this.currentMap.mechanic === 'containment-breach' &&
         !!this.modelFlag &&
@@ -1993,9 +2055,14 @@ export class Game {
         continue;
       }
 
-      if (chasingFlag && activeDist[this.idx(e.nx, e.ny)] > activeDist[this.idx(e.cx, e.cy)]) {
+      const curIdx = this.idx(e.cx, e.cy);
+      const nxtIdx = this.idx(e.nx, e.ny);
+      if (
+        this.blocked[nxtIdx] === 1 ||
+        ((e.carryingFlag || chasingFlag) && activeDist[curIdx] > 0 && (activeDist[nxtIdx] < 0 || activeDist[nxtIdx] >= activeDist[curIdx]))
+      ) {
         pickStep();
-      } else if (e.nx === e.cx && e.ny === e.cy && activeDist[this.idx(e.cx, e.cy)] > 0) {
+      } else if (e.nx === e.cx && e.ny === e.cy && activeDist[curIdx] > 0) {
         pickStep();
       }
       for (let guard = 0; guard < 4 && rem > 1e-9 && !e.dead; guard++) {
@@ -2408,7 +2475,7 @@ export class Game {
     const isVolcano = this.currentMap.mechanic === 'volcano-lava-geyser';
     const isContainment = this.currentMap.mechanic === 'containment-breach';
     for (const t of this.towers) {
-      if (t.hp <= 0) continue;
+      if (t.hp <= 0 || (t.jammedT ?? 0) > 0) continue;
       if (isCyber && this.empActive && !t.boosted) continue;
       if ((isMedieval || isMars || isVolcano || isContainment) && t.def.id === 'healer') {
         const hs = this.healerStats(t);
@@ -2444,9 +2511,10 @@ export class Game {
         let bestTarget: Tower | null = null;
         let bestScore = Infinity;
         for (const other of this.towers) {
-          if (other.hp >= other.maxHp || claimed.has(other.id)) continue;
+          const needsWork = other.hp < other.maxHp || (other.jammedT ?? 0) > 0;
+          if (!needsWork || claimed.has(other.id)) continue;
           const dist = Math.hypot(other.x - t.x, other.y - t.y);
-          const hpFrac = other.hp / Math.max(1, other.maxHp);
+          const hpFrac = (other.jammedT ?? 0) > 0 ? 0.25 : other.hp / Math.max(1, other.maxHp);
           const score = hpFrac * 10 + dist * 0.25;
           if (score < bestScore) {
             bestScore = score;
@@ -2561,13 +2629,8 @@ export class Game {
       const color = hex(t.def.color);
       const interval = 1 / s.fireRate;
 
-      // Stasis / Sonar Buoy / Lawn Thumper: radial ground/sea pulse
-      // On Sandbox Breach, Stasis is the Barrier Link Pylon — it ONLY works via laser beams between 2+ linked pylons!
+      // Stasis / Sonar Buoy / Lawn Thumper / Rate Limit Pylon: radial ground/sea slow pulse
       if (s.slowDuration > 0) {
-        if (isContainment) {
-          t.cooldown = 0;
-          continue;
-        }
         let hit = 0;
         let flushedMole = false;
         const enemyCount = this.enemies.length;
@@ -3395,13 +3458,15 @@ export class Game {
           }
         }
         let target = k.targetTowerId ? this.towerById(k.targetTowerId) : null;
-        if (!target || target.hp >= target.maxHp || claimed.has(target.id)) {
+        if (!target || (target.hp >= target.maxHp && (target.jammedT ?? 0) <= 0) || claimed.has(target.id)) {
           target = null;
           let bestScore = Infinity;
           for (const t of this.towers) {
-            if (t.hp >= t.maxHp || claimed.has(t.id)) continue;
+            const needsWork = t.hp < t.maxHp || (t.jammedT ?? 0) > 0;
+            if (!needsWork || claimed.has(t.id)) continue;
             const d = Math.hypot(t.x + 0.5 - k.x, t.y + 0.5 - k.y);
-            const score = (t.hp / Math.max(1, t.maxHp)) * 10 + d * 0.25;
+            const hpFrac = (t.jammedT ?? 0) > 0 ? 0.25 : t.hp / Math.max(1, t.maxHp);
+            const score = hpFrac * 10 + d * 0.25;
             if (score < bestScore) {
               bestScore = score;
               target = t;
@@ -3428,16 +3493,24 @@ export class Game {
         }
 
         k.attackCd = Math.max(0, k.attackCd - dt);
-        if (target && dist <= 0.80 && target.hp < target.maxHp) {
-          const prevHp = target.hp;
-          const rate = k.healRate ?? 18;
-          target.hp = Math.min(target.maxHp, target.hp + rate * dt);
-          if (Math.floor(prevHp) !== Math.floor(target.hp) || (prevHp <= 0 && target.hp > 0) || target.hp >= target.maxHp) {
-            this.towerVersion++;
+        if (target && dist <= 0.85 && (target.hp < target.maxHp || (target.jammedT ?? 0) > 0)) {
+          if ((target.jammedT ?? 0) > 0) {
+            target.jammedT = Math.max(0, (target.jammedT ?? 0) - 3.5 * dt);
+            if (target.jammedT === 0) {
+              this.towerVersion++;
+              this.spawnPopup(target.x + 0.5, target.y + 0.2, 'REBOOTED!', 0x34d399);
+            }
           }
-          if (prevHp <= 0 && target.hp > 0) {
-            this.spawnPopup(target.x + 0.5, target.y + 0.2, 'ONLINE!', 0x34d399);
-            this.rebuildBarrierLinks();
+          if (target.hp < target.maxHp) {
+            const prevHp = target.hp;
+            const rate = k.healRate ?? 18;
+            target.hp = Math.min(target.maxHp, target.hp + rate * dt);
+            if (Math.floor(prevHp) !== Math.floor(target.hp) || (prevHp <= 0 && target.hp > 0) || target.hp >= target.maxHp) {
+              this.towerVersion++;
+            }
+            if (prevHp <= 0 && target.hp > 0) {
+              this.spawnPopup(target.x + 0.5, target.y + 0.2, 'ONLINE!', 0x34d399);
+            }
           }
           if (k.attackCd <= 0) {
             k.attackCd = 0.55;
@@ -3547,18 +3620,13 @@ export class Game {
       if (eb.ttl <= 0) eb.active = false;
     }
 
-    // 1. Barrier Link Pylon solid walls: tick down breached walls and restore them after ~4.5s!
-    if (this.barrierLinks.length > 0) {
-      for (const link of this.barrierLinks) {
-        if (link.downTimer > 0) {
-          link.downTimer = Math.max(0, link.downTimer - dt);
-          if (link.downTimer === 0) {
-            const mx = (link.x1 + link.x2) / 2;
-            const my = (link.y1 + link.y2) / 2;
-            const ring = acquire(this.rings, () => ({ active: false, x: 0, y: 0, r: 0, ttl: 0, max: 0, color: 0 }));
-            Object.assign(ring, { active: true, x: mx, y: my, r: 1.2, ttl: 0.35, max: 0.35, color: 0x2dd4bf });
-            this.spawnPopup(mx, my - 0.25, 'WALL RESTORED!', 0x2dd4bf, 0.9, -0.65);
-          }
+    // 1. Tick down Zero-Day Jammed defenses (5s disable, or faster when Patch Bot reboots them!)
+    for (const t of this.towers) {
+      if ((t.jammedT ?? 0) > 0) {
+        t.jammedT = Math.max(0, (t.jammedT ?? 0) - dt);
+        if (t.jammedT === 0) {
+          this.towerVersion++;
+          this.spawnPopup(t.x + 0.5, t.y + 0.2, 'REBOOTED!', 0x2dd4bf, 0.85, -0.65);
         }
       }
     }

@@ -2073,7 +2073,7 @@ describe('Ironhold Keep (medieval-frenzy) mechanics', () => {
     expect(gArc.enemies.filter(e => !e.dead && e.isSplitChild).length).toBe(2);
   });
 
-  it('Sandbox Breach CTF: solid breachable Link Walls (blocks Patch Bots too), flag-chasing outside base, untargetable sandbox, no base HP, and 4 Patch Bots cap', () => {
+  it('Sandbox Breach CTF: Rate Limit radial slow, Zero-Day Jammer pause-and-sacrifice, strategic return pathing around defender wall, flag-chasing, and 4 Patch Bots cap', () => {
     const g = newGame(2);
     const idx = g.data.maps.findIndex(m => m.id === 'sandbox-breach');
     expect(idx).toBeGreaterThanOrEqual(0);
@@ -2088,15 +2088,7 @@ describe('Ironhold Keep (medieval-frenzy) mechanics', () => {
     expect(g.tryPlace(0, 'healer', 15, 4).ok).toBe(true);
     expect(g.tryPlace(0, 'healer', 16, 4)).toMatchObject({ ok: false, reason: 'healer-limit' });
 
-    // 2. Barrier Link Pylon only forms a solid wall when 2+ are within 5 squares
-    expect(g.tryPlace(0, 'stasis', 12, 6).ok).toBe(true);
-    expect(g.barrierLinks.length).toBe(0);
-    expect(g.tryPlace(0, 'stasis', 12, 10).ok).toBe(true); // 4 squares apart -> linked!
-    expect(g.barrierLinks.length).toBe(1);
-    expect(g.tryPlace(0, 'stasis', 20, 10).ok).toBe(true); // 8 squares away -> no extra link
-    expect(g.barrierLinks.length).toBe(1);
-
-    // 3. Sandbox bounce: freshly spawned agents start inSandbox (untargetable), then breach out
+    // 2. Sandbox bounce: freshly spawned agents start inSandbox (untargetable), then breach out
     expect(g.tryPlace(0, 'pulse', 5, 2).ok).toBe(true);
     const guard = g.towers[g.towers.length - 1];
     g.launchWave();
@@ -2110,56 +2102,57 @@ describe('Ironhold Keep (medieval-frenzy) mechanics', () => {
     run(g, 2.2);
     expect(firstAgent.inSandbox).toBe(false);
 
-    // 4. Solid Link Wall: attacker hitting it sacrifices itself to bring wall down for 4.5s, letting friend pass; then wall re-appears!
+    // 3. Rate Limit Pylon slows normally (no solid link walls) AND Zero-Day Jammer pauses ~0.8s then sacrifices to jam tower for 5s!
+    expect(g.tryPlace(0, 'stasis', 12, 8).ok).toBe(true);
+    const pylon = g.towers[g.towers.length - 1];
+    expect(g.barrierLinks.length).toBe(0);
     g.spawners = [];
-    const sacrificer = makeEnemy(g, 9985, 'cruiser', 12.15, 8.0, { hp: 500, maxHp: 500, cx: 12, cy: 8, nx: 13, ny: 8 });
-    const friend = makeEnemy(g, 9986, 'scout', 11.4, 8.0, { hp: 200, maxHp: 200, cx: 11, cy: 8, nx: 12, ny: 8 });
-    g.enemies = [sacrificer, friend];
-    run(g, 0.25);
-    expect(sacrificer.dead).toBe(true); // self-sacrificed to drop the wall!
-    expect(g.barrierLinks[0].downTimer).toBeGreaterThan(3.5);
-    run(g, 0.8);
-    expect(friend.x).toBeGreaterThan(12.6); // friend passed cleanly through the downed wall!
-    // Advance until wall restores
-    run(g, 4.0);
-    expect(g.barrierLinks[0].downTimer).toBe(0);
+    const martyr = makeEnemy(g, 9990, 'cruiser', 11.2, 8.5, { hp: 500, maxHp: 500, cx: 11, cy: 8, nx: 12, ny: 8 });
+    const ally = makeEnemy(g, 9991, 'scout', 10.2, 8.5, { hp: 200, maxHp: 200, cx: 10, cy: 8, nx: 11, ny: 8 });
+    g.enemies = [martyr, ally];
+    pylon.cooldown = 0.01;
+    g.step(1 / 60); // pylon slows & martyr begins 0.8s jam charge!
+    expect((martyr.jamChargeT ?? 0)).toBeGreaterThan(0);
+    expect(martyr.vx).toBe(0); // paused while charging!
+    run(g, 0.9);
+    expect(martyr.dead).toBe(true); // self-sacrificed!
+    expect((pylon.jammedT ?? 0)).toBeGreaterThan(3.5); // pylon jammed for ~5s!
 
-    // 5. Solid Link Wall blocks even Patch Bots (cannot cross straight through solid beam at x=12.5, y=6.5..10.5)
-    g.enemies = [makeEnemy(g, 9987, 'cruiser', 6.5, 13.5, { hp: 5000, maxHp: 5000, cx: 6, cy: 13, nx: 7, ny: 13 })];
-    g.modelFlag!.state = 'dropped';
-    g.modelFlag!.x = 13.4;
-    g.modelFlag!.y = 8.5;
-    const bot = g.knights.find(k => k.active && k.kind === 'healer');
-    if (bot) {
-      bot.x = 12.1;
-      bot.y = 8.5;
-      g.step(1 / 60);
-      expect(bot.x).toBeLessThan(12.5); // did NOT pass straight through solid wall!
-    }
-
-    // 6. When flag is outside defenders' base (dropped), attackers chase the flag instead of going to the Model Hub
-    const chaser = makeEnemy(g, 9988, 'scout', 18.5, 8.5, { hp: 200, maxHp: 200, cx: 18, cy: 8, nx: 19, ny: 8 });
-    g.enemies = [chaser];
-    g.modelFlag!.state = 'dropped';
-    g.modelFlag!.x = 15.5;
-    g.modelFlag!.y = 8.5;
-    run(g, 0.6);
-    expect(chaser.x).toBeLessThan(18.0); // turned LEFT toward the dropped flag instead of right toward Model Hub (x=25)!
-
-    // 7. No base HP at Model Hub; only way attackers win is returning the Flag to a Sandbox!
-    const startLives = g.lives;
-    const dummyAtHub = makeEnemy(g, 9989, 'scout', 25.5, 7.5, { hp: 100, maxHp: 100, cx: 25, cy: 7, nx: 25, ny: 7 });
-    g.enemies = [dummyAtHub];
-    run(g, 0.1);
-    expect(g.lives).toBe(startLives); // reaching Hub while flag is elsewhere NEVER damages base!
-    expect(g.over).toBeNull();
-
-    // Carrying the flag back into a Sandbox immediately ends the match in loss!
-    const carrier = makeEnemy(g, 9990, 'scout', 3.5, 7.5, { hp: 100, maxHp: 100, cx: 3, cy: 7, nx: 3, ny: 7 });
+    // 4. Returning flag carrier routes around a vertical line of defenders (never gets stuck!)
+    expect(g.tryPlace(0, 'pulse', 18, 6).ok).toBe(true);
+    expect(g.tryPlace(0, 'pulse', 18, 7).ok).toBe(true);
+    expect(g.tryPlace(0, 'pulse', 18, 8).ok).toBe(true);
+    expect(g.tryPlace(0, 'pulse', 18, 9).ok).toBe(true);
+    const carrier = makeEnemy(g, 9992, 'cruiser', 19.5, 7.5, { hp: 5000, maxHp: 5000, cx: 19, cy: 7, nx: 18, ny: 7 });
     carrier.carryingFlag = true;
     g.modelFlag!.state = 'carried-enemy';
     g.modelFlag!.carrierId = carrier.id;
     g.enemies = [carrier];
+    run(g, 6.5);
+    expect(carrier.x).toBeLessThan(18.0); // routed cleanly around the vertical line of defenders!
+
+    // 5. When flag is outside defenders' base (dropped), attackers chase the flag instead of going to the Model Hub
+    const chaser = makeEnemy(g, 9993, 'scout', 22.5, 11.5, { hp: 200, maxHp: 200, cx: 22, cy: 11, nx: 23, ny: 11 });
+    g.enemies = [chaser];
+    g.modelFlag!.state = 'dropped';
+    g.modelFlag!.x = 19.5;
+    g.modelFlag!.y = 11.5;
+    run(g, 0.6);
+    expect(chaser.x).toBeLessThan(22.0); // turned LEFT toward the dropped flag!
+
+    // 6. No base HP at Model Hub; only way attackers win is returning the Flag to a Sandbox!
+    const startLives = g.lives;
+    const dummyAtHub = makeEnemy(g, 9994, 'scout', 25.5, 7.5, { hp: 100, maxHp: 100, cx: 25, cy: 7, nx: 25, ny: 7 });
+    g.enemies = [dummyAtHub];
+    run(g, 0.1);
+    expect(g.lives).toBe(startLives);
+    expect(g.over).toBeNull();
+
+    const scorer = makeEnemy(g, 9995, 'scout', 3.5, 7.5, { hp: 100, maxHp: 100, cx: 3, cy: 7, nx: 3, ny: 7 });
+    scorer.carryingFlag = true;
+    g.modelFlag!.state = 'carried-enemy';
+    g.modelFlag!.carrierId = scorer.id;
+    g.enemies = [scorer];
     run(g, 0.1);
     expect(g.over).toBe('lost');
   });
