@@ -2058,7 +2058,7 @@ export class Game {
       const curIdx = this.idx(e.cx, e.cy);
       const nxtIdx = this.idx(e.nx, e.ny);
       if (
-        this.blocked[nxtIdx] === 1 ||
+        this.towerAt[nxtIdx] !== null ||
         ((e.carryingFlag || chasingFlag) && activeDist[curIdx] > 0 && (activeDist[nxtIdx] < 0 || activeDist[nxtIdx] >= activeDist[curIdx]))
       ) {
         pickStep();
