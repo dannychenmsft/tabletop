@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  adaptLayout, BOARD, boardCellCenter, boardCellSize, boardLocalToWorld, BUTTON_IDS, CELL, cellAt, CORNER_SCALE, creditChipRect, cyclePlayersLayout, cycleScreenLayout, DOCK_H, DOCK_W,
+  adaptLayout, BOARD, boardCellCenter, boardCellSize, boardLocalToWorld, BUTTON_IDS, CELL, cellAt, controllerLegendRect, CORNER_SCALE, creditChipRect, cyclePlayersLayout, cycleScreenLayout, DOCK_H, DOCK_W,
   dockPolygon, dockToWorld, dockUp, hitCreditChip, hitDockBody, hitDockSlot, hitHudButton, hitMapDropdownItem, hitRadialButton,
-  hitSettingsButton, hitSummaryButton, HUD_BUTTON_IDS, inRect, isPhoneLayout, LAYOUTS, layoutsForPlayers, mapDropdownItemRects, mapDropdownRect, nextSoloDockSide, PHONE_SETTINGS, polygonsOverlap, RADIAL_BTN_R,
+  hitSettingsButton, hitSummaryButton, HUD_BUTTON_IDS, inRect, isPhoneLayout, laptopLayoutId, LAYOUTS, layoutsForPlayers, mapDropdownItemRects, mapDropdownRect, nextSoloDockSide, PHONE_SETTINGS, polygonsOverlap, RADIAL_BTN_R,
   radialButtons, rectPolygon, rectsOverlap, selectPlayersLayout, SETTINGS_BUTTON_IDS, settingsButtonRects, settingsPanelRect, slotRect, SOLO_DOCK_SIDES,
   SUMMARY_BUTTON_IDS, summaryButtonRects, summaryCardRect, TURRET_ORDER, Viewport, WORLD_H, WORLD_W, worldToBoardLocal,
   worldToDock,
@@ -151,10 +151,11 @@ describe('rotation-aware dock layout', () => {
     }
   });
 
-  it('all 9 layouts (1P..4P) are present in LAYOUTS', () => {
+  it('all 13 layouts (9 touch + 4 upright laptop/controller) are present in LAYOUTS, laptop entries last', () => {
     expect(LAYOUTS.map(l => l.id)).toEqual([
       '2p-opposing', '2p-phone', '1p-base', '1p-phone',
       '3p-edges', '3p-2v1', '4p-edges', '4p-2x2', '4p-corners',
+      '1p-laptop', '2p-laptop', '3p-laptop', '4p-laptop',
     ]);
   });
 
@@ -249,8 +250,13 @@ describe('rotation-aware dock layout', () => {
         }
       });
 
-      it('dock "up" points toward the board', () => {
+      it(L.upright ? 'upright laptop docks are unrotated (read from one side of the screen)' : 'dock "up" points toward the board', () => {
         for (const d of L.docks) {
+          if (L.upright) {
+            expect(d.rot).toBe(0);
+            expect(dockUp(d).y).toBeLessThan(0);
+            continue;
+          }
           const up = dockUp(d);
           const toBoard = { x: L.board.x + L.board.w / 2 - d.cx, y: L.board.y + L.board.h / 2 - d.cy };
           expect(up.x * toBoard.x + up.y * toBoard.y).toBeGreaterThan(0);
@@ -380,9 +386,10 @@ describe('hud + viewport', () => {
     idx = cyclePlayersLayout(idx);
     expect(LAYOUTS[idx].playerCount).toBe(1);
 
-    // Phone preference is preserved between 1P and 2P
+    // Phone preference is preserved between 1P and 2P; Screen continues phone -> laptop -> tabletop
     const p2Phone = LAYOUTS.findIndex(l => l.id === '2p-phone');
-    expect(LAYOUTS[cycleScreenLayout(p2Phone)].id).toBe('2p-opposing');
+    expect(LAYOUTS[cycleScreenLayout(p2Phone)].id).toBe('2p-laptop');
+    expect(LAYOUTS[cycleScreenLayout(cycleScreenLayout(p2Phone))].id).toBe('2p-opposing');
     const p1Phone = LAYOUTS.findIndex(l => l.id === '1p-phone');
     expect(LAYOUTS[cyclePlayersLayout(p1Phone)].id).toBe('2p-phone');
 
@@ -600,4 +607,88 @@ describe('settings modal geometry', () => {
       });
     });
   }
+});
+
+describe('upright laptop (controller) layouts', () => {
+  const SIZES: [number, number][] = [[1280, 800], [1366, 768], [1440, 900], [1536, 864], [1920, 1080], [1500, 1000], [1024, 768], [2560, 1600]];
+
+  it('adapt to common laptop screens with seats fixed, square cells and no dock/board/HUD/legend overlap', () => {
+    for (const count of [1, 2, 3, 4] as const) {
+      const base = LAYOUTS[LAYOUTS.findIndex(l => l.id === laptopLayoutId(count))];
+      expect(base.upright).toBe(true);
+      expect(base.playerCount).toBe(count);
+      for (const [sw, sh] of SIZES) {
+        const L = adaptLayout(base, sw, sh);
+        const tag = `${count}P ${sw}x${sh}`;
+        const { cw, ch } = boardCellSize(L.board, false);
+        expect(cw, tag).toBeCloseTo(ch, 9);
+        expect(cw, tag).toBeGreaterThanOrEqual(32);
+        expect(L.board.x).toBeGreaterThanOrEqual(0);
+        expect(L.board.y).toBeGreaterThanOrEqual(0);
+        expect(L.board.x + L.board.w, tag).toBeLessThanOrEqual(L.stageW);
+        expect(L.board.y + L.board.h, tag).toBeLessThanOrEqual(L.stageH);
+        const hud = HUD_BUTTON_IDS.map(id => L.hudButtons[id]);
+        const legend = controllerLegendRect(L);
+        const blocks = [rectPolygon(L.board), ...hud.map(rectPolygon), ...(legend ? [rectPolygon(legend)] : [])];
+        for (const r of [...hud, ...(legend ? [legend] : [])]) {
+          expect(r.x, tag).toBeGreaterThanOrEqual(0);
+          expect(r.y, tag).toBeGreaterThanOrEqual(0);
+          expect(r.x + r.w, tag).toBeLessThanOrEqual(L.stageW);
+          expect(r.y + r.h, tag).toBeLessThanOrEqual(L.stageH);
+        }
+        for (let i = 0; i < blocks.length; i++) {
+          for (let j = i + 1; j < blocks.length; j++) expect(polygonsOverlap(blocks[i], blocks[j]), `${tag} block ${i}/${j}`).toBe(false);
+        }
+        expect(L.docks.map(d => d.player)).toEqual(Array.from({ length: count }, (_, i) => i));
+        L.docks.forEach((d, i) => {
+          expect(d.rot).toBe(0);
+          for (const c of dockPolygon(d)) {
+            expect(c.x, tag).toBeGreaterThanOrEqual(-1e-6);
+            expect(c.y, tag).toBeGreaterThanOrEqual(-1e-6);
+            expect(c.x, tag).toBeLessThanOrEqual(L.stageW + 1e-6);
+            expect(c.y, tag).toBeLessThanOrEqual(L.stageH + 1e-6);
+          }
+          for (const b of blocks) expect(polygonsOverlap(dockPolygon(d), b), `${tag} dock ${i}`).toBe(false);
+          for (let j = i + 1; j < L.docks.length; j++) expect(polygonsOverlap(dockPolygon(d), dockPolygon(L.docks[j])), tag).toBe(false);
+        });
+        // Seats never move as players join: P1 top-left, P2 top-right, P3 bottom-left, P4 bottom-right.
+        const mid = L.board.x + L.board.w / 2;
+        for (const d of L.docks) {
+          expect(d.cx < mid, `${tag} P${d.player + 1} side`).toBe(d.player % 2 === 0);
+          expect(d.cy < L.board.y, `${tag} P${d.player + 1} band`).toBe(d.player < 2);
+          if (d.player >= 2) expect(d.cy).toBeGreaterThan(L.board.y + L.board.h);
+        }
+        // Settings and summary stay usable on the adapted board.
+        const panel = settingsPanelRect(L);
+        expect(panel.x).toBeGreaterThanOrEqual(L.board.x);
+        expect(panel.y, tag).toBeGreaterThanOrEqual(L.board.y);
+        expect(panel.x + panel.w).toBeLessThanOrEqual(L.board.x + L.board.w);
+        expect(panel.y + panel.h, tag).toBeLessThanOrEqual(L.board.y + L.board.h);
+        const card = summaryCardRect(L);
+        for (const id of SUMMARY_BUTTON_IDS) {
+          const r = summaryButtonRects(L)[id];
+          expect(r.x).toBeGreaterThanOrEqual(card.x);
+          expect(r.x + r.w).toBeLessThanOrEqual(card.x + card.w + 1e-6);
+          expect(hitSummaryButton(L, r.x + r.w / 2, r.y + r.h / 2, true)).toBe(id);
+        }
+      }
+    }
+  });
+
+  it('Players keeps the laptop arrangement and Screen reaches Laptop for every count, then wraps', () => {
+    const lap4 = LAYOUTS.findIndex(l => l.id === '4p-laptop');
+    for (const count of [1, 2, 3] as const) {
+      expect(LAYOUTS[selectPlayersLayout(lap4, count)].id).toBe(laptopLayoutId(count));
+    }
+    for (const count of [1, 2, 3, 4] as const) {
+      const ids = layoutsForPlayers(count).map(l => l.id);
+      expect(ids[ids.length - 1]).toBe(laptopLayoutId(count));
+      const lap = LAYOUTS.findIndex(l => l.id === laptopLayoutId(count));
+      expect(LAYOUTS[cycleScreenLayout(lap)].id).toBe(ids[0]);
+    }
+    expect(LAYOUTS[cycleScreenLayout(LAYOUTS.findIndex(l => l.id === '4p-corners'))].id).toBe('4p-laptop');
+    // Touch layouts keep their previous Players preferences.
+    expect(LAYOUTS[selectPlayersLayout(LAYOUTS.findIndex(l => l.id === '1p-base'), 4)].id).toBe('4p-edges');
+    expect(LAYOUTS[selectPlayersLayout(LAYOUTS.findIndex(l => l.id === '2p-opposing'), 1)].id).toBe('1p-base');
+  });
 });

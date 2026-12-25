@@ -2,7 +2,8 @@
 // underlying state changes (map/towers/route), and sprites, radials, popups, and chips are pooled.
 import { Application, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import type { Game } from './sim/game';
-import type { InputController } from './input';
+import { reasonText, type InputController } from './input';
+import type { GamepadRouter, PadPlayer } from './gamepad';
 import { DIFFICULTIES, type MapTheme } from './types';
 import { hex } from './data';
 import { scoreLines, type ScoreResult } from './scores';
@@ -10,7 +11,7 @@ import { formatWaveName, getTheater, type TheaterTheme, type ThemeId } from './t
 import { buildMilitaryTextures, type MilitaryTextureSet } from './militarySprites';
 import { buildTheaterTextures, type TheaterTextureSet } from './theaterSprites';
 import {
-  activeTurretOrder, boardCellCenter, boardCellSize, boardLocalToWorld, CELL, creditChipRect, dockToWorld, GRID_H, GRID_W, HUD_BUTTON_IDS, isPhoneLayout,
+  activeTurretOrder, boardCellCenter, boardCellSize, boardLocalToWorld, CELL, controllerLegendRect, creditChipRect, dockToWorld, GRID_H, GRID_W, HUD_BUTTON_IDS, isPhoneLayout,
   mapDropdownItemRects, mapDropdownRect, PHONE_SETTINGS, RADIAL_BTN_R, RADIAL_RADIUS, radialButtons, SETTINGS_BUTTON_IDS,
   settingsButtonRects, settingsPanelRect, slotRect, SUMMARY_BUTTON_IDS,
   summaryButtonRects, summaryCardRect,
@@ -286,6 +287,12 @@ export class Renderer {
   private settingsLayer = new Container();
   private fxTextLayer = new Container();
   private toastLayer = new Container();
+  private pads: GamepadRouter | null = null;
+  private padG = new Graphics();
+  private padTextLayer = new Container();
+  private padFocusG = new Graphics();
+  private padTexts: Text[] = [];
+  private padTextIdx = 0;
 
   private milTex: MilitaryTextureSet;
   private theaterTex: Record<'naval' | 'mars' | 'medieval' | 'kitchen' | 'lawn' | 'cyber' | 'volcano' | 'biolab' | 'office' | 'zoo' | 'arcade' | 'containment', TheaterTextureSet>;
@@ -396,8 +403,8 @@ export class Renderer {
     );
     this.world.addChild(
       this.stageBg, this.boardRoot, this.onMapHudLayer, this.ghostG,
-      this.dockLayer, this.radialLayer, this.hudLayer,
-      this.settingsLayer, this.fxTextLayer, this.toastLayer,
+      this.dockLayer, this.radialLayer, this.padG, this.padTextLayer, this.hudLayer,
+      this.settingsLayer, this.padFocusG, this.fxTextLayer, this.toastLayer,
     );
     app.stage.addChild(this.world);
     this.buildEnemyTextures();
@@ -1744,6 +1751,7 @@ export class Renderer {
     this.updateStats(dtSec);
     this.updateBossBar();
     this.updateBanner();
+    this.drawPads();
     for (const t of this.toasts) {
       if (t.ttl <= 0) continue;
       t.ttl -= dtSec;
@@ -2981,6 +2989,217 @@ export class Renderer {
     for (let i = idx; i < this.radialPool.length; i++) {
       this.radialPool[i].container.visible = false;
     }
+  }
+
+  /** Draws controller cursors, previews, menus and focus outlines from the GamepadRouter (read-only). */
+  setControllers(pads: GamepadRouter | null): void { this.pads = pads; }
+
+  private padText(text: string, size: number, fill: number, x: number, y: number, ax = 0, ay = 0, rot = 0): Text {
+    let t = this.padTexts[this.padTextIdx];
+    if (!t) {
+      t = mkText('', size, fill, { bold: true });
+      this.padTexts.push(t);
+      this.padTextLayer.addChild(t);
+    }
+    this.padTextIdx++;
+    t.visible = true;
+    if (t.text !== text) t.text = text;
+    if (t.style.fontSize !== size) { t.style.fontSize = size; t.style.lineHeight = Math.round(size * 1.3); }
+    if (t.style.fill !== fill) t.style.fill = fill;
+    t.anchor.set(ax, ay);
+    t.position.set(x, y);
+    t.rotation = rot;
+    t.scale.set(1);
+    return t;
+  }
+
+  private turretShortName(id: string): string {
+    return this.theme().turrets[id]?.shortName ?? SHORT_TURRET_NAME[id] ?? this.game.turretById.get(id)?.name ?? id;
+  }
+
+  private drawPads(): void {
+    const g = this.padG.clear();
+    const fg = this.padFocusG.clear();
+    this.padTextIdx = 0;
+    const pads = this.pads;
+    if (pads) {
+      const l = this.getLayout();
+      const board = l.board;
+      const theme = this.theme();
+      const over = this.game.over !== null;
+      const modal = this.input.settingsOpen || over;
+      const host = pads.host;
+      const anyJoined = pads.players.some(p => p.joined);
+      const order = activeTurretOrder(this.game.currentMap.mechanic);
+
+      for (const pl of pads.players) {
+        if (!pl.joined) continue;
+        const col = PLAYER_COLORS[pl.player] ?? C.cyan;
+        const dock = l.docks.find(d => d.player === pl.player);
+        if (dock) {
+          const fs = 11 * dock.scale;
+          const at = dockToWorld(dock, 214, 15);
+          const status = !pl.connected ? 'Pad lost · press A' : pl.player === host ? '🎮 Pad · host' : '🎮 Pad';
+          this.padText(status, fs, pl.connected ? col : C.coral, at.x, at.y, 0.5, 0.5, dock.rot);
+          const si = order.indexOf(pl.turretId);
+          if (si >= 0 && pl.connected) {
+            const r = slotRect(si, order.length);
+            const pts = [dockToWorld(dock, r.x - 3, r.y - 3), dockToWorld(dock, r.x + r.w + 3, r.y - 3),
+              dockToWorld(dock, r.x + r.w + 3, r.y + r.h + 3), dockToWorld(dock, r.x - 3, r.y + r.h + 3)];
+            g.poly(pts.flatMap(p => [p.x, p.y])).stroke({ width: 3.5, color: col, alpha: 0.95 });
+          }
+        }
+        if (!pl.connected || modal || !pads.isActive(pl)) continue;
+        this.drawPadCursor(g, pl, col, l);
+      }
+      // Labels/menus go after every cursor so overlapping cursors keep readable text.
+      const stack = new Map<string, number>();
+      for (const pl of pads.players) {
+        if (!pl.joined || !pl.connected || modal || !pads.isActive(pl)) continue;
+        const key = `${pl.cursor.x},${pl.cursor.y}`;
+        const n = stack.get(key) ?? 0;
+        stack.set(key, n + 1);
+        this.drawPadLabel(g, pl, PLAYER_COLORS[pl.player] ?? C.cyan, l, n);
+      }
+      for (const pl of pads.players) {
+        if (pl.menu && pl.connected && !modal && pads.isActive(pl)) this.drawPadMenu(g, pl, PLAYER_COLORS[pl.player] ?? C.cyan, l);
+      }
+
+      if (host !== null) {
+        const hc = PLAYER_COLORS[host] ?? C.cyan;
+        let focus: Rect | null = null;
+        if (this.input.settingsOpen) {
+          if (this.input.mapDropdownOpen && pads.mapFocus !== null) focus = mapDropdownItemRects(l, this.game.maps.length)[pads.mapFocus] ?? null;
+          else if (!this.input.mapDropdownOpen && pads.settingsFocus) focus = settingsButtonRects(l)[pads.settingsFocus];
+        } else if (over && pads.summaryFocus) {
+          focus = summaryButtonRects(l)[pads.summaryFocus];
+        }
+        if (focus) {
+          fg.roundRect(focus.x - 4, focus.y - 4, focus.w + 8, focus.h + 8, 10).stroke({ width: 3.5, color: hc, alpha: 0.95 });
+          fg.roundRect(focus.x - 7, focus.y - 7, focus.w + 14, focus.h + 14, 12).stroke({ width: 1.5, color: hc, alpha: 0.4 });
+        }
+      }
+
+      const legend = anyJoined ? controllerLegendRect(l) : null;
+      if (legend) this.drawPadLegend(g, legend, theme.panelBg, host);
+
+      let hint = '';
+      if (pads.api === 'error') hint = 'Controller API unavailable in this browser';
+      else if (pads.unsupportedPads() > 0 && pads.pendingPads() === 0 && !anyJoined) hint = 'Controller not supported: needs standard (Xbox) mapping';
+      else if (pads.pendingPads() > 0) {
+        hint = pads.untouched || pads.mode === 'fixed' || pads.players.some(p => p.joined && !p.connected)
+          ? 'Controller detected: press A to join'
+          : 'Controller detected: press A to fill an open seat';
+      }
+      if (hint) {
+        const t = this.padText(hint, 13, C.ice, board.x + board.w / 2, board.y + board.h - 20, 0.5, 0.5);
+        g.roundRect(t.x - t.width / 2 - 12, t.y - 14, t.width + 24, 28, 12).fill({ color: theme.panelBg, alpha: 0.9 }).stroke({ width: 1.5, color: C.cyan, alpha: 0.8 });
+      }
+    }
+    for (let i = this.padTextIdx; i < this.padTexts.length; i++) this.padTexts[i].visible = false;
+  }
+
+  private drawPadCursor(g: Graphics, pl: PadPlayer, col: number, l: LayoutDef): void {
+    const board = l.board;
+    const rot = !!l.boardRotated;
+    const { cw, ch } = boardCellSize(board, rot);
+    const { x: cx, y: cy } = boardCellCenter(board, pl.cursor.x, pl.cursor.y, rot);
+    const tower = this.game.towerAt[this.game.idx(pl.cursor.x, pl.cursor.y)];
+    const theme = this.theme();
+    if (!tower && !pl.menu) {
+      const def = this.game.turretById.get(pl.turretId);
+      const ok = !!pl.preview?.ok;
+      if (def) {
+        g.ellipse(cx, cy, def.range * cw, def.range * ch).fill({ color: col, alpha: 0.06 }).stroke({ width: 1.5, color: col, alpha: 0.5 });
+        drawIcon(g, pl.turretId, cx, cy, Math.min(cw, ch) * 0.32, this.turretColor(pl.turretId), ok ? 0.85 : 0.45, -Math.PI / 2, theme.id);
+      }
+      g.rect(cx - cw / 2, cy - ch / 2, cw, ch).fill({ color: ok ? C.mint : C.coral, alpha: 0.2 });
+    } else if (tower) {
+      const range = this.game.towerStats(tower).range;
+      g.ellipse(cx, cy, range * cw, range * ch).stroke({ width: 1.2, color: col, alpha: 0.4 });
+    }
+    // Corner brackets in the player's colour, slightly outside the cell.
+    const hw = cw / 2 + 4, hh = ch / 2 + 4, k = Math.min(cw, ch) * 0.38;
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+      const x = cx + sx * hw, y = cy + sy * hh;
+      g.moveTo(x - sx * k, y).lineTo(x, y).lineTo(x, y - sy * k);
+    }
+    g.stroke({ width: 4, color: col, alpha: 1, cap: 'round', join: 'round' });
+  }
+
+  private drawPadLabel(g: Graphics, pl: PadPlayer, col: number, l: LayoutDef, stackIdx: number): void {
+    const board = l.board;
+    const rot = !!l.boardRotated;
+    const { ch } = boardCellSize(board, rot);
+    const { x: cx, y: cy } = boardCellCenter(board, pl.cursor.x, pl.cursor.y, rot);
+    const tower = this.game.towerAt[this.game.idx(pl.cursor.x, pl.cursor.y)];
+    const label = `P${pl.player + 1}`;
+    let line: string;
+    let warn = '';
+    if (tower) {
+      line = tower.owner === pl.player ? `${label} · A: manage ${this.turretShortName(tower.def.id)}` : `${label} · P${tower.owner + 1}'s tower`;
+    } else {
+      const cost = this.game.turretById.get(pl.turretId)?.cost ?? 0;
+      line = `${label} · ${this.turretShortName(pl.turretId)} ${cost} cr`;
+      if (pl.preview && !pl.preview.ok) warn = reasonText(pl.preview.reason, this.game.currentMap.theme);
+    }
+    const text = warn ? `${line}\n${warn}` : line;
+    const above = cy - ch / 2 - 10 - stackIdx * 34;
+    const below = cy + ch / 2 + 10 + stackIdx * 34;
+    const flip = above - (warn ? 34 : 18) < board.y;
+    const t = this.padText(text, 11.5, C.ice, cx, flip ? below : above, 0.5, flip ? 0 : 1);
+    const minX = 4 + t.width / 2 + 6, maxX = l.stageW - 4 - t.width / 2 - 6;
+    t.x = Math.max(minX, Math.min(maxX, t.x));
+    const top = flip ? t.y : t.y - t.height;
+    g.roundRect(t.x - t.width / 2 - 6, top - 3, t.width + 12, t.height + 6, 7)
+      .fill({ color: this.theme().panelBg, alpha: 0.9 }).stroke({ width: 1.5, color: warn ? C.coral : col, alpha: 0.9 });
+  }
+
+  private drawPadMenu(g: Graphics, pl: PadPlayer, col: number, l: LayoutDef): void {
+    const pads = this.pads!;
+    const m = pl.menu!;
+    const items = pads.menuItems(pl);
+    if (!items.length) return;
+    const board = l.board;
+    const rot = !!l.boardRotated;
+    const { cw } = boardCellSize(board, rot);
+    const { x: cx, y: cy } = boardCellCenter(board, pl.cursor.x, pl.cursor.y, rot);
+    const tower = m.kind === 'share' ? null : this.game.towerById(m.towerId);
+    const title = m.kind === 'share'
+      ? `P${pl.player + 1} · Share credits`
+      : m.kind === 'sell-confirm' ? `P${pl.player + 1} · Sell this tower?`
+        : `P${pl.player + 1} · ${tower ? `${this.turretShortName(tower.def.id)} T${tower.tier + 1}` : 'Tower'}`;
+    const rowH = 25, w = 236, h = 30 + items.length * rowH + 22;
+    let x = cx + cw / 2 + 12;
+    if (x + w > l.stageW - 4) x = cx - cw / 2 - 12 - w;
+    x = Math.max(4, Math.min(l.stageW - w - 4, x));
+    const y = Math.max(4, Math.min(l.stageH - h - 4, cy - h / 2));
+    g.roundRect(x, y, w, h, 10).fill({ color: this.theme().panelBg, alpha: 0.97 }).stroke({ width: 2.5, color: col, alpha: 0.95 });
+    this.padText(title, 13, col, x + 10, y + 7);
+    items.forEach((it, i) => {
+      const ry = y + 30 + i * rowH;
+      const focused = it.id === m.focus;
+      if (focused) g.roundRect(x + 6, ry, w - 12, rowH - 3, 6).fill({ color: col, alpha: 0.28 }).stroke({ width: 2, color: col, alpha: 0.95 });
+      this.padText(`${focused ? '▶ ' : '   '}${it.label}`, 12.5, it.enabled ? C.ice : 0x7c8b9b, x + 12, ry + (rowH - 3) / 2, 0, 0.5);
+    });
+    this.padText('A select · B back · D-pad move', 10.5, 0xa9bccb, x + 10, y + h - 17);
+  }
+
+  private drawPadLegend(g: Graphics, r: Rect, panelBg: number, host: number | null): void {
+    const lines = [
+      'CONTROLLER',
+      'Stick / D-pad  move cursor',
+      'LB / RB  choose tower',
+      'A  build · manage own tower',
+      'B  back      Y  share credits',
+      'X  next wave   Menu  pause',
+      `View  settings (P${(host ?? 0) + 1})`,
+    ];
+    const size = Math.max(8, Math.min(12.5, (r.h - 14) / (lines.length * 1.3)));
+    g.roundRect(r.x, r.y, r.w, r.h, 10).fill({ color: panelBg, alpha: 0.85 }).stroke({ width: 1.5, color: C.cyan, alpha: 0.55 });
+    const t = this.padText(lines.join('\n'), size, C.ice, r.x + r.w / 2, r.y + r.h / 2, 0.5, 0.5);
+    const fit = Math.min(1, (r.w - 14) / Math.max(1, t.width), (r.h - 10) / Math.max(1, t.height));
+    t.scale.set(fit);
   }
 
   private updateDocks(): void {

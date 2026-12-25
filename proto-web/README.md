@@ -90,6 +90,81 @@ Layout order: **2P opposing → 2P phone → 1P base side → 1P phone → 4P ed
 4P 2×2 → 4P corners**. Portrait startup selects 2P phone; solo layouts use adjusted
 single-player balance. Docks and hit tests scale/rotate together.
 
+## Xbox controllers (laptop)
+
+Up to four Xbox (or other **standard-mapping**) controllers can play on one laptop
+without touch. Each player gets an upright dock (P1 top-left, P2 top-right, P3
+bottom-left, P4 bottom-right), plus a labelled grid cursor in their color with range
+and legality preview, their selected tower and cost, and their wallet.
+
+**Setup (automatic; no URL flag needed).** Open the game and click the page or press a
+key once. Browsers only report a controller after a button press while the page has
+focus. Controller input is not a browser user activation; click or press a key to
+enable audio and best-effort wake lock. Use the onscreen Fullscreen button to enter
+fullscreen. A controller that has not pressed A
+changes nothing, and touch/mouse startup stays the same.
+Pressing **A** joins the lowest free seat. That press never builds. If the current run
+is still untouched, each join or disconnect switches to the upright `Np laptop` layout
+and resets the empty run to N = number of joined controllers (1–4; at least 1 seat even
+when all disconnect). A middle disconnect renumbers later controllers to close the gap,
+with a toast such as "P3 is now P2". The map and difficulty are kept. Untouched means no
+placement, upgrade, sell, repair, credit transfer, wave launch, bounty, or stress setup
+since the last reset. Once anything happens, the run stays touched until a reset, even if
+you later sell or give the credits back. After that, seats are never renumbered, and
+controllers never change the player count or reset progress. A new controller can only
+fill an empty or disconnected seat within the current count. To add players, use
+Settings → Reset and join again. `?controllers=N` (N = 1–4) is an optional override: it
+starts in `Np laptop` with the count fixed and seats never renumbered. Settings →
+Players/Screen also reaches the Laptop layouts.
+
+| Button | Board | Menus / Settings / summary |
+| --- | --- | --- |
+| Left stick / D-pad | Move cursor one cell (screen-relative, also on rotated boards) | Move focus |
+| A | Join; build the selected tower on an empty cell; open actions for **your own** tower | Activate |
+| B | — | Back / close (never sells) |
+| LB / RB | Previous / next tower (includes the Repair Bay on maps that have it) | — |
+| X | Launch next wave | — |
+| Y | Share menu: give your share amount to a chosen teammate, or change the amount (25/50/100) | Close share menu |
+| Menu (≡) | Pause / resume | Pause / resume |
+| View (⧉) | Settings (host only: the lowest connected joined player) | Close Settings |
+
+Tower actions are Upgrade, Target priority, Repair (shown only when damaged, paid by
+you), Sell…, and Close. Sell opens a confirmation whose default is **Keep tower**.
+Controllers can never change another player's tower or wallet. Placement, funds, and
+path checks use the same game validation as touch, run once when A is pressed.
+When two players pick the same cell in the same frame, only the lower seat builds and is charged.
+
+Input details:
+- Stick deadzone is 0.35, with eight directions.
+- Movement steps once, then repeats after 0.28 s every 0.085 s, with at most one step per frame.
+  The frame time is capped at 0.1 s, so the cursor does not jump after the tab was suspended.
+- Every button fires once per press; holding A never builds twice.
+- Wave and pause presses from different players within 500 ms count as one action.
+- Only the host navigates Settings (including the map list) and the end-of-match summary
+  (Play Again, Next Map, +5 waves).
+
+Lifecycle:
+- Pads are ignored while the page is unfocused or hidden. Focus loss still pauses the game.
+  Blur or a hidden page immediately closes controller menus and requires a release
+  without waiting for the next poll, because hidden tabs stop the frame loop.
+- Run, layout, map, player-count, Settings, and end-of-match changes close controller
+  menus. All buttons and the stick must then be released before they act again, so a
+  held A cannot build into a fresh run.
+- If a controller disconnects during a touched run, the game pauses and that player's seat
+  and wallet are kept. Pressing A on any free controller rejoins it.
+- Controllers without the standard mapping are ignored with a notice.
+- A missing or failing `navigator.getGamepads` leaves touch/mouse play unchanged.
+- Touch and mouse keep working alongside controllers.
+
+Debug and automation: `window.__ga.pads.debugState()` returns plain JSON.
+
+Limitations:
+- Physical Xbox controllers, Bluetooth hotplug, and per-browser gamepad behavior have not
+  been tested on hardware. Coverage includes unit tests and browser polling with synthetic gamepads.
+- In a touched run, a controller can only fill existing seats and the layout is not
+  switched. Use Settings → Screen or Reset.
+- Overlapping menus from different players may overlap visually.
+
 ## Maps and defenses
 
 Map order: **Orbital Crossing → Washington DC → Pacific Fleet → Mars Outpost →
@@ -116,7 +191,8 @@ among all active players, including the owner; balances retain fractional credit
 
 `src/sim/` owns fixed-60-Hz movement, BFS route validation, combat, waves, and economy.
 `input.ts` owns per-pointer drags, sharing, and radial menus; `inputDom.ts` handles
-browser capture/cancellation. `layout.ts` provides rotated geometry and hit tests.
+browser capture/cancellation. `gamepad.ts` turns polled controller snapshots into the same
+game actions. `layout.ts` provides rotated and upright laptop geometry and hit tests.
 `render.ts`, `theme.ts`, `militarySprites.ts`, `theaterSprites.ts`, and `audio.ts`
 provide presentation.
 `pwa.ts` handles installation/update UI; `scripts/generate-sw.mjs` generates a

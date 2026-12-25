@@ -1,6 +1,11 @@
 # Tabletop Defense (Galactic Defense)
 
-Play live on GitHub Pages: **https://seajhawk.github.io/TTDefense/**
+Upstream live game: **https://seajhawk.github.io/TTDefense/**
+
+This fork can publish to **https://dannychenmsft.github.io/tabletop/**. Enable
+workflows in the fork's **Actions** tab, then set **Settings > Pages > Source**
+to **GitHub Actions**. The included workflow builds and deploys pushes to `main`;
+the fork's live site is available after its first successful deployment.
 
 A cooperative tabletop tower-defense game for a 16-inch Windows touch PC, with a
 path toward larger touch tables. **The TypeScript/Vite/PixiJS v8 web stack is the
@@ -23,6 +28,28 @@ Towers reshape ground-enemy routes; placements that seal a route are rejected.
 Tap a tower to upgrade it, change its target priority, or sell it. Drag or flick a
 credit chip toward a teammate to share funds. See the [web guide](proto-web/README.md)
 for all controls.
+
+### Four Xbox controllers on a laptop
+
+Connect the controllers to Windows using USB, Bluetooth, or an Xbox Wireless
+Adapter, then launch the game:
+
+```powershell
+pwsh -File .\scripts\start-web.ps1
+```
+
+Open **http://127.0.0.1:5173/** in Edge or Chrome, click the game to focus it,
+then press **A** on each controller to join. During untouched setup, the game
+switches to upright laptop panels and sets the player count from joined
+controllers. Join everyone before building or starting a wave; after play begins,
+disconnecting a controller preserves its player slot and wallet.
+Each player has a separate colored grid cursor, tower selection, and wallet.
+See the [controller guide](proto-web/README.md#xbox-controllers-laptop) for the button map.
+Touch and mouse remain available.
+
+For an explicit four-player setup, use the launcher's `-Controllers` switch
+or append `?controllers=4` to the local or GitHub Pages game URL.
+Four physical controllers still need a hands-on laptop playtest.
 
 For the installable/offline build, run `npm --prefix proto-web run build`, then
 `npm --prefix proto-web run preview` and open the preview URL. After its first

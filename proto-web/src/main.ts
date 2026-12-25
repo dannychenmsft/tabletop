@@ -5,7 +5,8 @@ import { Game } from './sim/game';
 import { FixedStepper } from './sim/stepper';
 import { InputController } from './input';
 import { attachPointerInput } from './inputDom';
-import { adaptLayout, cycleScreenLayout, LAYOUTS, nextSoloDockSide, selectPlayersLayout, Viewport, type ButtonId, type LayoutDef, type PlayerCount, type SoloDockSide } from './layout';
+import { GamepadRouter, readGamepads } from './gamepad';
+import { adaptLayout, cycleScreenLayout, laptopLayoutId, LAYOUTS, nextSoloDockSide, selectPlayersLayout, Viewport, type ButtonId, type LayoutDef, type PlayerCount, type SoloDockSide } from './layout';
 import { Renderer } from './render';
 import { ScoreBook, browserStorage } from './scores';
 import { createBrowserPwa, canApplyGameUpdate } from './pwa';
@@ -27,9 +28,15 @@ async function main(): Promise<void> {
 
   const phoneIdx = LAYOUTS.findIndex(l => l.id === '2p-phone');
   const soloIdx = LAYOUTS.findIndex(l => l.id === '1p-base');
-  let layoutIdx = (phoneIdx >= 0 && window.innerHeight > window.innerWidth * 1.15)
-    ? phoneIdx
-    : (soloIdx >= 0 ? soloIdx : 0);
+  // Optional `?controllers=1..4`: start directly in the upright laptop layout with a fixed controller count.
+  const controllersParam = Number(new URLSearchParams(window.location.search).get('controllers'));
+  const fixedControllers = ([1, 2, 3, 4] as const).find(n => n === controllersParam) ?? null;
+  const laptopIdx = (count: PlayerCount) => LAYOUTS.findIndex(l => l.id === laptopLayoutId(count));
+  let layoutIdx = fixedControllers && laptopIdx(fixedControllers) >= 0
+    ? laptopIdx(fixedControllers)
+    : (phoneIdx >= 0 && window.innerHeight > window.innerWidth * 1.15)
+      ? phoneIdx
+      : (soloIdx >= 0 ? soloIdx : 0);
   let soloDockSide: SoloDockSide = 'bottom';
   let showStats = false;
   let adaptedScreenW = app.screen.width;
@@ -226,18 +233,19 @@ async function main(): Promise<void> {
     }
   };
 
+  const selectMap = (mapIndex: number) => {
+    const keepOpen = input.settingsOpen;
+    const b = layout().board;
+    input.cancelAll();
+    input.settingsOpen = keepOpen;
+    game.setMap(mapIndex);
+    audio.setTheme(game.currentMap.theme ?? 'space');
+    renderer.toast(`Map ${game.mapIndex + 1}: ${game.currentMap.name}`, b.x + b.w / 2, b.y + b.h / 2, true);
+  };
   const input = new InputController(game, layout, {
     toast: (m, x, y, ok) => renderer.toast(m, x, y, ok),
     button: onButton,
-    selectMap: (mapIndex) => {
-      const keepOpen = input.settingsOpen;
-      const b = layout().board;
-      input.cancelAll();
-      input.settingsOpen = keepOpen;
-      game.setMap(mapIndex);
-      audio.setTheme(game.currentMap.theme ?? 'space');
-      renderer.toast(`Map ${game.mapIndex + 1}: ${game.currentMap.name}`, b.x + b.w / 2, b.y + b.h / 2, true);
-    },
+    selectMap,
     moveSoloDock: () => {
       soloDockSide = nextSoloDockSide(soloDockSide);
       const next = refreshLayout();
@@ -249,8 +257,29 @@ async function main(): Promise<void> {
       renderer.spawnCreditChip(fromPlayer, toPlayer, amount, fromX, fromY, toX, toY),
     sound: ev => audio.play(ev),
   });
+  const pads = new GamepadRouter(game, layout, input, {
+    toast: (m, x, y, ok) => renderer.toast(m, x, y, ok),
+    button: onButton,
+    selectMap,
+    creditFly: (fromPlayer, toPlayer, amount, fromX, fromY, toX, toY) =>
+      renderer.spawnCreditChip(fromPlayer, toPlayer, amount, fromX, fromY, toX, toY),
+    sound: ev => audio.play(ev),
+    applyControllerCount: count => {
+      const idx = laptopIdx(count);
+      if (idx < 0) return;
+      const keepOpen = input.settingsOpen;
+      layoutIdx = idx;
+      const next = refreshLayout();
+      input.cancelAll(); // the untouched run restarts with the joined controller count
+      input.settingsOpen = keepOpen;
+      game.reset(count);
+      renderer.setLayout(next);
+      renderer.toast(`Controllers: ${count}P (${next.screenLabel})`, next.board.x + next.board.w / 2, next.board.y + next.board.h / 2, true);
+    },
+  }, { fixedCount: fixedControllers });
   renderer = new Renderer(app, game, input, layout, () => audio.muted, mapTextures, () => showStats,
     () => scores.result(game), pwa);
+  renderer.setControllers(pads);
 
   const toWorld = (cx: number, cy: number) => {
     const r = app.canvas.getBoundingClientRect();
@@ -261,9 +290,11 @@ async function main(): Promise<void> {
   attachPointerInput({
     canvas: app.canvas, win: window, doc: document, toWorld, input,
     onUserAction: () => { audio.unlock(); void acquireWake(); },
-    onFocusLoss: () => game.setPaused(true), // focus loss cancels drags (done by input) and pauses
+    onFocusLoss: () => { game.setPaused(true); pads.suspend(); }, // focus loss cancels drags (done by input), pauses and latches pads
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && wake.wanted) void acquireWake(); });
+  // Gamepad presses are not a browser user activation, so one key press (or click/tap) enables audio for pad players.
+  window.addEventListener('keydown', () => { audio.unlock(); void acquireWake(); });
 
   app.ticker.add(ticker => {
     if (app.screen.width !== adaptedScreenW || app.screen.height !== adaptedScreenH) {
@@ -278,6 +309,8 @@ async function main(): Promise<void> {
       renderer.applyViewport(viewport.scale, viewport.ox, viewport.oy);
     }
     const dt = ticker.deltaMS / 1000;
+    // Pads are polled even when unfocused so held buttons are tracked, but they only act while the page has focus.
+    pads.update(readGamepads(navigator), performance.now(), document.hasFocus() && !document.hidden);
     stepper.advance(dt * game.speed, step => game.step(step));
     for (const ev of game.drainEvents()) audio.play(ev);
     scores.observe(game); // idempotent per runId: records a finished normal match once
@@ -285,7 +318,7 @@ async function main(): Promise<void> {
     renderer.update(dt);
   });
 
-  (window as unknown as Record<string, unknown>).__ga = { game, input, layout, renderer, scores, pwa }; // debug handle
+  (window as unknown as Record<string, unknown>).__ga = { game, input, layout, renderer, scores, pwa, pads }; // debug handle
   void pwa.start();
 }
 

@@ -63,6 +63,10 @@ export interface LayoutDef {
   stageH: number;
   board: Rect;
   boardRotated?: boolean;
+  /** Every dock is unrotated (laptop/controller play): all players read the screen from one side. */
+  upright?: boolean;
+  /** Free stage area reserved for the controller legend (upright laptop layouts only). */
+  legend?: Rect;
   docks: Dock[];
   hudButtons: Record<HudButtonId, Rect>;
   statsOrigin: Vec;
@@ -163,6 +167,64 @@ const H = Math.PI / 2;
 const DEG = Math.PI / 180;
 /** Corner docks sit diagonally at 0.61 scale: clear of board, HUD, and stage edges. */
 export const CORNER_SCALE = 0.61;
+
+export function laptopLayoutId(count: PlayerCount): string { return `${count}p-laptop`; }
+const LAPTOP_MARGIN = 8;
+const LAPTOP_GAP = 12;
+
+/**
+ * Upright laptop geometry for 1..4 controller players. P1 top-left and P2 top-right share the top band with the HUD;
+ * P3 bottom-left and P4 bottom-right use a bottom band only when 3+ players need it, so seats never move as players join.
+ */
+function laptopGeometry(count: PlayerCount, stageW: number, stageH: number): Pick<LayoutDef, 'stageW' | 'stageH' | 'board' | 'docks' | 'hudButtons' | 'statsOrigin' | 'legend'> {
+  const m = LAPTOP_MARGIN, gap = LAPTOP_GAP;
+  const twoBands = count >= 3;
+  const minBand = DOCK_H + m * 2;
+  const reservedH = twoBands ? minBand * 2 : minBand + m;
+  const cell = Math.max(32, Math.floor(Math.min((stageW - m * 2) / GRID_W, (stageH - reservedH) / GRID_H) * 2) / 2);
+  const bw = GRID_W * cell, bh = GRID_H * cell;
+  const bx = Math.round((stageW - bw) / 2);
+  const topBand = twoBands ? (stageH - bh) / 2 : stageH - bh - m;
+  const by = Math.round(topBand);
+  // Two docks plus the 174px HUD cluster must share one band row.
+  const s = Math.max(0.8, Math.min(1.15, (topBand - m * 2) / DOCK_H, (stageW / 2 - 87 - m - gap) / DOCK_W));
+  const dockW = DOCK_W * s, halfW = dockW / 2;
+  const topCy = Math.round(topBand / 2), botCy = Math.round(stageH - topBand / 2);
+  const leftCx = Math.round(m + halfW), rightCx = Math.round(stageW - m - halfW);
+  const seats: [number, number][] = [[leftCx, topCy], [rightCx, topCy], [leftCx, botCy], [rightCx, botCy]];
+  const docks = seats.slice(0, count).map(([cx, cy], p) => makeDock(p, cx, cy, 0, s));
+  const hudY = Math.max(4, Math.round((by - 84) / 2));
+  let legend: Rect | undefined;
+  if (count === 1) {
+    const x = stageW / 2 + 87 + gap;
+    legend = { x, y: m, w: stageW - m - x, h: by - m * 2 };
+  } else if (count === 3) {
+    const x = m + dockW + gap;
+    legend = { x, y: by + bh + m, w: stageW - m - x, h: stageH - m - (by + bh + m) };
+  } else if (count === 4) {
+    const x = m + dockW + gap;
+    legend = { x, y: by + bh + m, w: stageW - 2 * x, h: stageH - m - (by + bh + m) };
+  }
+  return {
+    stageW,
+    stageH,
+    board: { x: bx, y: by, w: bw, h: bh },
+    docks,
+    hudButtons: cornerHud(Math.round(stageW / 2 - 87), hudY),
+    statsOrigin: { x: bx + 8, y: by + 8 },
+    legend,
+  };
+}
+function laptopLayout(count: PlayerCount): LayoutDef {
+  return {
+    id: laptopLayoutId(count),
+    name: `${count}P laptop (controllers)`,
+    screenLabel: 'Laptop (Controllers)',
+    playerCount: count,
+    upright: true,
+    ...laptopGeometry(count, WORLD_W, WORLD_H),
+  };
+}
 
 export const LAYOUTS: LayoutDef[] = [
   {
@@ -308,20 +370,33 @@ export const LAYOUTS: LayoutDef[] = [
     hudButtons: horizontalHud(640, 18),
     statsOrigin: { x: 1106, y: 310 },
   },
+  // Upright laptop panels for 1..4 controllers (appended so the tabletop/phone order above is unchanged).
+  laptopLayout(1),
+  laptopLayout(2),
+  laptopLayout(3),
+  laptopLayout(4),
 ];
+
+/** Free stage area reserved for the controller legend (upright laptop layouts only). */
+export function controllerLegendRect(layout: LayoutDef): Rect | null {
+  const r = layout.legend;
+  return r && r.w >= 60 && r.h >= 40 ? r : null;
+}
 
 /** Layouts matching a given player count (1..4). */
 export function layoutsForPlayers(playerCount: number): LayoutDef[] {
   return LAYOUTS.filter(l => l.playerCount === playerCount);
 }
 
-/** Select a layout matching `targetCount` (1..4) while preserving Phone vs Tabletop preference when available. */
+/** Select a layout matching `targetCount` (1..4) while preserving Phone vs Tabletop vs Laptop preference when available. */
 export function selectPlayersLayout(currentIdx: number, targetCount: PlayerCount): number {
   const cur = LAYOUTS[currentIdx] ?? LAYOUTS[0];
   if (cur.playerCount === targetCount) return currentIdx;
   const wantPhone = isPhoneLayout(cur);
+  const wantUpright = !!cur.upright;
   const candidates = layoutsForPlayers(targetCount);
-  const preferred = candidates.find(l => isPhoneLayout(l) === wantPhone) ?? candidates[0];
+  const preferred = candidates.find(l => isPhoneLayout(l) === wantPhone && !!l.upright === wantUpright)
+    ?? candidates.find(l => isPhoneLayout(l) === wantPhone) ?? candidates[0];
   return preferred ? LAYOUTS.indexOf(preferred) : 0;
 }
 
@@ -415,6 +490,8 @@ export function adaptLayout(base: LayoutDef, screenW: number, screenH: number, s
   const clampedAspect = Math.max(0.95, Math.min(2.05, aspect));
   const stageW = clampedAspect >= 1.6 ? Math.round(800 * clampedAspect) : 1280;
   const stageH = Math.round(stageW / clampedAspect);
+
+  if (base.upright) return { ...base, ...laptopGeometry(base.playerCount, stageW, stageH) };
 
   if (base.id === '2p-opposing') {
     // Reserve at least 112px top/bottom bands so docks stay >= 0.88x and HUD (84px tall) clears board
