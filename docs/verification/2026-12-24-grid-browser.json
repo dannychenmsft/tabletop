@@ -1,0 +1,349 @@
+{
+  "recordedAt": "2026-12-25T02:16:18.217Z",
+  "sourceCommit": "abadfae3f005450bbf39e5e610cacd541a815242",
+  "sourceSha256": {
+    "proto-web\\src\\render.ts": "6eac3e0d25310705859d2a11e3eaa49a42ee988f8679e710433f8747023756a3",
+    "scripts\\grid-browser-smoke.js": "670b93ec6d6ea0c2d4c143a9027235f599839174f99671cace2c393df89f40c7"
+  },
+  "reportedHardwareArtifactReproduced": false,
+  "deployment": {
+    "workflowRun": "https://github.com/dannychenmsft/tabletop/actions/runs/51707401709",
+    "conclusion": "success",
+    "checks": [
+      "Canonical data validation",
+      "Full Vitest suite",
+      "TypeScript and Pages-base build",
+      "Pages deployment"
+    ]
+  },
+  "local": {
+    "ok": true,
+    "browser": "159.0.4402.55",
+    "url": "http://127.0.0.1:5173/",
+    "cases": [
+      {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1,
+        "layout": "2p-laptop",
+        "players": 2,
+        "theme": "space",
+        "resolution": 2,
+        "strayPixels": 0,
+        "missingLines": 0,
+        "dimensionsMatch": true,
+        "previousTextureDestroyed": true,
+        "textureSize": [
+          1796,
+          1028
+        ]
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1,
+        "layout": "2p-laptop",
+        "players": 2,
+        "theme": "military",
+        "resolution": 2,
+        "strayPixels": 0,
+        "missingLines": 0,
+        "dimensionsMatch": true,
+        "previousTextureDestroyed": true,
+        "textureSize": [
+          1796,
+          1028
+        ]
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1,
+        "layout": "2p-laptop",
+        "players": 2,
+        "theme": "kitchen",
+        "resolution": 2,
+        "strayPixels": 0,
+        "missingLines": 0,
+        "dimensionsMatch": true,
+        "previousTextureDestroyed": true,
+        "textureSize": [
+          1796,
+          1028
+        ]
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1.5,
+        "layout": "4p-laptop",
+        "players": 4,
+        "theme": "space",
+        "resolution": 3,
+        "strayPixels": 0,
+        "missingLines": 0,
+        "dimensionsMatch": true,
+        "previousTextureDestroyed": true,
+        "textureSize": [
+          2694,
+          1542
+        ]
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1.5,
+        "layout": "4p-laptop",
+        "players": 4,
+        "theme": "military",
+        "resolution": 3,
+        "strayPixels": 0,
+        "missingLines": 0,
+        "dimensionsMatch": true,
+        "previousTextureDestroyed": true,
+        "textureSize": [
+          2694,
+          1542
+        ]
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1.5,
+        "layout": "4p-laptop",
+        "players": 4,
+        "theme": "kitchen",
+        "resolution": 3,
+        "strayPixels": 0,
+        "missingLines": 0,
+        "dimensionsMatch": true,
+        "previousTextureDestroyed": true,
+        "textureSize": [
+          2694,
+          1542
+        ]
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "dpr": 2,
+        "layout": "2p-phone",
+        "players": 2,
+        "theme": "space",
+        "resolution": 2,
+        "strayPixels": 0,
+        "missingLines": 0,
+        "dimensionsMatch": true,
+        "previousTextureDestroyed": true,
+        "textureSize": [
+          1796,
+          1028
+        ]
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "dpr": 2,
+        "layout": "2p-phone",
+        "players": 2,
+        "theme": "military",
+        "resolution": 2,
+        "strayPixels": 0,
+        "missingLines": 0,
+        "dimensionsMatch": true,
+        "previousTextureDestroyed": true,
+        "textureSize": [
+          1796,
+          1028
+        ]
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "dpr": 2,
+        "layout": "2p-phone",
+        "players": 2,
+        "theme": "kitchen",
+        "resolution": 2,
+        "strayPixels": 0,
+        "missingLines": 0,
+        "dimensionsMatch": true,
+        "previousTextureDestroyed": true,
+        "textureSize": [
+          1796,
+          1028
+        ]
+      }
+    ],
+    "errors": [],
+    "limits": [
+      "Software browser check; the reported laptop GPU artifact was not reproduced.",
+      "Map/layout selection uses setup callbacks. Physical DPI/driver behavior is not certified."
+    ]
+  },
+  "live": {
+    "ok": true,
+    "browser": "159.0.4402.55",
+    "url": "https://dannychenmsft.github.io/tabletop/",
+    "cases": [
+      {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1,
+        "layout": "2p-laptop",
+        "players": 2,
+        "theme": "space",
+        "resolution": 2,
+        "strayPixels": 0,
+        "missingLines": 0,
+        "dimensionsMatch": true,
+        "previousTextureDestroyed": true,
+        "textureSize": [
+          1796,
+          1028
+        ]
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1,
+        "layout": "2p-laptop",
+        "players": 2,
+        "theme": "military",
+        "resolution": 2,
+        "strayPixels": 0,
+        "missingLines": 0,
+        "dimensionsMatch": true,
+        "previousTextureDestroyed": true,
+        "textureSize": [
+          1796,
+          1028
+        ]
+      },
+      {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1,
+        "layout": "2p-laptop",
+        "players": 2,
+        "theme": "kitchen",
+        "resolution": 2,
+        "strayPixels": 0,
+        "missingLines": 0,
+        "dimensionsMatch": true,
+        "previousTextureDestroyed": true,
+        "textureSize": [
+          1796,
+          1028
+        ]
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1.5,
+        "layout": "4p-laptop",
+        "players": 4,
+        "theme": "space",
+        "resolution": 3,
+        "strayPixels": 0,
+        "missingLines": 0,
+        "dimensionsMatch": true,
+        "previousTextureDestroyed": true,
+        "textureSize": [
+          2694,
+          1542
+        ]
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1.5,
+        "layout": "4p-laptop",
+        "players": 4,
+        "theme": "military",
+        "resolution": 3,
+        "strayPixels": 0,
+        "missingLines": 0,
+        "dimensionsMatch": true,
+        "previousTextureDestroyed": true,
+        "textureSize": [
+          2694,
+          1542
+        ]
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1.5,
+        "layout": "4p-laptop",
+        "players": 4,
+        "theme": "kitchen",
+        "resolution": 3,
+        "strayPixels": 0,
+        "missingLines": 0,
+        "dimensionsMatch": true,
+        "previousTextureDestroyed": true,
+        "textureSize": [
+          2694,
+          1542
+        ]
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "dpr": 2,
+        "layout": "2p-phone",
+        "players": 2,
+        "theme": "space",
+        "resolution": 2,
+        "strayPixels": 0,
+        "missingLines": 0,
+        "dimensionsMatch": true,
+        "previousTextureDestroyed": true,
+        "textureSize": [
+          1796,
+          1028
+        ]
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "dpr": 2,
+        "layout": "2p-phone",
+        "players": 2,
+        "theme": "military",
+        "resolution": 2,
+        "strayPixels": 0,
+        "missingLines": 0,
+        "dimensionsMatch": true,
+        "previousTextureDestroyed": true,
+        "textureSize": [
+          1796,
+          1028
+        ]
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "dpr": 2,
+        "layout": "2p-phone",
+        "players": 2,
+        "theme": "kitchen",
+        "resolution": 2,
+        "strayPixels": 0,
+        "missingLines": 0,
+        "dimensionsMatch": true,
+        "previousTextureDestroyed": true,
+        "textureSize": [
+          1796,
+          1028
+        ]
+      }
+    ],
+    "errors": [],
+    "limits": [
+      "Software browser check; the reported laptop GPU artifact was not reproduced.",
+      "Map/layout selection uses setup callbacks. Physical DPI/driver behavior is not certified."
+    ]
+  }
+}

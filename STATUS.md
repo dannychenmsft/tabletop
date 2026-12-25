@@ -1,6 +1,6 @@
 # Coordination handoff
 
-Checked: 2026-12-24. Controller co-op live; raster grid fix ready for deployment.
+Checked: 2026-12-24. Controller co-op and raster grid fix deployed to the fork.
 
 ## Grid rendering fix
 - User reported diagonal grid artifacts. Generated geometry and local Edge rendering
@@ -10,6 +10,8 @@ Checked: 2026-12-24. Controller co-op live; raster grid fix ready for deployment
 - TypeScript/Pages-base build and browser helper syntax PASS. `scripts/grid-browser-smoke.js`:
   nine layout/theme/DPR cases PASS; zero stray pixels/missing lines, alignment and disposal PASS.
 - Browser screenshot clean. Source changes only rendering; simulation/input unchanged.
+- Source `abadfae` live; Pages run51707401709 PASS (data, full tests, build, deploy).
+  Live Edge repeats all9 cases PASS; evidence `docs/verification/2026-12-24-grid-browser.json`.
 
 ## Current objective and authorization
 - User chose independent Xbox grid cursors and upright player panels.
@@ -25,7 +27,7 @@ Checked: 2026-12-24. Controller co-op live; raster grid fix ready for deployment
 
 ## Active ownership and tools
 - Both Claude Opus5.5 workers completed; no active delegates or owned browsers.
-- Owned local fixture `grid-dev` at127.0.0.1:5173; stop after grid verification.
+- Local fixture `grid-dev` stopped; live browser and owned contexts closed.
 - Coordinator integrated, verified and published. No paid Foundry invocation.
 - Standalone Claude/agy absent. Portable checksum-verified Node22.24.0 installed at
   `.tools\node-v22.24.0-win-x64`; prefix PATH for npm commands. Locked npm ci completed.
@@ -73,6 +75,6 @@ After an actual quota stall, rearm SAME timer five hours from restart FIRST usin
 the app (`destination: "thread"`). Never daily; ordinary messages do not reset it.
 
 ## Next actions
-1. Deploy grid fix; verify live grid pixels and stop local fixture.
-2. Load new build using Settings > Update app; confirm reported laptop artifact is gone.
-3. Physical controller/OS-focus and historical PWA upgrade limitations remain unverified.
+1. Load new build using Settings > Update app; confirm reported laptop artifact is gone.
+2. Play with physical Xbox controllers; check Bluetooth/reconnection and OS-focus behavior.
+3. Pursue historical PWA upgrade validation only under new conditions.
