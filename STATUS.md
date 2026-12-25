@@ -1,6 +1,15 @@
 # Coordination handoff
 
-Checked: 2026-12-24. Controller co-op deployed and live startup verified.
+Checked: 2026-12-24. Controller co-op live; raster grid fix ready for deployment.
+
+## Grid rendering fix
+- User reported diagonal grid artifacts. Generated geometry and local Edge rendering
+  were clean; the laptop-specific artifact/driver cause was not reproduced.
+- Grid now rasterizes to one transparent Canvas2D texture instead of GPU stroke meshes.
+  Preserves geometry/colors, scales resolution (capped4x), disposes old textures on rebuild.
+- TypeScript/Pages-base build and browser helper syntax PASS. `scripts/grid-browser-smoke.js`:
+  nine layout/theme/DPR cases PASS; zero stray pixels/missing lines, alignment and disposal PASS.
+- Browser screenshot clean. Source changes only rendering; simulation/input unchanged.
 
 ## Current objective and authorization
 - User chose independent Xbox grid cursors and upright player panels.
@@ -15,13 +24,13 @@ Checked: 2026-12-24. Controller co-op deployed and live startup verified.
   A documentation-only follow-up does not change the deployed application.
 
 ## Active ownership and tools
-- Both Claude Opus5.5 workers completed; no active delegates or owned browsers/servers.
+- Both Claude Opus5.5 workers completed; no active delegates or owned browsers.
+- Owned local fixture `grid-dev` at127.0.0.1:5173; stop after grid verification.
 - Coordinator integrated, verified and published. No paid Foundry invocation.
 - Standalone Claude/agy absent. Portable checksum-verified Node22.24.0 installed at
   `.tools\node-v22.24.0-win-x64`; prefix PATH for npm commands. Locked npm ci completed.
 - Browser-only Playwright installed in ignored `.tools\browser`; Edge159.0.4402.55
   isolated headless launch + WebGL2 PASS. No user browser/profile touched.
-- Dev/preview helpers stopped; ports5173/5174 confirmed clear.
 - `scripts\start-web.ps1` now resolves portable Node if npm is absent; optional
   `-Controllers` opens `/?controllers=4`. Parse, flag-argument and real startup PASS.
 
@@ -44,9 +53,7 @@ Checked: 2026-12-24. Controller co-op deployed and live startup verified.
 ## Current game and previous evidence
 - PixiJS/TypeScript web stack; canonical `shared-data`; Godot historical.
   16 maps /14 themes; fixed60Hz. Nine existing layouts plus four upright laptop layouts.
-- Baseline includes Sandbox Breach CTF, Link Walls, flag chase and four Patch Bots.
-  Three-player score fix: old full510/510 PASS (Dec5,152.39s), shared-data validation PASS.
-  Release packet `docs/RELEASE-CANDIDATE.md`; not verification of new controller code.
+- Earlier baseline/release evidence: `docs/RELEASE-CANDIDATE.md`.
 - Dec6 emulated touch: Chrome158,1280x800/DPR1 all9 layouts,1494 assertions,
   43 PASS/2 SKIP; phone649 assertions,19 PASS/1 SKIP. Skips:1P wallet race.
   Physical digitizer/DPI/OS-focus unverified. `docs/TOUCH-PLAYTEST.md` and raw
@@ -66,6 +73,6 @@ After an actual quota stall, rearm SAME timer five hours from restart FIRST usin
 the app (`destination: "thread"`). Never daily; ordinary messages do not reset it.
 
 ## Next actions
-1. Open live game, focus it, press A on each Xbox controller before building.
-2. Physically test four controllers, Bluetooth/USB reconnects and real OS focus changes.
-3. Keep historical PWA upgrade/performance limitations separate from controller results.
+1. Deploy grid fix; verify live grid pixels and stop local fixture.
+2. Load new build using Settings > Update app; confirm reported laptop artifact is gone.
+3. Physical controller/OS-focus and historical PWA upgrade limitations remain unverified.

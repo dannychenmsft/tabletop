@@ -266,6 +266,7 @@ export class Renderer {
   private stageBg = new Container();
   private boardRoot = new Container();
   private bg = new Container();
+  private gridTexture: Texture | null = null;
   private craterLayer = new Container();
   private routeG = new Graphics();
   private routePulseG = new Graphics();
@@ -612,6 +613,8 @@ export class Renderer {
     this.clearCraters();
     for (const c of this.stageBg.removeChildren()) c.destroy();
     for (const c of this.bg.removeChildren()) c.destroy();
+    this.gridTexture?.destroy(true);
+    this.gridTexture = null;
     const map = this.game.currentMap;
     const theme = this.theme();
     const hasSprites = theme.id !== 'space';
@@ -759,21 +762,43 @@ export class Renderer {
       this.bg.addChild(orbit, cover);
     }
 
-    // grid
-    const grid = new Graphics();
+    // Rasterize the grid once so the GPU draws one textured quad, not disconnected strokes.
+    const viewportScale = Math.min(this.app.screen.width / sw, this.app.screen.height / sh);
+    const gridResolution = Math.max(1, Math.min(4, Math.ceil(this.app.renderer.resolution * viewportScale
+      * Math.max(this.boardRoot.scale.x, this.boardRoot.scale.y))));
+    const gridCanvas = document.createElement('canvas');
+    gridCanvas.width = (BOARD_W + 2) * gridResolution;
+    gridCanvas.height = (BOARD_H + 2) * gridResolution;
+    const gridContext = gridCanvas.getContext('2d')!;
+    gridContext.setTransform(gridResolution, 0, 0, gridResolution, gridResolution, gridResolution);
+    gridContext.strokeStyle = `#${theme.gridColor.toString(16).padStart(6, '0')}`;
     const minorGridAlpha = theme.id === 'kitchen' ? 0.14 : hasSprites ? 0.08 : 0.55;
     const majorGridAlpha = theme.id === 'kitchen' ? 0.22 : hasSprites ? 0.16 : 0.95;
-    for (let x = 0; x <= GRID_W; x++) grid.moveTo(x * CELL, 0).lineTo(x * CELL, BOARD_H);
-    for (let y = 0; y <= GRID_H; y++) grid.moveTo(0, y * CELL).lineTo(BOARD_W, y * CELL);
-    grid.stroke({ width: 1, color: theme.gridColor, alpha: minorGridAlpha });
-    for (let x = 0; x <= GRID_W; x += 4) grid.moveTo(x * CELL, 0).lineTo(x * CELL, BOARD_H);
-    for (let y = 0; y <= GRID_H; y += 4) grid.moveTo(0, y * CELL).lineTo(BOARD_W, y * CELL);
-    grid.stroke({ width: hasSprites ? 1 : 1.5, color: theme.gridColor, alpha: majorGridAlpha });
-    grid.rect(0, 0, BOARD_W, BOARD_H).stroke({
-      width: 2,
-      color: theme.id === 'military' ? 0x687a6e : theme.borderColor,
-      alpha: hasSprites ? 0.85 : 0.35,
-    });
+    const strokeGrid = (step: number, width: number, alpha: number) => {
+      gridContext.beginPath();
+      for (let x = 0; x <= GRID_W; x += step) {
+        gridContext.moveTo(x * CELL, 0);
+        gridContext.lineTo(x * CELL, BOARD_H);
+      }
+      for (let y = 0; y <= GRID_H; y += step) {
+        gridContext.moveTo(0, y * CELL);
+        gridContext.lineTo(BOARD_W, y * CELL);
+      }
+      gridContext.lineWidth = width;
+      gridContext.globalAlpha = alpha;
+      gridContext.stroke();
+    };
+    strokeGrid(1, 1, minorGridAlpha);
+    strokeGrid(4, hasSprites ? 1 : 1.5, majorGridAlpha);
+    gridContext.strokeStyle = `#${(theme.id === 'military' ? 0x687a6e : theme.borderColor).toString(16).padStart(6, '0')}`;
+    gridContext.lineWidth = 2;
+    gridContext.globalAlpha = hasSprites ? 0.85 : 0.35;
+    gridContext.strokeRect(0, 0, BOARD_W, BOARD_H);
+    this.gridTexture = Texture.from(gridCanvas);
+    const grid = new Sprite(this.gridTexture);
+    grid.label = 'board-grid';
+    grid.position.set(-1, -1);
+    grid.scale.set(1 / gridResolution);
     this.bg.addChild(grid);
 
     // obstacles: asteroids (space) or illustrated terrain obstacles (military/naval/mars/medieval/kitchen/lawn)
