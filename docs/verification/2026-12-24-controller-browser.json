@@ -1,0 +1,392 @@
+{
+  "sourceCommit": "87f2b9f7eb2f8044a72fb159c1b2bed052d98a2b",
+  "sourceSha256": {
+    "proto-web\\src\\gamepad.ts": "bdcb82c20a6cf4d35896bf3c331805e9e1b177da165a2063fb35077130cbe688",
+    "proto-web\\src\\main.ts": "6cfbadbc1f4d2a077a98b0c1404d21d83772b024f30ab30aee4d4f1a1fcab284",
+    "proto-web\\src\\layout.ts": "a9b89fe6c6d404c5cc71649dec973ab55efa4ba1fa6fd958c64c8d77022df494",
+    "proto-web\\src\\render.ts": "2e1456d111c8634328230dcb95a39e062e2d8281022e34320bd0715a225b3ede"
+  },
+  "physicalHardware": false,
+  "localBrowser": {
+    "url": "http://127.0.0.1:5173/",
+    "syntheticGamepads": true,
+    "physicalHardware": false,
+    "checks": [
+      "No controllers preserves solo touch startup",
+      "Automatic 1P layout",
+      "Automatic 1P upright docks",
+      "Join 1 does not build",
+      "Automatic 2P layout",
+      "Automatic 2P upright docks",
+      "Join 2 does not build",
+      "Automatic 3P layout",
+      "Automatic 3P upright docks",
+      "Join 3 does not build",
+      "Automatic 4P layout",
+      "Automatic 4P upright docks",
+      "Join 4 does not build",
+      "Sparse device indices retain independent player assignments",
+      "Bumper only changes its own selection",
+      "Four simultaneous A presses commit only three legal towers",
+      "Contested cell debits only its winner",
+      "Other two controllers build for their own players",
+      "Controller cannot manage another player tower",
+      "Own tower opens an action menu",
+      "B closes tower menu without selling",
+      "Y opens credit sharing",
+      "Credit sharing transfers without creating money",
+      "Host View opens settings",
+      "Controller navigates settings",
+      "B closes settings",
+      "Disconnect preserves active count and wallets",
+      "Disconnect pauses the match",
+      "Remaining devices do not change owners",
+      "Rejoin recovers reserved player without buying a tower",
+      "Focus loss suspends immediately without an unfocused tick",
+      "A held across focus loss does not perform an action",
+      "Simultaneous wave buttons launch one wave",
+      "Four simultaneous joins use a four-player lobby",
+      "Middle lobby disconnect compacts player count",
+      "Empty lobby returns to one waiting seat",
+      "No page or console errors"
+    ],
+    "errors": [],
+    "browser": "159.0.4402.55",
+    "focusTest": "Synthetic blur/focus events with no intervening animation frame; not OS focus evidence.",
+    "ok": true
+  },
+  "additionalBrowser": {
+    "generated": "2026-12-25T01:21:58.159Z",
+    "origin": "http://127.0.0.1:5173",
+    "syntheticGamepads": true,
+    "physicalHardware": false,
+    "browser": "159.0.4402.55",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "checks": [
+      {
+        "scn": "tower-mgmt",
+        "name": "Fixed 2P controller layout with both pads joined to P1/P2",
+        "ok": true
+      },
+      {
+        "scn": "tower-mgmt",
+        "name": "Legal cell available for P1",
+        "ok": true
+      },
+      {
+        "scn": "tower-mgmt",
+        "name": "Cursor reaches target via D-pad",
+        "ok": true
+      },
+      {
+        "scn": "tower-mgmt",
+        "name": "A builds own tower and debits only P1",
+        "ok": true
+      },
+      {
+        "scn": "tower-mgmt",
+        "name": "A on own tower opens menu focused on upgrade",
+        "ok": true
+      },
+      {
+        "scn": "tower-mgmt",
+        "name": "A upgrade: tier 1, P1 debited upgrade cost, P2 untouched, menu closes",
+        "ok": true
+      },
+      {
+        "scn": "tower-mgmt",
+        "name": "Unaffordable upgrade rejected: no tier/credit change, menu remains",
+        "ok": true
+      },
+      {
+        "scn": "tower-mgmt",
+        "name": "D-pad down reaches priority item",
+        "ok": true
+      },
+      {
+        "scn": "tower-mgmt",
+        "name": "A on priority cycles target twice; menu stays open; no credit change",
+        "ok": true
+      },
+      {
+        "scn": "tower-mgmt",
+        "name": "D-pad down reaches sell item",
+        "ok": true
+      },
+      {
+        "scn": "tower-mgmt",
+        "name": "A on sell opens confirm (focus Keep) without selling",
+        "ok": true
+      },
+      {
+        "scn": "tower-mgmt",
+        "name": "B cancels sell confirm back to tower menu (focus sell); tower kept",
+        "ok": true
+      },
+      {
+        "scn": "tower-mgmt",
+        "name": "A on \"Keep tower\" returns to tower menu; tower kept",
+        "ok": true
+      },
+      {
+        "scn": "tower-mgmt",
+        "name": "B closes tower menu",
+        "ok": true
+      },
+      {
+        "scn": "tower-mgmt",
+        "name": "Damaged own tower menu lists repair",
+        "ok": true
+      },
+      {
+        "scn": "tower-mgmt",
+        "name": "D-pad reaches repair item",
+        "ok": true
+      },
+      {
+        "scn": "tower-mgmt",
+        "name": "A repair: hp full, P1 debited repair cost only, menu closes",
+        "ok": true
+      },
+      {
+        "scn": "tower-mgmt",
+        "name": "D-pad reaches sell item again",
+        "ok": true
+      },
+      {
+        "scn": "tower-mgmt",
+        "name": "D-pad moves to Confirm sell",
+        "ok": true
+      },
+      {
+        "scn": "tower-mgmt",
+        "name": "A confirm sells: tower removed, P1 refunded 70% invested, P2 untouched, menu closed",
+        "ok": true
+      },
+      {
+        "scn": "host-modals",
+        "name": "Host View opens settings focused on map",
+        "ok": true
+      },
+      {
+        "scn": "host-modals",
+        "name": "Non-host D-pad/A ignored while settings open",
+        "ok": true
+      },
+      {
+        "scn": "host-modals",
+        "name": "Host D-pad right focuses map dropdown button",
+        "ok": true
+      },
+      {
+        "scn": "host-modals",
+        "name": "A opens map dropdown with focus on current map",
+        "ok": true
+      },
+      {
+        "scn": "host-modals",
+        "name": "B closes only the dropdown (settings open, focus map-list, map unchanged)",
+        "ok": true
+      },
+      {
+        "scn": "host-modals",
+        "name": "Dropdown D-pad navigation right then down (0->1->3)",
+        "ok": true
+      },
+      {
+        "scn": "host-modals",
+        "name": "A selects focused map: new map/run, settings stay open, dropdown closed, no towers",
+        "ok": true
+      },
+      {
+        "scn": "host-modals",
+        "name": "Map change keeps fixed 2P roster and pad owners; menus clear",
+        "ok": true
+      },
+      {
+        "scn": "host-modals",
+        "name": "B closes settings after map pick",
+        "ok": true
+      },
+      {
+        "scn": "host-modals",
+        "name": "Won summary focuses Play Again; add-waves available",
+        "ok": true
+      },
+      {
+        "scn": "host-modals",
+        "name": "Non-host A on summary does nothing",
+        "ok": true
+      },
+      {
+        "scn": "host-modals",
+        "name": "D-pad up focuses +waves",
+        "ok": true
+      },
+      {
+        "scn": "host-modals",
+        "name": "A on +waves adds 5 waves and clears summary",
+        "ok": true
+      },
+      {
+        "scn": "host-modals",
+        "name": "D-pad right focuses Next Map",
+        "ok": true
+      },
+      {
+        "scn": "host-modals",
+        "name": "A on Next Map loads next map/new run and clears summary",
+        "ok": true
+      },
+      {
+        "scn": "host-modals",
+        "name": "Lost summary: +waves hidden so up keeps Play Again",
+        "ok": true
+      },
+      {
+        "scn": "host-modals",
+        "name": "Right/left back to Play Again; A restarts same map with new run and clears summary",
+        "ok": true
+      },
+      {
+        "scn": "host-modals",
+        "name": "Roster intact after summary actions",
+        "ok": true
+      },
+      {
+        "scn": "pointer-coexist",
+        "name": "Auto mode: two A joins -> 2P upright laptop",
+        "ok": true
+      },
+      {
+        "scn": "pointer-coexist",
+        "name": "P2 dock slot and legal target found",
+        "ok": true
+      },
+      {
+        "scn": "pointer-coexist",
+        "name": "Mid-drag ghost owned by P2 dock at target cell",
+        "ok": true
+      },
+      {
+        "scn": "pointer-coexist",
+        "name": "Mouse drop builds P2 tower, debits only P2",
+        "ok": true
+      },
+      {
+        "scn": "pointer-coexist",
+        "name": "Mouse build does not reset run/layout or reassign pads",
+        "ok": true
+      },
+      {
+        "scn": "pointer-coexist",
+        "name": "P2 cursor reaches mouse-built tower",
+        "ok": true
+      },
+      {
+        "scn": "pointer-coexist",
+        "name": "P2 controller opens menu for its pointer-built tower",
+        "ok": true
+      },
+      {
+        "scn": "pointer-coexist",
+        "name": "P2 controller upgrades it: P2 debited, P1 untouched",
+        "ok": true
+      },
+      {
+        "scn": "pointer-coexist",
+        "name": "P1 controller still builds as P1 after mouse use",
+        "ok": true
+      },
+      {
+        "scn": "pointer-coexist",
+        "name": "Touch targets found",
+        "ok": true
+      },
+      {
+        "scn": "pointer-coexist",
+        "name": "Two concurrent touch drags owned by P1 and P2 at targets",
+        "ok": true
+      },
+      {
+        "scn": "pointer-coexist",
+        "name": "Touch drops build for dock owners with matching debits",
+        "ok": true
+      },
+      {
+        "scn": "pointer-coexist",
+        "name": "Pads still assigned after touch; no reset",
+        "ok": true
+      },
+      {
+        "scn": "pointer-coexist",
+        "name": "P2 controller still responsive after touch (RB changes only P2 selection)",
+        "ok": true
+      }
+    ],
+    "failures": [],
+    "setupBypasses": [
+      "tower-mgmt: own tower hp set to 40% of maxHp via __ga.game.towerById(id).hp (artificial damage; no combat)",
+      "host-modals: summary opened by assigning __ga.game.over (artificial won/lost terminal state; no match played)"
+    ],
+    "blockedRequests": [],
+    "pageErrors": [],
+    "consoleErrors": [],
+    "browserClosed": true,
+    "ok": true,
+    "elapsedSec": 7.636,
+    "passed": 52,
+    "total": 52,
+    "notes": [
+      "Gamepad actions only via synthetic navigator.getGamepads button edges polled by the Pixi ticker; no direct router calls.",
+      "Pointer: Playwright mouse drag and CDP Input.dispatchTouchEvent two-finger drag; geometry read via dynamic import of /src/layout.ts (read-only).",
+      "Fresh nonpersistent Edge context per scenario, serviceWorkers blocked, exact-origin route guard; no physical hardware/OS focus/performance claims."
+    ]
+  },
+  "productionPreview": {
+    "url": "http://127.0.0.1:5174/tabletop/",
+    "syntheticGamepads": true,
+    "errors": [],
+    "failedRequests": [],
+    "state": {
+      "count": 4,
+      "layout": "4p-laptop",
+      "joined": 4,
+      "towers": 0,
+      "upright": true
+    },
+    "worker": {
+      "scope": "http://127.0.0.1:5174/tabletop/",
+      "script": "http://127.0.0.1:5174/tabletop/ga-sw.js"
+    },
+    "ok": true
+  },
+  "liveDeployment": {
+    "url": "https://dannychenmsft.github.io/tabletop/",
+    "syntheticGamepads": true,
+    "errors": [],
+    "failedRequests": [],
+    "state": {
+      "count": 4,
+      "layout": "4p-laptop",
+      "joined": 4,
+      "towers": 0,
+      "upright": true
+    },
+    "worker": {
+      "scope": "https://dannychenmsft.github.io/tabletop/",
+      "script": "https://dannychenmsft.github.io/tabletop/ga-sw.js"
+    },
+    "ok": true
+  },
+  "workflow": {
+    "fullTestSuite": "passed",
+    "conclusion": "success",
+    "sourceCommit": "87f2b9f7eb2f8044a72fb159c1b2bed052d98a2b",
+    "url": "https://github.com/dannychenmsft/tabletop/actions/runs/51701289906",
+    "deployment": "passed"
+  }
+}

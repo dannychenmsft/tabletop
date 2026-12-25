@@ -1,11 +1,10 @@
 # Tabletop Defense (Galactic Defense)
 
-Upstream live game: **https://seajhawk.github.io/TTDefense/**
+Play live on GitHub Pages: **https://dannychenmsft.github.io/tabletop/**
 
-This fork can publish to **https://dannychenmsft.github.io/tabletop/**. Enable
-workflows in the fork's **Actions** tab, then set **Settings > Pages > Source**
-to **GitHub Actions**. The included workflow builds and deploys pushes to `main`;
-the fork's live site is available after its first successful deployment.
+The included workflow builds and deploys `main`. For a new fork, enable workflows
+in **Actions** and set **Settings > Pages > Source** to **GitHub Actions**.
+The [upstream game](https://seajhawk.github.io/TTDefense/) remains available.
 
 A cooperative tabletop tower-defense game for a 16-inch Windows touch PC, with a
 path toward larger touch tables. **The TypeScript/Vite/PixiJS v8 web stack is the

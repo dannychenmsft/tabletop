@@ -1,44 +1,45 @@
 # Coordination handoff
 
-Checked: 2026-12-24. Controller implementation complete; final browser checks/publish in progress.
+Checked: 2026-12-24. Controller co-op deployed and live startup verified.
 
 ## Current objective and authorization
 - User chose independent Xbox grid cursors and upright player panels.
-- Normal startup must detect A-to-join and adapt to 1-4 controllers during untouched
-  setup only. After building/economy/wave activity, keep player count/slots stable.
+- Normal startup detects A-to-join and adapts to 1-4 controllers during untouched
+  setup only. After building/economy/wave activity, player count/slots stay stable.
 - Touch/mouse remain supported. Optional `?controllers=4` forces a four-player setup.
 - User authorized committing/pushing completed changes and publishing GitHub Pages.
 - `origin`: https://github.com/dannychenmsft/tabletop.git (default push destination).
-  `upstream`: https://github.com/seajhawk/tabletop.git. Starting HEAD equals fork main.
-- Pages enabled with `build_type: workflow`; existing Actions permission enabled.
-  Target https://dannychenmsft.github.io/tabletop/; no controller changes pushed yet.
+  `upstream`: https://github.com/seajhawk/tabletop.git. Main tracks the fork.
+- Controller source `87f2b9f` is published at https://dannychenmsft.github.io/tabletop/.
+  Pages workflow run51701289906 succeeded: data validation, full tests, build and deploy.
+  A documentation-only follow-up does not change the deployed application.
 
 ## Active ownership and tools
-- Worker `2a45171c-a9a5-47be-862e-b9b0fde80fb1` (Claude Opus 5.5) completed input/UI,
-  tests/docs and the immediate-focus-cancel + untouched-roster-compaction fixes.
-- Fleet worker `0df4b17c-993a-45d2-9dd4-389bdd2d9bcc` (Claude Opus 5.5): remaining
-  browser tower actions, map/summary controls and pointer coexistence; no source edits.
-- Coordinator: integration, launcher, documentation, browser checks and publishing.
+- Both Claude Opus5.5 workers completed; no active delegates or owned browsers/servers.
+- Coordinator integrated, verified and published. No paid Foundry invocation.
 - Standalone Claude/agy absent. Portable checksum-verified Node22.24.0 installed at
   `.tools\node-v22.24.0-win-x64`; prefix PATH for npm commands. Locked npm ci completed.
 - Browser-only Playwright installed in ignored `.tools\browser`; Edge159.0.4402.55
   isolated headless launch + WebGL2 PASS. No user browser/profile touched.
-- Owned attached shells: `controller-dev` at http://127.0.0.1:5173/ and
-  `controller-preview-direct` at http://127.0.0.1:5174/tabletop/. Stop after checks.
+- Dev/preview helpers stopped; ports5173/5174 confirmed clear.
 - `scripts\start-web.ps1` now resolves portable Node if npm is absent; optional
   `-Controllers` opens `/?controllers=4`. Parse, flag-argument and real startup PASS.
 
 ## Controller verification
 - Post-fix typecheck and Pages-base build PASS. Targeted Vitest input/layout/gamepad:
-  192/192 PASS (37 input,134 layout,21 gamepad); full suite passed before last two fixes.
+  192/192 PASS (37 input,134 layout,21 gamepad); final full suite PASS in GitHub Actions.
 - Browser:37/37 checks PASS on Edge159,1366x768, actual ticker with synthetic pads.
   Auto1-4P, sparse device IDs, independent wallets, contested placement, sharing,
   settings, disconnect/rejoin, middle/all lobby disconnect and simultaneous wave input.
 - Synthetic blur/focus with ZERO intervening unfocused ticks suppresses held A.
   Screenshot inspected: upright docks, board and HUD clear. No browser errors.
-- Production `/tabletop/` startup PASS; four joins/no builds, assets load, worker
-  active at `/tabletop/ga-sw.js` with correct scope. Raw `.tasks/controller-*-smoke.json`
-  and `.tasks/controller-smoke-local.json`; these are synthetic, not hardware proof.
+- Additional fleet browser52/52 PASS: upgrade/priority/repair/sell confirmation,
+  map/summary navigation, mouse drag and simultaneous two-finger CDP touch with pads.
+  Repair damage and terminal match state were setup bypasses, not simulated combat.
+- Local production AND live Pages startup PASS: four joins/no builds, assets load,
+  worker active at `/tabletop/ga-sw.js` with correct scope; no page/network errors.
+- Evidence `docs/verification/2026-12-24-controller-browser.json`, pinned to source
+  commit and hashes. Synthetic gamepads/focus, not physical Xbox/Bluetooth/OS proof.
 
 ## Current game and previous evidence
 - PixiJS/TypeScript web stack; canonical `shared-data`; Godot historical.
@@ -56,7 +57,7 @@ Checked: 2026-12-24. Controller implementation complete; final browser checks/pu
   over HTTP1/HTTP2; original deployed artifact absent. Do not retry unchanged setup.
   See `docs/PWA-HISTORICAL-UPGRADE.md`; current worker already drains bodies.
 - Nov23 performance samples predate current gameplay; no laptop/controller latency
-  or physical-phone/thermal certification. No paid Foundry invocation.
+  or physical-phone/thermal certification.
 
 ## Restart rule
 Existing heartbeat `continue-galactic-alliance`: relative five-hour interval, last
@@ -65,6 +66,6 @@ After an actual quota stall, rearm SAME timer five hours from restart FIRST usin
 the app (`destination: "thread"`). Never daily; ordinary messages do not reset it.
 
 ## Next actions
-1. Collect fleet browser result; resolve any concrete failures.
-2. Commit/push authorized fork update, verify Actions deploy and live controller URL.
-3. Stop owned helpers; record final results and physical four-controller playtest gap.
+1. Open live game, focus it, press A on each Xbox controller before building.
+2. Physically test four controllers, Bluetooth/USB reconnects and real OS focus changes.
+3. Keep historical PWA upgrade/performance limitations separate from controller results.
